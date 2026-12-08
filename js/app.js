@@ -547,7 +547,9 @@ window.PortfolioPages.home = (function () {
   var BUDDY_X_NARROW = 0.84;      // same, on phones (keeps the lifted tag clear of line 1)
   // Doodle centre, in em, from the left ink edge of the last word's first
   // letter (the E): (168 - 110) viewBox units / 262.1 units per em puts his
-  // ear and shoulder against the E's spine, standing in the word gap.
+  // ear and shoulder against the E's spine, standing in the word gap. His
+  // near palm rests on the spine at shoulder height (index.html grip group),
+  // so it follows this same offset.
   var DOODLE_X = -0.221;
 
   function el(tag, cls, text) {
@@ -1064,36 +1066,41 @@ window.PortfolioPages.home = (function () {
     else fn();
   }
 
-  /* Ink-line doodle: me at a laptop (stickers on the lid) with a coffee mug. */
+  /* Ink-line doodle: me (wavy mop, oval shades, open shirt over a tee, chain)
+     at a laptop (stickers on the lid) with a coffee mug. */
   var DOODLE =
     '<svg class="desk-doodle" viewBox="14 36 272 248" fill="none" stroke="currentColor" stroke-width="2.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
-      // hoodie body + shoulders
+      // open white button-up shirt over the shoulders
       '<path class="desk-doodle__fill" d="M62 268c2-38 14-70 44-86 12-6 24-9 44-9s33 3 45 9c30 16 42 48 44 86"/>' +
-      // hood behind the neck
-      '<path d="M112 178c6 14 20 22 38 22s32-8 38-22"/>' +
-      // hood strings
-      '<path d="M136 198v26M164 198v24"/><circle cx="136" cy="227" r="2.4" fill="currentColor"/><circle cx="164" cy="225" r="2.4" fill="currentColor"/>' +
+      // crew-neck tee between the open shirt fronts
+      '<path d="M138 174c5 7 19 7 24 0"/>' +
+      '<path d="M131 196c-2 24-3 48-3 72M169 196c2 24 3 48 3 72" stroke-width="2.2"/>' +
+      // thin silver chain + small pendant (under the collar)
+      '<path d="M139 176q11 26 22 0" stroke-width="1.5"/><circle cx="150" cy="190" r="2.6" fill="currentColor" stroke="none"/>' +
+      // collar points, both sides open
+      '<path class="desk-doodle__fill" d="M140 172l-20 8 11 18 8-16zM160 172l20 8-11 18-8-16z"/>' +
       // sleeve fold lines
       '<path d="M92 214c6 10 8 22 8 34M210 214c-6 10-8 22-8 34" stroke-width="1.8"/>' +
       // neck
       '<path d="M138 158v14M162 158v14"/>' +
       // head
       '<path class="desk-doodle__fill" d="M108 112c0-30 18-48 42-48s42 18 42 48c0 28-18 50-42 50s-42-22-42-50z"/>' +
-      // ears
+      // ears (tops hidden under the hair)
       '<path class="desk-doodle__fill" d="M108 110c-9-2-13 5-11 12 2 6 7 9 12 8M192 110c9-2 13 5 11 12-2 6-7 9-12 8"/>' +
-      // messy hair
-      '<path class="desk-doodle__hair" d="M104 106c-4-30 14-52 40-54 8-8 26-8 34 2 14 2 24 16 22 34-1 8-4 14-6 18-4-10-8-16-14-20 2 6 2 10 0 14-8-10-20-16-34-16 4 4 5 8 4 12-10-8-22-8-30-2-2 4-3 7-4 10z"/>' +
-      '<path d="M140 56c4-6 10-8 16-8M168 60c6-4 12-4 18-1" stroke-width="2"/>' +
-      // glasses
-      '<circle cx="132" cy="116" r="12.5"/><circle cx="168" cy="116" r="12.5"/>' +
-      '<path d="M144.5 115c3.5-2 7.5-2 11 0M119.5 114l-11-3M180.5 114l11-3"/>' +
-      // eyes
-      '<circle cx="133" cy="117" r="2.6" fill="currentColor"/><circle cx="167" cy="117" r="2.6" fill="currentColor"/>' +
-      // brows, nose, smile
-      '<path d="M124 99c5-3 11-3 16-1M160 98c5-2 11-2 16 1" stroke-width="2.2"/>' +
-      '<path d="M150 124c-2 6-3 9 1 10" stroke-width="2"/>' +
-      '<path d="M138 142c7 6 17 6 24 0"/>' +
+      // nose + calm closed-mouth smile
+      '<path d="M151 124c-2 6-3 9 1 10" stroke-width="2"/>' +
+      '<path d="M141 143c6 4 13 4 19-1" stroke-width="2.4"/>' +
+      // thick wavy mop: full sides over the ear tops, heavy fringe down to the shades
+      '<path class="desk-doodle__hair" d="M101.2 130.2 Q92.6 127.7 94.4 120.3 Q92.2 115.7 96.6 109.3 Q88.1 104.9 93.2 99.5 Q93.2 93.6 100.1 88.5 Q97 80.3 104.6 76.2 Q105.8 69.9 114.8 68.9 Q113.6 58.6 121.6 59.1 Q126.3 54.1 134.1 55.4 Q136.6 45.9 142.1 48.1 Q146.9 44.4 152.3 50.5 Q158.4 41.5 162.5 46.9 Q167 46.5 169.3 53 Q177.1 48.2 179.5 54.2 Q183.6 56.8 184.1 64 Q190.1 65.3 190.9 71.3 Q192.3 75.6 189.7 82.4 Q194.2 85.7 193.1 91 Q194.3 95.6 190.9 100.8 Q194.3 106.5 193.1 111.8 Q194.5 118 192 122.8 C190.9 119.1 189.7 114.2 187.5 111.8 Q185.2 103.2 180.6 100.8 Q180.6 110.5 173.8 117.9 Q171.6 106.9 167 102 Q163.6 106.9 159.1 110.5 Q157.9 102 152.3 99.5 Q151.1 109.3 145.5 117.9 Q143.2 105.7 137.5 102 Q135.2 106.9 130.7 110.5 Q128.4 103.2 122.8 102 Q121.6 109.3 115.9 114.2 Q114.8 108.1 111.4 109.3 C108 116.7 104.6 122.8 101.2 130.2 Z"/>' +
+      '<path class="desk-doodle__hair" d="M100.1 122.8 Q92.1 128.9 95.5 138.7 Q97.8 132.6 103.5 130.2 Z M190.9 117.9 Q196.5 125.2 194.3 133.8 Q192 127.7 188.6 125.2 Z"/>' +
+      '<path class="desk-doodle__shine" d="M115.9 88.5 Q118.2 82.4 123.9 79.9 M137.5 65.2 Q142.1 61.5 146.6 62.8 M161.4 59.1 Q167 59.1 170.4 64 M105.7 110.5 Q103.5 104.4 106.9 99.5 M127.3 75 Q129.6 71.3 134.1 71.3 M177.2 75 Q180.6 78.7 179.5 83.6" stroke-width="1.8"/>' +
+      // flyaway curls on top
+      '<path d="M136.4 53 Q133 45.6 138.6 42 M152.3 50.5 Q150 43.2 155.7 43.2 Q159.1 44.4 156.8 48.1 M165.9 49.3 Q170.4 42 177.2 43.2 M120.5 61.5 Q115.9 55.4 120.5 50.5 M185.2 65.2 Q190.9 60.3 193.1 64" stroke-width="1.8"/>' +
+      // black oval retro sunglasses: thick rims, dark lenses
+      '<ellipse cx="132" cy="117" rx="14" ry="8.5" fill="currentColor" stroke-width="3"/><ellipse cx="168" cy="117" rx="14" ry="8.5" fill="currentColor" stroke-width="3"/>' +
+      '<path d="M146 116c2.5-2 5.5-2 8 0M118 115l-10-3M182 115l10-3" stroke-width="2.6"/>' +
+      '<path class="desk-doodle__shine" d="M124 114l6-2.5M160 114l6-2.5" stroke-width="1.8"/>' +
       // desk
       '<path d="M18 268h264"/>' +
       // right arm (sleeve) reaching for the mug
