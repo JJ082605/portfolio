@@ -314,6 +314,8 @@ p { margin: 0 0 1em; }
   cursor: pointer;
 }
 .nav__caret svg { width: 12px; height: 12px; transition: transform var(--dur) var(--ease); }
+.nav__caret { position: relative; }
+.nav__caret::after { content: ''; position: absolute; inset: -6px -4px; }   /* 44px-tall pointer target */
 .nav__caret:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .nav__group.is-open .nav__caret svg { transform: rotate(180deg); }
 
@@ -335,6 +337,9 @@ p { margin: 0 0 1em; }
   transform: translateY(-4px) rotate(-.6deg);
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
 }
+/* Invisible bridge over the gap above the menu, so a pointer moving down
+   from the pill never leaves the group (no pointerleave, no close). */
+.nav__menu::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
 .nav__group.is-open .nav__menu {
   visibility: visible;
   opacity: 1;
@@ -433,6 +438,8 @@ p { margin: 0 0 1em; }
 @media (hover: hover) {
   .tog:hover .tog__hint { opacity: 1; transform: translate(-50%, 0) rotate(-3deg); }
 }
+[data-reduce-motion="true"] .tog,
+[data-reduce-motion="true"] .tog__hint { transition: none; }
 
 .tog.is-wobble .tog__icon { animation: tog-wobble 420ms var(--ease); }
 @keyframes tog-wobble {
@@ -1228,6 +1235,7 @@ body.page-home {
   align-items: baseline;
 }
 .xp-timeline .timeline__meta { justify-self: end; text-align: right; white-space: nowrap; }
+.xp-timeline .timeline__meta .timeline__badge { display: flex; width: max-content; margin: 6px 0 0 auto; }
 /* Incoming role: one compact line, so the current role reads as the first full entry. */
 .xp-timeline .timeline__item.is-upcoming { padding-bottom: clamp(24px, 3vw, 32px); }
 .xp-timeline .timeline__item.is-upcoming .timeline__head { margin-bottom: 0; }
@@ -1271,6 +1279,7 @@ body.page-home {
   /* Phones: meta stacks under the title on every entry. */
   .xp-timeline .timeline__head { grid-template-columns: minmax(0, 1fr); }
   .xp-timeline .timeline__meta { justify-self: start; text-align: left; white-space: normal; }
+  .xp-timeline .timeline__meta .timeline__badge { display: inline-flex; margin: 0 0 0 8px; }
   .proj-filters { gap: 8px; }
   .proj-filters .filter-pill { padding: 6px 14px; font-size: .875rem; }
   .proj-card__media { aspect-ratio: 16 / 7.5; padding: 10px; }
@@ -1374,7 +1383,7 @@ body.page-home {
   font-size: clamp(1.6rem, 3vw, 2.25rem);
   transform: rotate(-6deg);
 }
-.contact__lede { margin-bottom: 22px; }
+.contact__lede { margin-bottom: 22px; max-width: 62ch; text-wrap: balance; }
 .contact__copy { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
 .contact__pill { font-size: 1.0625rem; padding: 13px 22px; }
 .contact__pill svg { width: 17px; height: 17px; }

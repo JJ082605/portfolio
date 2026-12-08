@@ -20,6 +20,8 @@ window.PORTFOLIO_DATA = {
     location: 'Boston, MA',
     // The one availability line: Home hero, Contact, Experience education card.
     status: 'Incoming Full-Stack SWE co-op @ Subconscious · Spring + Summer 1 2027',
+    // Short text around the Experience card's stamp (same fact as status).
+    stamp: 'INCOMING · SUBCONSCIOUS · 2027 ·',
     socials: {
       github: 'https://github.com/JJ082605',
       linkedin: 'https://www.linkedin.com/in/1209joseph/'
