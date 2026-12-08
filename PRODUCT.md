@@ -16,7 +16,7 @@ Personal portfolio for Joseph Fan, a Computer Engineering & Computer Science stu
 
 ## Positioning
 
-A CompE + CS builder who works across hardware and software, with **software as the lead**. Owner's words: "I can do [hardware + software] but I don't have a lot of hardware stuff, but you can include it, just don't emphasize it." Hardware work gets its own separate, lower-emphasis page that splits hardware projects from software projects. It should not compete with the main software story.
+A CompE + CS builder with **software first everywhere**. Owner's words: "I can do [hardware + software] but I don't have a lot of hardware stuff, but you can include it, just don't emphasize it", and later (2026-12-08): "do full software for me". Home, Projects, Experience, About (bio and skills) and Contact tell a software-only story. Hardware lives only on the separate, lower-emphasis Hardware page (`hardware.html`, linked quietly from Projects), plus the About fun facts, which the owner likes and which stay as written (one mentions the NU Electric Racing comms board).
 
 ## Operating Context
 
@@ -30,7 +30,7 @@ A CompE + CS builder who works across hardware and software, with **software as 
 - Every piece of personal content lives in one file, `js/data.js` (`window.PORTFOLIO_DATA`).
 - Features: Dark Mode and Reduce Motion toggles that persist across pages, one-click Copy Email, project filters, draggable role tags, and a static mailto contact form with no backend.
 - Undecided: a custom domain, and whether the repo goes public for GitHub Pages.
-- Planned, not built yet: a separate hardware projects page (see Positioning).
+- A separate hardware projects page, `hardware.html` (see Positioning).
 
 ## Brand Commitments
 
@@ -48,7 +48,7 @@ A CompE + CS builder who works across hardware and software, with **software as 
 
 ## Product Principles
 
-1. Software first: hardware is real but secondary and lives on its own page.
+1. Software first: hardware is real but secondary and lives only on its own page (plus the About fun facts).
 2. Fast to scan: name, role, projects, and contact are reachable within seconds from any page.
 3. Truthful: every claim traces to the resume or a public repo.
 4. One-file content: real details change in `js/data.js`, never scattered through the HTML.

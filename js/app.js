@@ -40,7 +40,7 @@
   /* ---------- Theme + motion (applied immediately on load) ---------- */
   function syncSwitch(name, on) {
     var el = document.querySelector('[data-toggle="' + name + '"]');
-    if (el) el.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (el) el.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 
   function applyTheme(theme) {
@@ -118,6 +118,9 @@
   var ARROW_UR = '<svg class="nav__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
     'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M5 11 11 5M6 5h5v5"/></svg>';
+
+  var CARET = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 4.6c1.2 1.1 2.3 2.2 3.4 3.3 1.1-1.1 2.2-2.2 3.3-3.4"/></svg>';
 
   var COPY_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -205,20 +208,62 @@
   });
 
   /* ---------- Header + footer ---------- */
-  function switchHtml(name, label, on) {
-    return '<button type="button" class="switch" role="switch" data-toggle="' + name + '" ' +
-      'aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' +
-      '<span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>' +
-      '<span class="switch__label" aria-hidden="true">' + esc(label) + '</span>' +
+  // Header toggles: small square ink buttons with hand-drawn icons (one for
+  // each state) and a tiny Caveat hint on hover/focus. The hint is decorative;
+  // the accessible name is the aria-label and the state is aria-pressed.
+  function inkIcon(cls, d) {
+    return '<svg class="tog__icon ' + cls + '" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
+  }
+  var TOGGLES = {
+    motion: {
+      label: 'Reduce Motion', hintOff: 'calm it down', hintOn: 'let it wiggle',
+      // off: two wiggly lines; on: the same two lines, calmed nearly straight
+      off: inkIcon('tog__icon--off', '<path d="M2.9 7.6c1.5-2.1 3.1-2.1 4.6-.1s3.1 2.1 4.7 0 3.1-2 4.9.1"/>' +
+        '<path d="M2.9 12.8c1.6-2.1 3.1-2 4.6 0s3.2 2 4.7-.1 3.1-2 4.9.1"/>'),
+      on: inkIcon('tog__icon--on', '<path d="M3.1 7.8c2.3-.2 4.6.1 6.9-.1s4.6-.1 6.9.2"/>' +
+        '<path d="M3.1 12.6c2.3.2 4.6-.1 6.9 0s4.6.1 6.9-.1"/>')
+    },
+    theme: {
+      label: 'Dark Mode', hintOff: 'lights off', hintOn: 'lights on',
+      // off: a crescent moon (+ a tiny star); on: a wobbly sun
+      off: inkIcon('tog__icon--off', '<path d="M15.6 12.6c-3.7 1.1-7.5-1.4-8.1-5.2-.3-1.6 0-3.1.8-4.4-3.4.9-5.6 4.3-4.9 7.8.7 3.7 4.3 6.1 7.9 5.4 1.9-.4 3.4-1.7 4.3-3.6z"/>' +
+        '<path d="M15.3 3.3v2.4M14.1 4.5h2.4" stroke-width="1.4"/>'),
+      on: inkIcon('tog__icon--on', '<path d="M10.1 6.6c1.9-.1 3.5 1.5 3.4 3.5 0 1.9-1.6 3.4-3.5 3.3-1.9 0-3.4-1.6-3.4-3.5.1-1.8 1.6-3.3 3.5-3.3z"/>' +
+        '<path d="M10 2.4v1.7M10.1 16v1.6M2.4 10.1h1.7M16 9.9h1.6M4.7 4.6l1.2 1.2M14.2 14.3l1.1 1.1M4.8 15.4l1.1-1.2M14.2 5.8l1.2-1.1" stroke-width="1.5"/>')
+    }
+  };
+
+  function toggleHtml(name, on) {
+    var t = TOGGLES[name];
+    return '<button type="button" class="tog" data-toggle="' + name + '" ' +
+      'aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.label) + '">' +
+      t.off + t.on +
+      '<span class="tog__hint" aria-hidden="true"><span class="tog__hint-off">' + esc(t.hintOff) + '</span>' +
+      '<span class="tog__hint-on">' + esc(t.hintOn) + '</span></span>' +
       '</button>';
   }
 
   function renderHeader(activePage) {
     var d = data(), p = d.profile || {};
     var links = (d.nav || []).map(function (item) {
-      var active = item.id === activePage;
-      return '<a class="nav__link' + (active ? ' is-active' : '') + '" href="' + esc(safeHref(item.href)) + '"' +
-        (active ? ' aria-current="page"' : '') + '>' + esc(item.label) + '</a>';
+      var kids = item.children || [];
+      var here = item.id === activePage;
+      var inGroup = here || kids.some(function (k) { return k.id === activePage; });
+      var link = '<a class="nav__link' + (inGroup ? ' is-active' : '') + '" href="' + esc(safeHref(item.href)) + '"' +
+        (here ? ' aria-current="page"' : '') + '>' + esc(item.label) + '</a>';
+      if (!kids.length) return link;
+      // Parent link + caret button + a small menu of its sub-pages.
+      var menuId = 'nav-menu-' + esc(item.id);
+      return '<div class="nav__group" data-nav-group>' + link +
+        '<button type="button" class="nav__caret" aria-expanded="false" aria-controls="' + menuId + '" ' +
+          'aria-label="' + esc(item.label) + ' pages">' + CARET + '</button>' +
+        '<ul class="nav__menu" id="' + menuId + '">' + kids.map(function (k, i) {
+          var cur = k.id === activePage;
+          return '<li><a class="nav__menu-link' + (i ? ' nav__menu-link--sub' : '') + (cur ? ' is-current' : '') + '" ' +
+            'href="' + esc(safeHref(k.href)) + '"' + (cur ? ' aria-current="page"' : '') + '>' + esc(k.label) +
+            '<span aria-hidden="true" class="nav__menu-arrow">→</span></a></li>';
+        }).join('') + '</ul></div>';
     }).join('');
 
     return '<a class="skip-link" href="#main">Skip to content</a>' +
@@ -233,21 +278,23 @@
           NEW_TAB + '</a>' +
         '</nav>' +
         '<div class="nav__toggles">' +
-          switchHtml('motion', 'Reduce Motion', root.getAttribute('data-reduce-motion') === 'true') +
-          switchHtml('theme', 'Dark Mode', root.getAttribute('data-theme') === 'dark') +
+          toggleHtml('motion', root.getAttribute('data-reduce-motion') === 'true') +
+          toggleHtml('theme', root.getAttribute('data-theme') === 'dark') +
         '</div>' +
       '</div>';
   }
 
-  function renderFooter() {
+  // The Contact page has its own copy pill, so the footer drops its duplicate there.
+  function renderFooter(activePage) {
     var d = data(), p = d.profile || {}, s = p.socials || {};
     var headline = (d.footer && d.footer.headline) || "Let's Build Cool Stuff!";
+    var pill = activePage === 'contact' ? '' :
+      '<button type="button" class="copy-pill" data-copy-email title="Copy ' + esc(p.email) + '">' +
+        '<span data-copy-label>' + esc(p.email) + ' · Copy</span>' + COPY_ICON +
+      '</button>';
     return '<div class="container">' +
         '<div class="footer__row">' +
-          '<h2 class="footer__title">' + esc(headline) + '</h2>' +
-          '<button type="button" class="copy-pill" data-copy-email title="Copy ' + esc(p.email) + '">' +
-            '<span data-copy-label>' + esc(p.email) + ' · Copy</span>' + COPY_ICON +
-          '</button>' +
+          '<h2 class="footer__title">' + esc(headline) + '</h2>' + pill +
         '</div>' +
         '<ul class="footer__links">' +
           '<li><a href="' + esc(safeHref(s.github)) + '" target="_blank" rel="noopener">GitHub' + NEW_TAB + '</a></li>' +
@@ -256,6 +303,47 @@
         '</ul>' +
         '<p class="footer__meta">© ' + new Date().getFullYear() + ' ' + esc(p.name) + '</p>' +
       '</div>';
+  }
+
+  /* Nav dropdowns (Projects -> Software / Hardware). Opens on mouse hover, on
+     keyboard focus inside the group, and on caret click/tap; Escape closes and
+     returns focus to the caret; a click outside closes. */
+  function initNavMenus(header) {
+    var groups = Array.prototype.slice.call(header.querySelectorAll('[data-nav-group]'));
+    function setOpen(g, open) {
+      g.classList.toggle('is-open', open);
+      g.querySelector('.nav__caret').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    groups.forEach(function (g) {
+      var caret = g.querySelector('.nav__caret');
+      caret.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(g, !g.classList.contains('is-open'));
+      });
+      g.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') setOpen(g, true); });
+      g.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'mouse' && !g.contains(document.activeElement)) setOpen(g, false);
+      });
+      // Keyboard (focus-within): focusing the parent link or a menu link opens
+      // it. Focus landing on the caret alone doesn't (Enter/Space toggles), so
+      // Escape -> caret leaves it closed.
+      g.addEventListener('focusin', function (e) {
+        if (e.target !== caret) setOpen(g, true);
+      });
+      g.addEventListener('focusout', function (e) {
+        if (!g.contains(e.relatedTarget)) setOpen(g, false);
+      });
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && g.classList.contains('is-open')) {
+          e.preventDefault();
+          setOpen(g, false);
+          caret.focus();
+        }
+      });
+    });
+    if (groups.length) document.addEventListener('click', function (e) {
+      groups.forEach(function (g) { if (!g.contains(e.target)) setOpen(g, false); });
+    });
   }
 
   function initChrome(activePage) {
@@ -267,16 +355,23 @@
         if (!header.__paBound) header.addEventListener('click', function (e) {
           var sw = e.target.closest('[data-toggle]');
           if (!sw) return;
-          var on = sw.getAttribute('aria-checked') !== 'true';
+          var on = sw.getAttribute('aria-pressed') !== 'true';
           if (sw.getAttribute('data-toggle') === 'theme') setTheme(on ? 'dark' : 'light');
           else setReduceMotion(on);
+          // A tiny wobble on press (CSS skips it under reduced motion).
+          sw.classList.remove('is-wobble');
+          void sw.offsetWidth;
+          sw.classList.add('is-wobble');
+          clearTimeout(sw.__paWobble);
+          sw.__paWobble = setTimeout(function () { sw.classList.remove('is-wobble'); }, 450);
         });
         header.__paBound = true;
+        initNavMenus(header);
       }
       var footer = document.getElementById('site-footer');
       if (footer) {
         footer.classList.add('site-footer');
-        footer.innerHTML = renderFooter();
+        footer.innerHTML = renderFooter(activePage || '');
       }
       // <main id="main"> is the skip-link target; make it focusable.
       var main = document.getElementById('main');
@@ -807,6 +902,7 @@ window.PortfolioPages.home = (function () {
     return '<li class="card card--lift proj-card" data-categories="' + esc((p.categories || []).join(' ')) + '">' +
       '<div class="card__media grid-paper proj-card__media">' + (draw ? draw() : '') + '</div>' +
       '<div class="card__body"><h2 class="card__title">' + esc(p.title) + '</h2>' +
+      (p.context ? '<p class="proj-card__context">' + esc(p.context) + '</p>' : '') +
       '<p class="card__text">' + esc(p.description) + '</p>' + pills(p.stack, 'tag') +
       (links ? '<div class="card__links">' + links + '</div>' : '') + '</div></li>';
   }
@@ -873,21 +969,26 @@ window.PortfolioPages.home = (function () {
     var state = x.upcoming ? '<span class="sr-only">(incoming role)</span>' : (x.current ? '<span class="sr-only">(current role)</span>' : '');
     return '<li class="' + cls + '"><span class="timeline__node" aria-hidden="true"></span>' +
       '<div class="timeline__head"><h2 class="timeline__role">' + esc(x.role) + ' @ ' + company +
-      (x.upcoming ? '<span class="timeline__badge">Incoming</span>' : '') + state + '</h2>' +
-      (meta ? '<span class="timeline__meta">' + meta + '</span>' : '') + '</div>' +
+      state + '</h2>' +
+      // Incoming pill sits under the date in the meta column, so the title stays on one line.
+      ((meta || x.upcoming) ? '<span class="timeline__meta">' +
+        meta + (x.upcoming ? '<span class="timeline__badge" aria-hidden="true">Incoming</span>' : '') + '</span>' : '') + '</div>' +
       (x.bullets && x.bullets.length ? '<ul class="timeline__bullets">' + x.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
       pills(x.stack, 'pill') + '</li>';
   }
 
-  var STAMP = '<svg class="edu-stamp" viewBox="0 0 80 80" aria-hidden="true">' +
+  // Stamp ring text comes from profile.stamp; textLength fits any short string to the ring.
+  function stampSvg(text) {
+    return '<svg class="edu-stamp" viewBox="0 0 80 80" aria-hidden="true">' +
     '<defs><path id="stamp-ring" d="M40 40m-26 0a26 26 0 1 1 52 0a26 26 0 1 1-52 0"/></defs>' +
     '<path d="M40 3l5 5 7-2 3 6 7 1v7l6 4-3 6 3 6-6 4v7l-7 1-3 6-7-2-5 5-5-5-7 2-3-6-7-1v-7l-6-4 3-6-3-6 6-4v-7l7-1 3-6 7 2z" ' +
     'transform="translate(0 2) scale(1 .95)" fill="var(--accent)" stroke="#141413" stroke-width="1.5" stroke-linejoin="round"/>' +
     '<circle cx="40" cy="40" r="20" fill="none" stroke="#141413" stroke-width="1" stroke-dasharray="2 2"/>' +
-    '<text font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="600" fill="#141413" letter-spacing=".5"><textPath href="#stamp-ring" startOffset="2%">OPEN TO WORK · OPEN TO WORK ·</textPath></text>' +
+    '<text font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="600" fill="#141413"><textPath href="#stamp-ring" startOffset="2%" textLength="158" lengthAdjust="spacing">' + esc(text) + '</textPath></text>' +
     '<rect x="30" y="32" width="20" height="16" rx="2" fill="#141413"/><path d="M34 37l3 3-3 3M39 44h6" fill="none" stroke="#F59E42" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  }
 
-  function eduHtml(e) {
+  function eduHtml(e, status, stamp) {
     var degree = [e.degree, e.graduation].filter(Boolean).map(esc).join(' · ');
     var s = '<h2 class="section-title">Education</h2>' +
       '<p class="edu-card__school">' + esc(e.school) + '</p>' +
@@ -896,7 +997,7 @@ window.PortfolioPages.home = (function () {
     if (e.coursework && e.coursework.length) s += '<h3 class="edu-card__label">RELEVANT COURSEWORK</h3>' + pills(e.coursework, 'pill');
     if (e.awards && e.awards.length) s += '<h3 class="edu-card__label edu-card__label--gap">AWARDS</h3><ul class="edu-awards">' +
       e.awards.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
-    if (e.status) s += '<p class="edu-card__status"><span class="status-dot" aria-hidden="true"></span><strong>STATUS:</strong> <span>' + esc(e.status) + '</span>' + STAMP + '</p>';
+    if (status) s += '<p class="edu-card__status"><span class="status-dot" aria-hidden="true"></span><strong>STATUS:</strong> <span>' + esc(status) + '</span>' + (stamp ? stampSvg(stamp) : '') + '</p>';
     return s;
   }
 
@@ -907,7 +1008,15 @@ window.PortfolioPages.home = (function () {
     var url = (D.profile || {}).resumeUrl;
     if (resume) { if (url) resume.href = safe(url); else resume.hidden = true; }
     document.getElementById('xp-timeline').innerHTML = (D.experience || []).map(entryHtml).join('');
-    if (D.education) document.getElementById('edu-card').innerHTML = eduHtml(D.education);
+    if (D.education) document.getElementById('edu-card').innerHTML = eduHtml(D.education, (D.profile || {}).status, (D.profile || {}).stamp);
+    // Compact education line near the top for narrow screens, where the full
+    // card stacks after the whole timeline (CSS shows it only under 900px).
+    var strip = document.getElementById('edu-strip'), e = D.education || {};
+    if (strip && e.school) {
+      strip.innerHTML = '<strong>' + esc(e.school) + '</strong>' +
+        [e.degree, e.graduation].filter(Boolean).map(function (t) { return ' · ' + esc(t); }).join('');
+      strip.hidden = false;
+    }
   }
 
   window.PortfolioPages.projects = { init: function () { ready(initProjects); }, matches: matches, _init: initProjects };
@@ -1019,9 +1128,10 @@ window.PortfolioPages.home = (function () {
       var skills = $('[data-about-skills]');
       if (skills) skills.innerHTML = (data.skills || []).map(function (g) {
         return '<div class="skills__row"><dt class="skills__group">' + esc(g.group) + '</dt>' +
-          '<dd class="skills__items"><ul class="pill-list">' + (g.items || []).map(function (s) {
-            return '<li class="pill">' + esc(s) + '</li>';
-          }).join('') + '</ul></dd></div>';
+          '<dd class="skills__items"><ul class="pill-list">' +
+          (g.top || []).map(function (s) { return '<li class="pill pill--top">' + esc(s) + '</li>'; }).join('') +
+          (g.items || []).map(function (s) { return '<li class="pill">' + esc(s) + '</li>'; }).join('') +
+          '</ul></dd></div>';
       }).join('');
 
       var cap = $('[data-about-caption]');
@@ -1043,19 +1153,77 @@ window.PortfolioPages.home = (function () {
   }
 
   /* ---------- Contact ---------- */
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // Strict-enough address shape: one @, a dot-atom local part, a dotted domain
+  // of letter/digit/hyphen labels, and a 2+ letter TLD. No spaces.
+  var EMAIL_RE = /^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+  var MSG_MAX = 5000;
+  // Common misspellings -> the domain the visitor almost certainly meant.
+  var EMAIL_TYPOS = {
+    'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com',
+    'hotmial.com': 'hotmail.com', 'yaho.com': 'yahoo.com', 'outlok.com': 'outlook.com',
+    'icloud.co': 'icloud.com'
+  };
+  // Throwaway inboxes: a reply sent there would never be read.
+  var DISPOSABLE = ['mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com', 'yopmail.com', 'trashmail.com'];
+  var DOH = 'https://cloudflare-dns.com/dns-query';
+  var DOH_TIMEOUT = 2500;
+  var MSG_NO_MAIL = 'That email domain doesn’t seem to accept mail — check for a typo.';
+  var MSG_DISPOSABLE = 'Please use a real email so I can reply.';
+  var domainCache = {};
 
-  /* Pure: returns the mailto: URL for the form values. */
-  function buildMailto(to, v) {
-    v = v || {};
-    var name = String(v.name || '').trim();
-    var from = String(v.email || '').trim();
-    var msg = String(v.message || '').trim();
-    var subject = 'Portfolio contact from ' + name;
-    var body = (msg + '\n\n' + name + '\n' + from).replace(/\r\n|\r|\n/g, '\r\n'); // RFC 6068: %0D%0A
-    return mailto(to) +
-      '?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(body);
+  function emailDomain(email) {
+    var at = String(email || '').trim().lastIndexOf('@');
+    return at < 0 ? '' : String(email).trim().slice(at + 1).toLowerCase();
+  }
+
+  // One DoH lookup -> parsed JSON, or null when the request fails / times out.
+  function dohQuery(domain, type, fetchImpl) {
+    var f = fetchImpl || window.fetch;
+    if (typeof f !== 'function') return Promise.resolve(null);
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer;
+    var timeout = new Promise(function (resolve) {
+      timer = setTimeout(function () { if (ctrl) ctrl.abort(); resolve(null); }, DOH_TIMEOUT);
+    });
+    var req = Promise.resolve().then(function () {
+      return f(DOH + '?name=' + encodeURIComponent(domain) + '&type=' + type,
+        { headers: { accept: 'application/dns-json' }, signal: ctrl ? ctrl.signal : undefined });
+    }).then(function (res) { return res && res.ok ? res.json() : null; }).catch(function () { return null; });
+    return Promise.race([req, timeout]).then(function (j) { clearTimeout(timer); return j; });
+  }
+  function hasRecord(j, typeNum) {
+    return !!(j && j.Status === 0 && (j.Answer || []).some(function (a) { return a.type === typeNum; }));
+  }
+
+  /* Does the domain accept mail? Resolves 'ok' | 'bad' | 'unknown' (lookup
+     failed: don't block the visitor). MX first, then A (RFC 5321 fallback). */
+  function checkDomain(domain, fetchImpl) {
+    if (domainCache[domain]) return Promise.resolve(domainCache[domain]);
+    return dohQuery(domain, 'MX', fetchImpl).then(function (mx) {
+      if (!mx) return 'unknown';
+      if (mx.Status === 3) return 'bad';                 // NXDOMAIN
+      if (hasRecord(mx, 15)) return 'ok';
+      return dohQuery(domain, 'A', fetchImpl).then(function (a) {
+        if (!a) return 'unknown';
+        return hasRecord(a, 1) ? 'ok' : 'bad';
+      });
+    }).then(function (r) { if (r !== 'unknown') domainCache[domain] = r; return r; });
+  }
+
+  /* Full email check. Resolves { error, suggestion } (both '' when fine). */
+  function checkEmail(email, fetchImpl) {
+    var em = String(email || '').trim();
+    var basic = validate({ name: 'x', email: em, message: 'xxxxxxxxxx' }).email;
+    if (basic) return Promise.resolve({ error: basic, suggestion: '' });
+    var domain = emailDomain(em);
+    if (EMAIL_TYPOS[domain]) {
+      var fix = em.slice(0, em.lastIndexOf('@') + 1) + EMAIL_TYPOS[domain];
+      return Promise.resolve({ error: 'Did you mean ' + fix + '?', suggestion: fix });
+    }
+    if (DISPOSABLE.indexOf(domain) !== -1) return Promise.resolve({ error: MSG_DISPOSABLE, suggestion: '' });
+    return checkDomain(domain, fetchImpl).then(function (r) {
+      return { error: r === 'bad' ? MSG_NO_MAIL : '', suggestion: '' };
+    });
   }
 
   /* Pure: returns {field: message} for invalid fields ({} when valid). */
@@ -1068,7 +1236,42 @@ window.PortfolioPages.home = (function () {
     var msg = String(v.message || '').trim();
     if (!msg) errs.message = 'Write a short message.';
     else if (msg.length < 10) errs.message = 'Add a little more detail (10+ characters).';
+    else if (msg.length > MSG_MAX) errs.message = 'Keep it under ' + MSG_MAX + ' characters.';
     return errs;
+  }
+
+  /* Pure: the FormSubmit AJAX request body for the form values. */
+  function buildPayload(v) {
+    var name = String(v.name || '').trim(), email = String(v.email || '').trim();
+    return {
+      name: name,
+      email: email,
+      message: String(v.message || '').trim(),
+      _subject: 'Portfolio note from ' + name,
+      _replyto: email,
+      _template: 'table',
+      _captcha: 'false',
+      _honey: '',
+      // Auto-reply to the visitor: proves the address works from their side.
+      _autoresponse: 'Thanks for reaching out \u2014 I got your note and will reply soon. \u2014 Joseph'
+    };
+  }
+
+  /* POSTs the note via FormSubmit (no backend). Resolves true on a confirmed
+     send, false otherwise: a non-2xx status, or success !== "true" in the JSON
+     (that includes the one-time "needs activation" reply). Never claims success
+     it didn't get. `fetchImpl` is injectable for tests. */
+  function sendNote(endpoint, to, v, fetchImpl) {
+    var f = fetchImpl || window.fetch;
+    if (!endpoint || !to || typeof f !== 'function') return Promise.resolve(false);
+    return f(endpoint + encodeURIComponent(to), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(buildPayload(v))
+    }).then(function (res) {
+      if (!res || !res.ok) return false;
+      return res.json().then(function (j) { return !!j && String(j.success) === 'true'; }, function () { return false; });
+    }, function () { return false; });
   }
 
   function initContact() {
@@ -1077,7 +1280,8 @@ window.PortfolioPages.home = (function () {
 
       var lede = $('[data-contact-lede]');
       if (lede) lede.textContent = [p.status, p.location ? 'Based in ' + p.location + '.' : '']
-        .filter(Boolean).map(function (t) { return /[.!?]$/.test(t) ? t : t + '.'; }).join(' ');
+        .filter(Boolean).map(function (t) { return /[.!?]$/.test(t) ? t : t + '.'; }).join(' ')
+        .replace(/ · /g, '\u00a0· ');   // a wrapped line never starts with the separator
 
       var copy = $('[data-contact-copy]');
       if (copy) copy.innerHTML =
@@ -1102,15 +1306,35 @@ window.PortfolioPages.home = (function () {
 
       var form = $('[data-contact-form]');
       if (!form) return;
+      var FIELDS = ['name', 'email', 'message'];
+      var submit = form.querySelector('[type="submit"]');
+      var status = form.querySelector('[data-form-status]');
+      var idleLabel = submit ? submit.textContent : '';
+      var busy = false;
       function values() {
         return { name: form.elements.name.value, email: form.elements.email.value, message: form.elements.message.value };
       }
       function show(errs) {
-        ['name', 'email', 'message'].forEach(function (k) {
+        FIELDS.forEach(function (k) {
           var el = form.elements[k], out = document.getElementById('cf-' + k + '-err');
           if (errs[k]) { el.setAttribute('aria-invalid', 'true'); out.textContent = errs[k]; }
           else { el.removeAttribute('aria-invalid'); out.textContent = ''; }
         });
+      }
+      function setStatus(kind, text) {
+        if (!status) return;
+        status.className = 'contact-form__status' + (kind ? ' is-' + kind : '');
+        status.textContent = text || '';
+      }
+      function setBusy(on) {
+        busy = on;
+        form.setAttribute('aria-busy', on ? 'true' : 'false');
+        if (submit) { submit.disabled = on; submit.textContent = on ? 'Sending…' : idleLabel; }
+      }
+      function finish(ok) {
+        setBusy(false);
+        if (ok) { form.reset(); setStatus('ok', 'Thanks! Your note is on its way.'); }
+        else setStatus('error', 'Couldn’t send. Try the email pill above.');
       }
       form.addEventListener('input', function (e) {
         // Clear a field's error as soon as it becomes valid.
@@ -1120,19 +1344,52 @@ window.PortfolioPages.home = (function () {
           document.getElementById('cf-' + k + '-err').textContent = '';
         }
       });
+      // Email error slot: plain message, or "Did you mean x?" as a button that fixes the field.
+      var emailEl = form.elements.email, emailOut = document.getElementById('cf-email-err');
+      function showEmail(r) {
+        if (!r.error) { emailEl.removeAttribute('aria-invalid'); emailOut.textContent = ''; return; }
+        emailEl.setAttribute('aria-invalid', 'true');
+        if (!r.suggestion) { emailOut.textContent = r.error; return; }
+        emailOut.innerHTML = 'Did you mean <button type="button" class="field__suggest">' + esc(r.suggestion) + '</button>?';
+      }
+      emailOut.addEventListener('click', function (e) {
+        var b = e.target.closest('.field__suggest');
+        if (!b) return;
+        emailEl.value = b.textContent;
+        showEmail({ error: '', suggestion: '' });
+        emailEl.focus();
+      });
+      emailEl.addEventListener('blur', function () {
+        if (!emailEl.value.trim()) return;      // don't nag on an untouched field
+        var asked = emailEl.value;
+        checkEmail(asked).then(function (r) { if (emailEl.value === asked) showEmail(r); });
+      });
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (busy) return;
+        emailEl.value = emailEl.value.trim();
         var v = values(), errs = validate(v);
         show(errs);
-        var first = ['name', 'email', 'message'].filter(function (k) { return errs[k]; })[0];
-        if (first) { form.elements[first].focus(); return; }
-        window.location.href = buildMailto(p.email, v);
+        var first = FIELDS.filter(function (k) { return errs[k]; })[0];
+        if (first) { setStatus('', ''); form.elements[first].focus(); return; }
+        setStatus('', '');
+        setBusy(true);
+        // Honeypot filled = a bot: pretend it worked, send nothing.
+        if (form.elements._honey && form.elements._honey.value) { finish(true); return; }
+        checkEmail(v.email).then(function (r) {
+          if (r.error) { setBusy(false); showEmail(r); emailEl.focus(); return; }
+          return sendNote(p.formEndpoint, p.email, v).then(finish);
+        });
       });
     });
   }
 
   window.PortfolioPages.about = { init: initAbout, doodle: DOODLE };
-  window.PortfolioPages.contact = { init: initContact, buildMailto: buildMailto, validate: validate };
+  window.PortfolioPages.contact = {
+    init: initContact, validate: validate, buildPayload: buildPayload, sendNote: sendNote,
+    checkEmail: checkEmail, checkDomain: checkDomain
+  };
 })();
 /* ==== PAGE: ABOUT + CONTACT END ==== */
 
@@ -1260,7 +1517,7 @@ window.PortfolioPages.home = (function () {
     var stack = (p.stack && p.stack.length) ? '<ul class="tag-list">' + p.stack.map(function (t) {
       return '<li class="tag">' + esc(t) + '</li>';
     }).join('') + '</ul>' : '';
-    var link = p.github ? '<div class="card__links"><a class="link-arrow" href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub ' +
+    var link = p.github ? '<div class="card__links"><a class="link-arrow" href="' + esc(window.PortfolioApp.safeHref(p.github)) + '" target="_blank" rel="noopener">GitHub ' +
       '<span aria-hidden="true">→</span><span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a></div>' : '';
     return '<li class="card card--lift proj-card hw-card">' +
       '<div class="card__media grid-paper proj-card__media">' + (draw ? draw() : '') + '</div>' +
