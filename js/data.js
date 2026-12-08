@@ -36,7 +36,8 @@ window.PORTFOLIO_DATA = {
       id: 'projects', label: 'Projects', href: 'projects.html',
       children: [
         { id: 'projects', label: 'Software', href: 'projects.html' },
-        { id: 'hardware', label: 'Hardware', href: 'hardware.html' }
+        { id: 'hardware', label: 'Hardware', href: 'hardware.html' },
+        { id: 'volunteering', label: 'Volunteering', href: 'volunteering.html' }
       ]
     },
     { id: 'experience', label: 'Experience', href: 'experience.html' },
@@ -190,6 +191,26 @@ window.PORTFOLIO_DATA = {
       preview: 'robot',
       stack: ['MIT App Inventor', 'Robotics'],
       github: 'https://github.com/JJ082605/Robotics-Project'
+    }
+  ],
+
+  // Volunteering (volunteering.html). Only org, role and summary are required;
+  // dates, location, link and tags are optional and render only when present.
+  volunteering: [
+    {
+      id: 'cmcb',
+      org: 'Community Music Center of Boston (CMCB)',
+      role: 'Event volunteer',
+      location: 'Boston, MA',
+      summary: 'Help run events at the Community Music Center of Boston, a music-education nonprofit founded in 1910: setup, cleanup and whatever else the day needs.',
+      link: 'https://cmcb.org/'
+    },
+    {
+      id: 'firstbyte',
+      org: 'FirstByte',
+      role: 'Volunteer coding instructor',
+      location: 'Boston',
+      summary: 'Teach beginner coding to 20+ Boston students.'
     }
   ],
 
