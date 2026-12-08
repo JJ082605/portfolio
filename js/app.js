@@ -40,7 +40,7 @@
   /* ---------- Theme + motion (applied immediately on load) ---------- */
   function syncSwitch(name, on) {
     var el = document.querySelector('[data-toggle="' + name + '"]');
-    if (el) el.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (el) el.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 
   function applyTheme(theme) {
@@ -193,20 +193,39 @@
   });
 
   /* ---------- Header + footer ---------- */
-  // Compact icons for the toggles on phones (the switch track + label show on wider screens).
-  var SWITCH_ICONS = {
-    motion: '<svg class="switch__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 5.5v9M12.5 5.5v9"/></svg>',
-    theme: '<svg class="switch__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 12.2A6 6 0 0 1 7.8 4.5a6 6 0 1 0 7.7 7.7z"/></svg>'
+  // Header toggles: small square ink buttons with hand-drawn icons (one for
+  // each state) and a tiny Caveat hint on hover/focus. The hint is decorative;
+  // the accessible name is the aria-label and the state is aria-pressed.
+  function inkIcon(cls, d) {
+    return '<svg class="tog__icon ' + cls + '" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
+  }
+  var TOGGLES = {
+    motion: {
+      label: 'Reduce Motion', hintOff: 'calm it down', hintOn: 'let it wiggle',
+      // off: two wiggly lines; on: the same two lines, calmed nearly straight
+      off: inkIcon('tog__icon--off', '<path d="M2.9 7.6c1.5-2.1 3.1-2.1 4.6-.1s3.1 2.1 4.7 0 3.1-2 4.9.1"/>' +
+        '<path d="M2.9 12.8c1.6-2.1 3.1-2 4.6 0s3.2 2 4.7-.1 3.1-2 4.9.1"/>'),
+      on: inkIcon('tog__icon--on', '<path d="M3.1 7.8c2.3-.2 4.6.1 6.9-.1s4.6-.1 6.9.2"/>' +
+        '<path d="M3.1 12.6c2.3.2 4.6-.1 6.9 0s4.6.1 6.9-.1"/>')
+    },
+    theme: {
+      label: 'Dark Mode', hintOff: 'lights off', hintOn: 'lights on',
+      // off: a crescent moon (+ a tiny star); on: a wobbly sun
+      off: inkIcon('tog__icon--off', '<path d="M15.6 12.6c-3.7 1.1-7.5-1.4-8.1-5.2-.3-1.6 0-3.1.8-4.4-3.4.9-5.6 4.3-4.9 7.8.7 3.7 4.3 6.1 7.9 5.4 1.9-.4 3.4-1.7 4.3-3.6z"/>' +
+        '<path d="M15.3 3.3v2.4M14.1 4.5h2.4" stroke-width="1.4"/>'),
+      on: inkIcon('tog__icon--on', '<path d="M10.1 6.6c1.9-.1 3.5 1.5 3.4 3.5 0 1.9-1.6 3.4-3.5 3.3-1.9 0-3.4-1.6-3.4-3.5.1-1.8 1.6-3.3 3.5-3.3z"/>' +
+        '<path d="M10 2.4v1.7M10.1 16v1.6M2.4 10.1h1.7M16 9.9h1.6M4.7 4.6l1.2 1.2M14.2 14.3l1.1 1.1M4.8 15.4l1.1-1.2M14.2 5.8l1.2-1.1" stroke-width="1.5"/>')
+    }
   };
 
-  function switchHtml(name, label, on) {
-    return '<button type="button" class="switch" role="switch" data-toggle="' + name + '" ' +
-      'aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
-      (SWITCH_ICONS[name] || '') +
-      '<span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>' +
-      '<span class="switch__label" aria-hidden="true">' + esc(label) + '</span>' +
+  function toggleHtml(name, on) {
+    var t = TOGGLES[name];
+    return '<button type="button" class="tog" data-toggle="' + name + '" ' +
+      'aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.label) + '">' +
+      t.off + t.on +
+      '<span class="tog__hint" aria-hidden="true"><span class="tog__hint-off">' + esc(t.hintOff) + '</span>' +
+      '<span class="tog__hint-on">' + esc(t.hintOn) + '</span></span>' +
       '</button>';
   }
 
@@ -230,8 +249,8 @@
           NEW_TAB + '</a>' +
         '</nav>' +
         '<div class="nav__toggles">' +
-          switchHtml('motion', 'Reduce Motion', root.getAttribute('data-reduce-motion') === 'true') +
-          switchHtml('theme', 'Dark Mode', root.getAttribute('data-theme') === 'dark') +
+          toggleHtml('motion', root.getAttribute('data-reduce-motion') === 'true') +
+          toggleHtml('theme', root.getAttribute('data-theme') === 'dark') +
         '</div>' +
       '</div>';
   }
@@ -266,9 +285,15 @@
         if (!header.__paBound) header.addEventListener('click', function (e) {
           var sw = e.target.closest('[data-toggle]');
           if (!sw) return;
-          var on = sw.getAttribute('aria-checked') !== 'true';
+          var on = sw.getAttribute('aria-pressed') !== 'true';
           if (sw.getAttribute('data-toggle') === 'theme') setTheme(on ? 'dark' : 'light');
           else setReduceMotion(on);
+          // A tiny wobble on press (CSS skips it under reduced motion).
+          sw.classList.remove('is-wobble');
+          void sw.offsetWidth;
+          sw.classList.add('is-wobble');
+          clearTimeout(sw.__paWobble);
+          sw.__paWobble = setTimeout(function () { sw.classList.remove('is-wobble'); }, 450);
         });
         header.__paBound = true;
       }
@@ -807,7 +832,7 @@ window.PortfolioPages.home = (function () {
     '<text font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="600" fill="#141413" letter-spacing=".5"><textPath href="#stamp-ring" startOffset="2%">OPEN TO WORK · OPEN TO WORK ·</textPath></text>' +
     '<rect x="30" y="32" width="20" height="16" rx="2" fill="#141413"/><path d="M34 37l3 3-3 3M39 44h6" fill="none" stroke="#F59E42" stroke-width="1.5" stroke-linecap="round"/></svg>';
 
-  function eduHtml(e) {
+  function eduHtml(e, status) {
     var degree = [e.degree, e.graduation].filter(Boolean).map(esc).join(' · ');
     var s = '<h2 class="section-title">Education</h2>' +
       '<p class="edu-card__school">' + esc(e.school) + '</p>' +
@@ -816,7 +841,7 @@ window.PortfolioPages.home = (function () {
     if (e.coursework && e.coursework.length) s += '<h3 class="edu-card__label">RELEVANT COURSEWORK</h3>' + pills(e.coursework, 'pill');
     if (e.awards && e.awards.length) s += '<h3 class="edu-card__label edu-card__label--gap">AWARDS</h3><ul class="edu-awards">' +
       e.awards.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
-    if (e.status) s += '<p class="edu-card__status"><span class="status-dot" aria-hidden="true"></span><strong>STATUS:</strong> <span>' + esc(e.status) + '</span>' + STAMP + '</p>';
+    if (status) s += '<p class="edu-card__status"><span class="status-dot" aria-hidden="true"></span><strong>STATUS:</strong> <span>' + esc(status) + '</span>' + STAMP + '</p>';
     return s;
   }
 
@@ -827,7 +852,7 @@ window.PortfolioPages.home = (function () {
     var url = (D.profile || {}).resumeUrl;
     if (resume) { if (url) resume.href = safe(url); else resume.hidden = true; }
     document.getElementById('xp-timeline').innerHTML = (D.experience || []).map(entryHtml).join('');
-    if (D.education) document.getElementById('edu-card').innerHTML = eduHtml(D.education);
+    if (D.education) document.getElementById('edu-card').innerHTML = eduHtml(D.education, (D.profile || {}).status);
     // Compact education line near the top for narrow screens, where the full
     // card stacks after the whole timeline (CSS shows it only under 900px).
     var strip = document.getElementById('edu-strip'), e = D.education || {};
