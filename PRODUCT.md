@@ -16,7 +16,7 @@ Personal portfolio for Joseph Fan, a Computer Engineering & Computer Science stu
 
 ## Positioning
 
-A CompE + CS builder with **software first everywhere**. Owner's words: "I can do [hardware + software] but I don't have a lot of hardware stuff, but you can include it, just don't emphasize it", and later (2026-12-08): "do full software for me". Home, Projects, Experience, About (bio and skills) and Contact tell a software-only story. Hardware lives only on the separate, lower-emphasis Hardware page (`hardware.html`, linked quietly from Projects), plus the About fun facts, which the owner likes and which stay as written (one mentions the NU Electric Racing comms board).
+A CompE + CS builder with **software first everywhere**. Owner's words: "I can do [hardware + software] but I don't have a lot of hardware stuff, but you can include it, just don't emphasize it", and later (2026-12-08): "do full software for me". Home, Projects, Experience, About (bio and skills) and Contact tell a software-only story. Hardware lives only on the separate, lower-emphasis Hardware page (`hardware.html`, reached from the Projects dropdown by the owner's choice, 2026-12-08). Volunteering (CMCB, FirstByte) also sits in that dropdown, by the owner's choice. The About fun facts are personal only (MIDZY + MONSTIEZ, skiing, Monster Energy + coffee); the owner moved the Mandarin, FirstByte and comms-board facts out.
 
 ## Operating Context
 
@@ -42,7 +42,7 @@ A CompE + CS builder with **software first everywhere**. Owner's words: "I can d
 
 - Resume: `assets/resume.pdf` (phone number redacted). The original is the owner's own file.
 - Experience (6 roles plus an incoming co-op): Subconscious, Full-Stack SWE Co-op, Spring 2027 + Summer 1 2027, incoming; ACM Team Impact; Clad Labs; Tokyo Electron (2026 and 2025); Northeastern Research Assistant; ITRI.
-- Software projects with public repos: Web_Crawler, Calender-Idea (live at joseph1209.app), Sappy (live at ten-zeta-31.vercel.app), People-Counter.
+- Software projects with public repos: Web_Crawler, Calender-Idea, Sappy, People-Counter, RoomScale (in progress). No live demo links: Sappy's and the Calendar's backends are retired, and joseph1209.app is the owner's own domain, reserved for hosting this portfolio.
 - Hardware work on the resume (no repos): the NU Electric Racing comms board, Northeastern modular solder-free PCBs, and the ITRI wafer work. The Robotics-Project repo covers RoboRAVE.
 - Absent, and must not be fabricated: GPA, testimonials, metrics beyond those on the resume, and hobbies beyond the stated fun facts.
 
