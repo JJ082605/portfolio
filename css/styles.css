@@ -1282,6 +1282,23 @@ body.page-home {
   margin-top: clamp(28px, 4cqi, 44px);
 }
 
+/* Phones: the three buttons would wrap and strand Copy Email, so lay them out
+   as a block: View Projects full width, the other two sharing row two. */
+@media (max-width: 600px) {
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .hero-actions .btn--primary { grid-column: 1 / -1; }
+  .hero-actions .btn { min-width: 0; padding-left: 14px; padding-right: 14px; }
+  .hero-actions [data-copy-label] { min-width: 0; overflow-wrap: anywhere; text-align: center; }
+}
+
 /* Credential line: centered with the CTA row, ink-and-semibold on the co-op,
    muted school and term. Rule-to-line gap carries the old caption rhythm. */
 .hero-status {
