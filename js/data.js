@@ -342,9 +342,9 @@ window.PORTFOLIO_DATA = {
 
   // Home "fridge notes" under the hero. Casual and personal on purpose (owner:
   // not resume-style). icon: 'tape' | 'note' | 'mountain' | 'cans'; href optional.
-  // live: 'listening' -> text is replaced by the top 3 Last.fm artists of the
+  // live: 'listening' -> text is replaced by the top 3 Libre.fm artists of the
   // week from data/listening.json (updated daily by a GitHub Action); the text
-  // here is the fallback when that file is missing or older than 14 days.
+  // here is the fallback when that file is missing, empty, invalid or older than 14 days.
   homeNotes: [
     { label: 'building rn', text: 'RoomScale: rooms from tape-measure numbers', href: 'projects.html', icon: 'tape' },
     { label: 'on repeat', text: 'ITZY & BABYMONSTER, both, always', icon: 'note', live: 'listening' },

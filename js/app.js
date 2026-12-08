@@ -827,7 +827,7 @@ window.PortfolioPages.home = (function () {
       var text = el('p', 'note__text');
       if (n.href) {
         var a = el('a', 'note__link', n.text);
-        a.href = n.href;
+        a.href = window.PortfolioApp.safeHref(n.href);
         text.appendChild(a);
       } else text.textContent = n.text;
       li.appendChild(text);
@@ -835,16 +835,19 @@ window.PortfolioPages.home = (function () {
       if (n.live === 'listening') liveListening(li, text);
     });
   }
-  // Swap in this week's top Last.fm artists (Cider scrobbles there). Any
-  // failure, or data older than 14 days, keeps the fallback text.
+  // Swap in this week's top Libre.fm artists (Cider scrobbles there). Any
+  // failure, bad data, or data older than 14 days keeps the fallback text.
   function liveListening(li, text) {
     if (!window.fetch) return;
     fetch('data/listening.json', { cache: 'no-cache' }).then(function (r) {
       return r.ok ? r.json() : null;
     }).then(function (d) {
-      var artists = d && Array.isArray(d.artists) ? d.artists.filter(Boolean).slice(0, 3) : [];
-      var age = d && d.updated ? Date.now() - Date.parse(d.updated) : Infinity;
-      if (!artists.length || !(age < 14 * 864e5)) return;
+      var artists = d && Array.isArray(d.artists) ? d.artists.filter(function (a) {
+        return typeof a === 'string' && a.trim();
+      }).map(function (a) { return a.trim(); }).slice(0, 3) : [];
+      var age = d && typeof d.updated === 'string' ? Date.now() - Date.parse(d.updated) : NaN;
+      // allow a day of clock skew; NaN (missing/bad date) fails both checks
+      if (!artists.length || !(age >= -864e5 && age < 14 * 864e5)) return;
       text.textContent = artists.join(', ');
       li.appendChild(el('p', 'note__meta', 'most played this week'));
     }).catch(function () {});
