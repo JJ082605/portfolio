@@ -1125,7 +1125,9 @@ body.page-home {
   width: 100%;
   max-width: 1360px;
   margin-inline: auto;
-  padding: clamp(36px, 6vw, 88px) var(--gutter) clamp(40px, 3vw, 48px);
+  /* bottom padding is the hero-to-notes break: kept clearly larger than the
+     status-to-buttons gap so the buttons read as part of the hero */
+  padding: clamp(32px, 4.4vw, 64px) var(--gutter) clamp(52px, 4.6vw, 72px);
 }
 /* The tags can be dragged anywhere on the page. container-type makes the stage
    its own stacking context, so lift the whole stage above the notes and the
@@ -1320,7 +1322,8 @@ body.page-home {
   .hero-status__part:first-child { display: block; }
   .hero-status__part:first-child + .hero-status__sep { display: none; }
 }
-.hero-status + .hero-actions { margin-top: clamp(18px, 2.4cqi, 28px); }
+/* tight: the buttons hang off the status line as one hero block */
+.hero-status + .hero-actions { margin-top: 12px; }
 .hero-status:empty { display: none; }
 
 /* Visible reset for the role tags: only shows once a tag has been moved.
@@ -1384,7 +1387,7 @@ body.page-home {
 [data-theme="dark"] .doodle-ink .doodle-shine { stroke: var(--ink); opacity: .7; }
 
 /* Home ends closer to the footer arch so the footer link row is never cut at 1440×900. */
-.page-home .site-footer { margin-top: clamp(16px, 2vw, 32px); }
+.page-home .site-footer { margin-top: clamp(8px, 1vw, 16px); }
 /* Home already has the hero "Copy Email" button (home.png), so the footer's
    copy pill is removed here only; other pages keep it. */
 .page-home .site-footer .copy-pill { display: none; }
@@ -1430,7 +1433,7 @@ body.page-home {
   width: 100%;
   max-width: 1360px;
   margin-inline: auto;
-  padding: 0 var(--gutter) clamp(36px, 4vw, 56px);
+  padding: 0 var(--gutter) clamp(16px, 1.5vw, 24px);
 }
 .notes {
   list-style: none;
