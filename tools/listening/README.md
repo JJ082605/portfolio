@@ -7,8 +7,16 @@ Libre.fm blocks GitHub-hosted runners (HTTP 403 via Cloudflare), so the Home
 `~/.local/share/portfolio-listening/repo` (never your working copies), resets it
 to `origin/main`, runs `LISTEN_USER=JJ1209 node scripts/update-listening.mjs`,
 and if `data/listening.json` changed, commits "Update listening note" and pushes
-to `main`. A `flock` lock stops two runs overlapping. The systemd user timer runs
-it 3 minutes after boot, then every 6 hours (catching up after sleep/off).
+to `main`. A `flock` lock stops two runs overlapping. It refuses to run (exit 1)
+if the data dir or clone is a symlink, or the clone's path, toplevel or `origin`
+remote isn't exactly the expected one; a clone git can't read is deleted and
+recloned.
+
+The systemd user timer runs it 3 minutes after boot and at 00:00, 06:00, 12:00
+and 18:00 (each with up to 5 minutes random delay). `Persistent=true` makes it
+run once at the next boot or login if a slot was missed while the PC was off.
+A failed run (no network yet, Libre.fm down) is retried every 10 minutes, at
+most 4 starts per 2 hours, then waits for the next slot.
 
 ## Install (fish, from the repo root)
 
