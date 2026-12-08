@@ -10,7 +10,7 @@
  *
  * window.PortfolioApp = {
  *   initChrome(activePage), copyEmail(buttonEl), setTheme(theme),
- *   setReduceMotion(enabled), initDraggableTags(containerSelector)
+ *   setReduceMotion(enabled), initDraggableTags(containerSelector, opts)
  * }
  * Any element with [data-copy-email] copies the email on click (delegated).
  */
@@ -436,9 +436,14 @@
   /* ---------- Draggable role tags ---------- */
   // Tags = `.role-tag` elements inside the container. Position them with CSS
   // (left/top + --tilt); dragging only changes --dx/--dy, so reset is trivial.
-  // Returns { reset } (or null if the container is missing).
+  // opts.page: tags may roam the whole document (clamped to its width and
+  // height) instead of staying inside the container.
+  // opts.onDrop(tag): called when a tag is let go (pointer up, keyboard put-down).
+  // Returns { reset, reclamp, settle } (or null if the container is missing);
+  // settle(tag) eases a tag back to its rest spot.
   var tagHintSeq = 0;
-  function initDraggableTags(containerSelector) {
+  function initDraggableTags(containerSelector, opts) {
+    opts = opts || {};
     var container = typeof containerSelector === 'string'
       ? document.querySelector(containerSelector) : containerSelector;
     if (!container) return null;
@@ -453,9 +458,35 @@
     // container.tags-moved (user moved a tag) drives the optional visible reset
     function moved() { container.classList.add('tags-moved'); }
 
-    // Allowed offset range so the tag's box stays inside the container.
+    // Allowed offset range so the tag's box stays inside the container (or,
+    // with opts.page, inside the document: never past its width, so no
+    // sideways scroll, and never below the end of the page content).
+    // The top stops at the header's bottom edge: the header paints above the
+    // tags, so a tag dropped there would be lost under it.
+    function area() {
+      if (!opts.page) return container.getBoundingClientRect();
+      var de = document.documentElement;
+      var head = document.getElementById('site-header') || document.querySelector('.site-header');
+      var top = head ? head.getBoundingClientRect().bottom : -window.scrollY;
+      var bottom = Math.max(document.body.getBoundingClientRect().bottom, de.clientHeight - window.scrollY);
+      return { left: -window.scrollX, top: top, right: de.clientWidth - window.scrollX, bottom: bottom };
+    }
+    function reduced() { return root.getAttribute('data-reduce-motion') === 'true'; }
+    // Edge auto-scroll runs every frame, so it must never go through the
+    // page's smooth scroll-behavior (each frame would restart a smooth scroll).
+    function scrollByInstant(v) {
+      try {
+        if (!('scrollBehavior' in root.style)) throw 0;   // old engine: no options form
+        window.scrollBy({ top: v, behavior: 'instant' });
+      } catch (err) {
+        var prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = 'auto';
+        window.scrollTo(window.scrollX, window.scrollY + v);
+        root.style.scrollBehavior = prev;
+      }
+    }
     function bounds(tag) {
-      var c = container.getBoundingClientRect(), r = tag.getBoundingClientRect();
+      var c = area(), r = tag.getBoundingClientRect();
       var dx = get(tag, '--dx'), dy = get(tag, '--dy');
       return {
         minX: dx - (r.left - c.left), maxX: dx + (c.right - r.right),
@@ -467,6 +498,18 @@
     function reset() {
       tags.forEach(function (t) { set(t, 0, 0); });
       container.classList.remove('tags-moved');
+    }
+
+    // Ease one tag back to its rest spot (instant under Reduce Motion).
+    function settle(tag) {
+      if (!reduced()) {
+        tag.classList.add('is-settling');
+        clearTimeout(tag._settleT);
+        tag._settleT = setTimeout(function () { tag.classList.remove('is-settling'); }, 320);
+      }
+      set(tag, 0, 0);
+      var any = tags.some(function (t) { return get(t, '--dx') || get(t, '--dy'); });
+      if (!any) container.classList.remove('tags-moved');
     }
 
     // Pull any tag that ended up outside back in (hero resized / reflowed).
@@ -483,7 +526,11 @@
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(reclamp);
     }
-    if (window.ResizeObserver) new ResizeObserver(scheduleReclamp).observe(container);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(scheduleReclamp);
+      ro.observe(container);
+      if (opts.page) ro.observe(document.body);   // page grew or shrank (notes, fonts)
+    }
     window.addEventListener('resize', scheduleReclamp);
 
     // One visually hidden hint per container, linked from every tag, so the
@@ -506,31 +553,91 @@
       tag.setAttribute('aria-roledescription', 'draggable tag');
       tag.setAttribute('aria-describedby', hint.id);
       tag.setAttribute('aria-pressed', 'false');   // pressed = picked up (keyboard)
-      function lift(on) { tag.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-      tag.addEventListener('blur', function () { lift(false); });
+      // Keyboard drops: putting the tag down (Enter/Space), a pause after
+      // arrow-key moves, or leaving the tag after moving it.
+      var kbMoved = false, kbTimer = 0, KB_SETTLE_MS = 800;
+      function kbDrop() {
+        clearTimeout(kbTimer);
+        if (!kbMoved) return;
+        kbMoved = false;
+        if (opts.onDrop) opts.onDrop(tag);
+      }
+      function lift(on) {
+        var was = tag.getAttribute('aria-pressed') === 'true';
+        tag.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) clearTimeout(kbTimer);
+        if (was && !on) { kbMoved = true; kbDrop(); }
+      }
+      tag.addEventListener('blur', function () {
+        if (drag) end();
+        var was = tag.getAttribute('aria-pressed') === 'true';
+        tag.setAttribute('aria-pressed', 'false');
+        if (was) kbMoved = true;
+        kbDrop();
+      });
+
+      // Positions are tracked in page coordinates (client + scroll), so a tag
+      // stays under the pointer when the page scrolls mid-drag.
+      function follow() {
+        if (!drag) return;
+        var b = bounds(tag); // fresh every move: the hero may have resized
+        set(tag,
+          clamp(drag.dx + drag.cx + window.scrollX - drag.x, b.minX, b.maxX),
+          clamp(drag.dy + drag.cy + window.scrollY - drag.y, b.minY, b.maxY));
+      }
+      // page mode: holding a tag near the top/bottom of the window scrolls it
+      var EDGE = 48;
+      function edgeScroll() {
+        if (!drag) return;
+        var h = window.innerHeight, v = 0;
+        if (!drag.moved) { drag.raf = requestAnimationFrame(edgeScroll); return; }
+        if (drag.cy > h - EDGE) v = Math.ceil((drag.cy - (h - EDGE)) / 4);
+        else if (drag.cy < EDGE) v = -Math.ceil((EDGE - drag.cy) / 4);
+        if (v) { scrollByInstant(v); follow(); }
+        drag.raf = requestAnimationFrame(edgeScroll);
+      }
+
+      var THRESHOLD = 4;   // px of travel before a press counts as a drag
+      function winBlur() { end(); }
 
       tag.addEventListener('pointerdown', function (e) {
         if (e.button !== undefined && e.button !== 0) return;
         e.preventDefault();
-        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: get(tag, '--dx'), dy: get(tag, '--dy') };
+        if (drag) return;   // one pointer at a time
+        drag = { id: e.pointerId, x: e.clientX + window.scrollX, y: e.clientY + window.scrollY,
+          cx: e.clientX, cy: e.clientY, dx: get(tag, '--dx'), dy: get(tag, '--dy'), moved: false };
         try { tag.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        tag.classList.remove('is-settling');
         tag.classList.add('is-dragging');
         tag.focus({ preventScroll: true });
+        window.addEventListener('blur', winBlur);
+        if (opts.page) {
+          window.addEventListener('scroll', follow, { passive: true });
+          drag.raf = requestAnimationFrame(edgeScroll);
+        }
       });
 
       tag.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
-        var b = bounds(tag); // fresh every move: the hero may have resized
-        set(tag,
-          clamp(drag.dx + e.clientX - drag.x, b.minX, b.maxX),
-          clamp(drag.dy + e.clientY - drag.y, b.minY, b.maxY));
+        drag.cx = e.clientX; drag.cy = e.clientY;
+        if (!drag.moved) {
+          var tx = e.clientX + window.scrollX - drag.x, ty = e.clientY + window.scrollY - drag.y;
+          if (Math.sqrt(tx * tx + ty * ty) < THRESHOLD) return;
+          drag.moved = true;
+        }
+        follow();
         moved();
       });
 
       function end(e) {
         if (!drag || (e && e.pointerId !== drag.id)) return;
+        var wasMoved = drag.moved;
+        cancelAnimationFrame(drag.raf);
+        window.removeEventListener('scroll', follow);
+        window.removeEventListener('blur', winBlur);
         drag = null;
         tag.classList.remove('is-dragging');
+        if (wasMoved && opts.onDrop) opts.onDrop(tag);
       }
       tag.addEventListener('pointerup', end);
       tag.addEventListener('pointercancel', end);
@@ -544,7 +651,7 @@
         else if (e.key === 'ArrowRight') mx = STEP;
         else if (e.key === 'ArrowUp') my = -STEP;
         else if (e.key === 'ArrowDown') my = STEP;
-        else if (e.key === 'Escape') { lift(false); reset(); return; }
+        else if (e.key === 'Escape') { kbMoved = false; lift(false); reset(); return; }
         else if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
           e.preventDefault();
           if (!e.repeat) lift(tag.getAttribute('aria-pressed') !== 'true');
@@ -557,6 +664,15 @@
           clamp(get(tag, '--dx') + mx, b.minX, b.maxX),
           clamp(get(tag, '--dy') + my, b.minY, b.maxY));
         moved();
+        kbMoved = true;
+        clearTimeout(kbTimer);
+        // a picked-up tag (Enter/Space) drops only on put-down, blur or Escape
+        if (tag.getAttribute('aria-pressed') !== 'true') kbTimer = setTimeout(kbDrop, KB_SETTLE_MS);
+        // keep the moving tag on screen (instant when held down or Reduce Motion)
+        if (tag.scrollIntoView) {
+          tag.scrollIntoView({ block: 'nearest', inline: 'nearest',
+            behavior: (reduced() || e.repeat) ? 'instant' : 'smooth' });
+        }
       });
     });
 
@@ -571,7 +687,7 @@
     }
     resetters.forEach(function (el) { el.addEventListener('click', reset); });
 
-    return { reset: reset, reclamp: reclamp };
+    return { reset: reset, reclamp: reclamp, settle: settle };
   }
 
   window.PortfolioApp = {
@@ -599,6 +715,7 @@ window.PortfolioPages.home = (function () {
   var BUDDY_HANDS_Y = 12 / 108;   // hand height in the stick figure's viewBox
   var BUDDY_X = 0.74;             // where on the last word the buddy stands (0..1)
   var BUDDY_X_NARROW = 0.84;      // same, on phones (keeps the lifted tag clear of line 1)
+  var BUDDY_SNAP_PX = 48;         // let go this close to his hands and it snaps back
   // Doodle centre, in em, from the left ink edge of the last word's first
   // letter (the E): (168 - 110) viewBox units / 262.1 units per em puts his
   // ear and shoulder against the E's spine, standing in the word gap.
@@ -753,7 +870,20 @@ window.PortfolioPages.home = (function () {
     var stage = document.querySelector('.hero-stage');
     if (!stage) return;
     render(stage);
-    var tags = window.PortfolioApp && window.PortfolioApp.initDraggableTags(stage);
+    // Tags roam the whole page. [Backend] let go near the buddy's hands snaps
+    // back into them (offset 0 = the spot layout() gives it).
+    var tags = window.PortfolioApp && window.PortfolioApp.initDraggableTags('.hero-stage', {
+      page: true,
+      onDrop: function (tag) {
+        if (!tag.hasAttribute('data-buddy-tag') || !tags) return;
+        var buddyEl = stage.querySelector('[data-hero-buddy]');
+        if (!buddyEl || buddyEl.offsetParent === null) return;   // buddy hidden (phones)
+        var dx = parseFloat(tag.style.getPropertyValue('--dx')) || 0;
+        var dy = parseFloat(tag.style.getPropertyValue('--dy')) || 0;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d && d <= BUDDY_SNAP_PX) tags.settle(tag);
+      }
+    });
 
     var raf = 0;
     function relayoutNow() {
@@ -784,12 +914,33 @@ window.PortfolioPages.home = (function () {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markBrand);
     else markBrand();
 
+    // The buddy is sad while [Backend] is off his hands. layout() parks the tag
+    // there; every move (pointer, keyboard, reset) only changes --dx/--dy, so
+    // the offset from rest is the distance from his hands.
+    var buddy = stage.querySelector('[data-hero-buddy]');
+    var held = stage.querySelector('[data-buddy-tag]');
+    if (buddy && held) {
+      var mood = function () {
+        var dx = parseFloat(held.style.getPropertyValue('--dx')) || 0;
+        var dy = parseFloat(held.style.getPropertyValue('--dy')) || 0;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        // hysteresis: sad once it is past the snap radius, happy again only
+        // when it is back in his hands (snapped, reset)
+        if (d > BUDDY_SNAP_PX) buddy.classList.add('is-sad');
+        else if (!d) buddy.classList.remove('is-sad');
+      };
+      if (window.MutationObserver) new MutationObserver(mood).observe(held, { attributes: true, attributeFilter: ['style'] });
+      mood();
+    }
+
     // After "put them back" the button hides itself; keep focus on the tags.
-    var resetBtn = stage.querySelector('[data-reset-tags]');
+    var resetBtn = document.querySelector('[data-reset-tags=".hero-stage"]');
     if (resetBtn) resetBtn.addEventListener('click', function () {
       var first = stage.querySelector('.role-tag');
       if (first) first.focus({ preventScroll: true });
     });
+
+    renderNotes(document.querySelector('[data-home-notes]'));
 
     var doodle = stage.querySelector('[data-doodle-me]');
     if (doodle) {
@@ -803,6 +954,52 @@ window.PortfolioPages.home = (function () {
         if (document.documentElement.dataset.reduceMotion === 'true') doodle.classList.remove('is-hopping');
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-reduce-motion'] });
     }
+  }
+
+  // Fridge notes: hand-drawn icon, Caveat label, one line of text. A note
+  // with href gets a stretched link over the whole paper.
+  var NOTE_ICONS = {
+    tape: '<rect x="3" y="7" width="13" height="11.5" rx="3"/><circle cx="9.5" cy="12.7" r="2.4"/><path d="M16 15.2h5.2v3.1H16M19 15.2v3.1"/>',
+    note: '<path d="M9 18.2V6.3l10.2-2.1v11.9"/><ellipse cx="6.6" cy="18.3" rx="2.6" ry="2.1"/><ellipse cx="16.8" cy="16.2" rx="2.6" ry="2.1"/>',
+    mountain: '<path d="M2.4 19.8 9.2 7.6l3.9 6.3 2.8-3.9 5.7 9.8z"/><path d="M7.4 10.9l1.8 1.5 1.7-1.6"/>',
+    cans: '<rect x="3.6" y="5" width="7" height="15" rx="1.6"/><path d="M3.6 8.2h7M13.8 11h6.6l-1.1 9h-4.4z"/><path d="M15.4 8.4c-.6-.9.6-1.5 0-2.5M18.6 8.4c-.6-.9.6-1.5 0-2.5"/>'
+  };
+  function renderNotes(list) {
+    if (!list) return;
+    list.textContent = '';
+    (D.homeNotes || []).forEach(function (n) {
+      var li = el('li', 'note');
+      var icon = NOTE_ICONS[n.icon];
+      if (icon) li.insertAdjacentHTML('beforeend', '<svg class="note__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>');
+      li.appendChild(el('p', 'note__label hand', n.label));
+      var text = el('p', 'note__text');
+      if (n.href) {
+        var a = el('a', 'note__link', n.text);
+        a.href = window.PortfolioApp.safeHref(n.href);
+        text.appendChild(a);
+      } else text.textContent = n.text;
+      li.appendChild(text);
+      list.appendChild(li);
+      if (n.live === 'listening') liveListening(li, text);
+    });
+  }
+  // Swap in this week's top Libre.fm artists (Cider scrobbles there). Any
+  // failure, bad data, or data older than 14 days keeps the fallback text.
+  function liveListening(li, text) {
+    if (!window.fetch) return;
+    fetch('data/listening.json', { cache: 'no-cache' }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (d) {
+      var artists = d && Array.isArray(d.artists) ? d.artists.filter(function (a) {
+        return typeof a === 'string' && a.trim();
+      }).map(function (a) { return a.trim(); }).slice(0, 3) : [];
+      var age = d && typeof d.updated === 'string' ? Date.now() - Date.parse(d.updated) : NaN;
+      // allow a day of clock skew; NaN (missing/bad date) fails both checks
+      if (!artists.length || !(age >= -864e5 && age < 14 * 864e5)) return;
+      text.textContent = artists.join(', ');
+      li.appendChild(el('p', 'note__meta', 'most played this week'));
+    }).catch(function () {});
   }
 
   return { init: init, layout: function () { var s = document.querySelector('.hero-stage'); if (s) layout(s); } };
