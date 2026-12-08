@@ -1392,6 +1392,10 @@ body.page-home {
   .hero-tag--backend { right: calc(var(--gutter) + 8px); top: 62px; --tilt: 3deg; }
   .hero-buddy { display: none; }
   .hero-stage:not(.is-laid-out) .hero-tag--backend { visibility: visible; }
+  /* reset chip: smaller, tucked in the bottom-right corner; the footer gets
+     room below its link row while it shows, so the chip never covers a link */
+  .hero-reset { left: auto; right: 12px; bottom: 12px; transform: none; min-height: 40px; padding: 0 10px; font-size: 1.125rem; }
+  body:has(.hero-stage.tags-moved) .site-footer { padding-bottom: 72px; }
   .doodle-me__callout { display: none; }   /* too small to read at phone size */
   .doodle-ink { stroke-width: 6; }
   .doodle-ink .doodle-limb-upper { stroke-width: 10.5; }
