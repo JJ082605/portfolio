@@ -1244,6 +1244,26 @@ body.page-home {
   white-space: nowrap;
   transform: rotate(-10deg);
 }
+/* Sad (JS: [Backend] taken off his hands): arms swing down from the shoulder,
+   the smile flips into a frown, a tear shows and the label swaps. */
+.hero-buddy__arm,
+.hero-buddy__mouth,
+.hero-buddy__tear,
+.hero-buddy__say { transition: transform 260ms var(--ease), opacity 260ms var(--ease); }
+.hero-buddy__arm { transform-box: view-box; transform-origin: 30px 47px; }
+.hero-buddy__mouth { transform-box: view-box; transform-origin: 30px 34.6px; }
+.hero-buddy__tear { opacity: 0; transform: translateY(-1.5px); }
+.hero-buddy__say--sad { position: absolute; left: 0; top: 0; opacity: 0; transform: translateY(.15em); }
+.hero-buddy.is-sad .hero-buddy__arm--l { transform: rotate(-135deg); }
+.hero-buddy.is-sad .hero-buddy__arm--r { transform: rotate(135deg); }
+.hero-buddy.is-sad .hero-buddy__mouth { transform: scaleY(-1); }
+.hero-buddy.is-sad .hero-buddy__tear { opacity: 1; transform: none; transition-delay: 120ms; }
+.hero-buddy.is-sad .hero-buddy__say { opacity: 0; }
+.hero-buddy.is-sad .hero-buddy__say--sad { opacity: 1; transform: none; }
+[data-reduce-motion="true"] .hero-buddy__arm,
+[data-reduce-motion="true"] .hero-buddy__mouth,
+[data-reduce-motion="true"] .hero-buddy__tear,
+[data-reduce-motion="true"] .hero-buddy__say { transition: none; }
 
 /* ---- draggable role tags (positions in cqi so they track the headline) ---- */
 .hero-tag--full-stack { left: 9cqi; top: 4cqi; --tilt: -6deg; }

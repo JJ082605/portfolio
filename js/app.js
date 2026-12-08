@@ -599,6 +599,7 @@ window.PortfolioPages.home = (function () {
   var BUDDY_HANDS_Y = 12 / 108;   // hand height in the stick figure's viewBox
   var BUDDY_X = 0.74;             // where on the last word the buddy stands (0..1)
   var BUDDY_X_NARROW = 0.84;      // same, on phones (keeps the lifted tag clear of line 1)
+  var BUDDY_SAD_PX = 12;          // [Backend] this far off his hands (one arrow step) makes him sad
   // Doodle centre, in em, from the left ink edge of the last word's first
   // letter (the E): (168 - 110) viewBox units / 262.1 units per em puts his
   // ear and shoulder against the E's spine, standing in the word gap.
@@ -783,6 +784,21 @@ window.PortfolioPages.home = (function () {
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markBrand);
     else markBrand();
+
+    // The buddy is sad while [Backend] is off his hands. layout() parks the tag
+    // there; every move (pointer, keyboard, reset) only changes --dx/--dy, so
+    // the offset from rest is the distance from his hands.
+    var buddy = stage.querySelector('[data-hero-buddy]');
+    var held = stage.querySelector('[data-buddy-tag]');
+    if (buddy && held) {
+      var mood = function () {
+        var dx = parseFloat(held.style.getPropertyValue('--dx')) || 0;
+        var dy = parseFloat(held.style.getPropertyValue('--dy')) || 0;
+        buddy.classList.toggle('is-sad', Math.sqrt(dx * dx + dy * dy) >= BUDDY_SAD_PX);
+      };
+      if (window.MutationObserver) new MutationObserver(mood).observe(held, { attributes: true, attributeFilter: ['style'] });
+      mood();
+    }
 
     // After "put them back" the button hides itself; keep focus on the tags.
     var resetBtn = stage.querySelector('[data-reset-tags]');
