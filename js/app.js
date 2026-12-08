@@ -1335,7 +1335,7 @@ window.PortfolioPages.home = (function () {
     var stack = (p.stack && p.stack.length) ? '<ul class="tag-list">' + p.stack.map(function (t) {
       return '<li class="tag">' + esc(t) + '</li>';
     }).join('') + '</ul>' : '';
-    var link = p.github ? '<div class="card__links"><a class="link-arrow" href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub ' +
+    var link = p.github ? '<div class="card__links"><a class="link-arrow" href="' + esc(window.PortfolioApp.safeHref(p.github)) + '" target="_blank" rel="noopener">GitHub ' +
       '<span aria-hidden="true">→</span><span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a></div>' : '';
     return '<li class="card card--lift proj-card hw-card">' +
       '<div class="card__media grid-paper proj-card__media">' + (draw ? draw() : '') + '</div>' +
