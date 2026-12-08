@@ -59,7 +59,9 @@ window.PORTFOLIO_DATA = {
     { id: 'all', label: 'All' },
     { id: 'systems', label: 'Systems' },
     { id: 'full-stack', label: 'Full-Stack' },
-    { id: 'ai-ml', label: 'AI / ML' }
+    { id: 'ai-ml', label: 'AI / ML' },
+    // Matches projects with status: 'in-progress' (not a category).
+    { id: 'in-progress', label: 'In Progress' }
   ],
 
   // categories: array of ids from 'systems' | 'full-stack' | 'ai-ml'
@@ -69,6 +71,9 @@ window.PORTFOLIO_DATA = {
   //             object-position, default 'left top'). The SVG is the fallback
   //             when there is no image or it fails to load.
   // live:       '' means no live demo -> render no Live link.
+  // status:     optional 'in-progress' -> "In progress" stamp on the card and a
+  //             match for the In Progress filter (it still shows under All and
+  //             its categories).
   // context:    optional short mono line under the title (where / when; facts
   //             from the resume or the repo's creation year). '' hides it.
   projects: [
@@ -108,15 +113,15 @@ window.PORTFOLIO_DATA = {
       id: 'sappy',
       title: 'Sappy',
       context: '2026',
-      description: 'Privacy-first bedside companion: on-device AI triages patient requests into a prioritized nurse dashboard.',
+      description: 'An animated bedside companion patients just talk to ("Hey Sappy…"): local LLM and speech on-device, a keyword emergency check before the model, and requests routed into a prioritized nurse dashboard.',
       categories: ['full-stack', 'ai-ml'],
       preview: 'query-tree',   // drawn as a request-routing tree
       image: {
-        src: 'assets/projects/sappy-dashboard.webp',
-        alt: 'Sappy nurse dashboard showing a priority alert, the up-next queue and a ward bed map',
+        src: 'assets/projects/sappy-companion.webp',
+        alt: 'Sappy nurse dashboard with its priority alert and up-next queue, overlapped by the bedside companion: a cloud-like 3D character saying it has asked the nurse for a warm blanket',
         width: 1120, height: 700, position: 'left top'
       },
-      stack: ['TypeScript', 'Python', 'PostgreSQL'],
+      stack: ['TypeScript', 'Electron', 'Local LLM', 'Python', 'PostgreSQL'],
       github: 'https://github.com/JJ082605/Sappy',
       live: ''
     },
@@ -134,6 +139,23 @@ window.PORTFOLIO_DATA = {
       },
       stack: ['Java', 'YOLOv4', 'JavaCV'],
       github: 'https://github.com/JJ082605/People-Counter',
+      live: ''
+    },
+    {
+      id: 'roomscale',
+      title: 'RoomScale',
+      context: '2026',
+      status: 'in-progress',
+      description: 'Plan real rooms from tape-measure numbers: sketch the shape and it solves the true geometry (walls, corners, diagonals, doors, windows, slopes, beams), with the closure gap absorbed by one wall, in 2D and 3D. Photo capture, a furniture catalog and AI fill are next.',
+      categories: ['full-stack'],
+      preview: 'architecture',
+      image: {
+        src: 'assets/projects/roomscale.webp',
+        alt: 'RoomScale editor: an L-shaped room plan with measured walls, a door and two windows, next to a 3D view of the same room',
+        width: 1120, height: 700, position: 'left top'
+      },
+      stack: ['React', 'TypeScript', 'Three.js', 'FastAPI'],
+      github: 'https://github.com/JJ082605/RoomScale',
       live: ''
     }
   ],

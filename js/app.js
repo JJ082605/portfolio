@@ -919,16 +919,30 @@ window.PortfolioPages.home = (function () {
     if (p.live) links += '<a class="link-arrow proj-card__live" href="' + esc(safe(p.live)) + '" target="_blank" rel="noopener">' +
       '<span class="live-dot" aria-hidden="true"></span>Live ' + ARROW_UR +
       '<span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a>';
-    return '<li class="card card--lift proj-card" data-categories="' + esc((p.categories || []).join(' ')) + '">' +
+    var wip = p.status === 'in-progress';
+    return '<li class="card card--lift proj-card' + (wip ? ' is-wip' : '') + '" data-categories="' + esc((p.categories || []).join(' ')) + '">' +
       '<div class="card__media grid-paper proj-card__media' + (img ? ' proj-card__media--shot' : '') + '" data-preview="' + esc(p.preview || '') + '">' +
       (img ? shotHtml(img) : (draw ? draw() : '')) + '</div>' +
-      '<div class="card__body"><h2 class="card__title">' + esc(p.title) + '</h2>' +
+      // Dashed stamp over the preview's corner (outside the media, so a failed screenshot's SVG swap keeps it).
+      (wip ? '<span class="proj-card__stamp" aria-hidden="true">In progress</span>' : '') +
+      '<div class="card__body"><h2 class="card__title">' + esc(p.title) +
+      (wip ? '<span class="sr-only"> (in progress)</span>' : '') + '</h2>' +
       (p.context ? '<p class="proj-card__context">' + esc(p.context) + '</p>' : '') +
       '<p class="card__text">' + esc(p.description) + '</p>' + pills(p.stack, 'tag') +
       (links ? '<div class="card__links">' + links + '</div>' : '') + '</div></li>';
   }
 
-  function matches(p, id) { return id === 'all' || [].concat(p.categories || []).indexOf(id) !== -1; }
+  function matches(p, id) {
+    if (id === 'all') return true;
+    if (id === 'in-progress') return p.status === 'in-progress';
+    return [].concat(p.categories || []).indexOf(id) !== -1;
+  }
+  // An odd card left alone on the last row (or a single result) spans the full width (two-column
+  // layout only, via CSS), so the grid never ends on a hole.
+  function markWide(list) {
+    list.forEach(function (c) { c.classList.remove('is-wide'); });
+    if (list.length % 2) list[list.length - 1].classList.add('is-wide');
+  }
 
   function initProjects() {
     var D = window.PORTFOLIO_DATA || {};
@@ -942,6 +956,7 @@ window.PortfolioPages.home = (function () {
     grid.innerHTML = projects.map(cardHtml).join('');
     wireShots(grid);
     var cards = Array.prototype.slice.call(grid.children);
+    markWide(cards);
     var filters = D.projectFilters || [{ id: 'all', label: 'All' }];
     bar.innerHTML = filters.map(function (f, i) {
       return '<button type="button" class="filter-pill" data-filter="' + esc(f.id) + '" aria-pressed="' + (i === 0) + '">' + esc(f.label) + '</button>';
@@ -958,10 +973,12 @@ window.PortfolioPages.home = (function () {
       clearTimeout(timer);
       if (reduced()) {
         cards.forEach(function (c) { c.classList.remove('is-out'); c.hidden = show.indexOf(c) === -1; });
+        markWide(show);
       } else {
         // 1) fade out cards that leave, 2) collapse them, 3) fade in the arrivals.
         cards.forEach(function (c) { if (show.indexOf(c) === -1 && !c.hidden) c.classList.add('is-out'); });
         timer = setTimeout(function () {
+          markWide(show);
           cards.forEach(function (c) {
             var keep = show.indexOf(c) !== -1;
             if (!keep) { c.hidden = true; return; }

@@ -1328,6 +1328,53 @@ body.page-home {
   font-size: .75rem;
   color: var(--muted);
 }
+/* In-progress stamp: same dashed pill as the Experience "Incoming" badge,
+   pinned inside the preview's top-right corner. */
+.proj-card__stamp {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1.5px dashed var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: .6875rem;
+  line-height: 1.4;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.proj-card__stamp::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 1px solid #141413;
+}
+/* Lone card on the last row (odd count, two-column layout): spans the full
+   width, text left and preview right, so the grid ends on a feature. */
+@media (min-width: 761px) {
+  .proj-card.is-wide { grid-column: 1 / -1; flex-direction: row; }
+  .proj-card.is-wide .proj-card__media {
+    order: 2;
+    flex: 0 0 56%;
+    aspect-ratio: auto;
+    min-height: 300px;
+    border-bottom: 0;
+    border-left: var(--line);
+  }
+  .proj-card.is-wide .card__body { padding: clamp(22px, 2.6vw, 32px); justify-content: center; }
+  .proj-card.is-wide .card__title { font-size: 1.5rem; }
+}
 
 /* --- Experience --- */
 .xp-head { align-items: center; margin-bottom: clamp(20px, 3vw, 32px); }
