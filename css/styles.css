@@ -1124,6 +1124,13 @@ body.page-home {
 .proj-card .card__links .link-arrow:only-child { margin-right: auto; }
 .proj-card__live { margin-left: auto; }
 .proj-card .card__text { max-width: 62ch; }
+/* Optional where/when line under the title (same voice as the hardware cards' meta). */
+.proj-card__context {
+  margin: -.25em 0 .6em;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--muted);
+}
 
 /* --- Experience --- */
 .xp-head { align-items: center; margin-bottom: clamp(20px, 3vw, 32px); }
@@ -1136,8 +1143,24 @@ body.page-home {
 }
 .xp-timeline .timeline__role { font-weight: 700; }
 .xp__company { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
-.xp__company:hover { color: var(--accent); }
+/* Hover keeps ink text (orange text is ~2:1 on the page) and turns the underline orange. */
+.xp__company { text-decoration-color: currentColor; transition: text-decoration-color var(--dur) var(--ease); }
+.xp__company:hover { text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
 .xp-timeline .pill-list { margin-top: 4px; }
+
+/* Title left, date · location right on one line (mockup); a long title wraps
+   inside its own column instead of pushing the meta onto a new line. */
+.xp-timeline .timeline__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+}
+/* Incoming role: one compact line, so the current role reads as the first full entry. */
+.xp-timeline .timeline__item.is-upcoming { padding-bottom: clamp(24px, 3vw, 32px); }
+.xp-timeline .timeline__item.is-upcoming .timeline__head { margin-bottom: 0; }
+.xp-timeline .timeline__item.is-upcoming .timeline__role { font-size: clamp(1.125rem, 1.7vw, 1.3125rem); }
+
+.xp-edu-strip { display: none; }
 
 
 .xp-edu { overflow: hidden; }
@@ -1159,9 +1182,18 @@ body.page-home {
 @media (max-width: 900px) {
   .xp-layout { grid-template-columns: minmax(0, 1fr); }
   .xp-edu { max-width: 560px; }
+  .xp-edu-strip:not([hidden]) {
+    display: block;
+    margin: calc(-1 * clamp(16px, 2.5vw, 28px)) 0 clamp(28px, 4vw, 40px);
+    font-family: var(--font-mono);
+    font-size: .8125rem;
+    line-height: 1.5;
+  }
+  .xp-edu-strip strong { font-weight: 600; }
 }
 @media (max-width: 760px) {
   .proj-grid { grid-template-columns: minmax(0, 1fr); }
+  .xp-timeline .timeline__head { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .proj-filters { gap: 8px; }
@@ -1349,7 +1381,7 @@ body.page-home {
 .hw-intro { margin: .9rem 0 0; color: var(--muted); font-size: .9375rem; max-width: 62ch; }
 .hw-intro a { white-space: nowrap; }
 .hw-intro a, .hw-crosslink a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
-.hw-intro a:hover, .hw-crosslink a:hover { color: var(--accent); }
+.hw-intro a:hover, .hw-crosslink a:hover { text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
 .hw-card__meta {
   font-family: var(--font-mono);
   font-size: .75rem;

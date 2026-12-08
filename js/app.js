@@ -724,6 +724,7 @@ window.PortfolioPages.home = (function () {
     return '<li class="card card--lift proj-card" data-categories="' + esc((p.categories || []).join(' ')) + '">' +
       '<div class="card__media grid-paper proj-card__media">' + (draw ? draw() : '') + '</div>' +
       '<div class="card__body"><h2 class="card__title">' + esc(p.title) + '</h2>' +
+      (p.context ? '<p class="proj-card__context">' + esc(p.context) + '</p>' : '') +
       '<p class="card__text">' + esc(p.description) + '</p>' + pills(p.stack, 'tag') +
       (links ? '<div class="card__links">' + links + '</div>' : '') + '</div></li>';
   }
@@ -825,6 +826,14 @@ window.PortfolioPages.home = (function () {
     if (resume) { if (url) resume.href = safe(url); else resume.hidden = true; }
     document.getElementById('xp-timeline').innerHTML = (D.experience || []).map(entryHtml).join('');
     if (D.education) document.getElementById('edu-card').innerHTML = eduHtml(D.education);
+    // Compact education line near the top for narrow screens, where the full
+    // card stacks after the whole timeline (CSS shows it only under 900px).
+    var strip = document.getElementById('edu-strip'), e = D.education || {};
+    if (strip && e.school) {
+      strip.innerHTML = '<strong>' + esc(e.school) + '</strong>' +
+        [e.degree, e.graduation].filter(Boolean).map(function (t) { return ' · ' + esc(t); }).join('');
+      strip.hidden = false;
+    }
   }
 
   window.PortfolioPages.projects = { init: function () { ready(initProjects); }, matches: matches, _init: initProjects };
