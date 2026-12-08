@@ -357,6 +357,7 @@ p { margin: 0 0 1em; }
   background: color-mix(in srgb, var(--ink) 40%, var(--surface));
 }
 .switch[aria-checked="true"] .switch__thumb { transform: translateX(11px); box-shadow: none; }
+.switch__icon { display: none; }
 
 /* ---------- 6. Buttons + pills ---------- */
 .btn {
@@ -885,13 +886,25 @@ p { margin: 0 0 1em; }
   }
   .nav__pills::-webkit-scrollbar { display: none; }
   .nav__link,
-  .nav__resume { padding: 6px 6px; font-size: .75rem; flex: 0 0 auto; }
+  .nav__resume { min-height: 44px; padding: 6px 6px; font-size: .75rem; flex: 0 0 auto; }
   .nav__resume { margin-left: 0; gap: 3px; }
   .nav__arrow { width: 12px; height: 12px; }
 
-  /* Full labels stay; controls wrap if they run out of room. */
-  .nav__toggles { gap: 6px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
-  .switch { padding: 6px 10px 6px 7px; gap: 6px; font-size: .75rem; }
+  /* Toggles collapse to the mockup's square icon buttons beside the brand.
+     The accessible name (aria-label) and aria-checked state are unchanged. */
+  .nav__toggles { gap: 8px; }
+  .switch {
+    width: 44px; height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--radius);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .switch__track,
+  .switch__label { display: none; }
+  .switch__icon { display: block; width: 20px; height: 20px; }
+  .switch[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+  .switch[aria-checked="true"]:hover { background: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
 
   .btn { padding: 10px 18px; font-size: .9375rem; }
 
