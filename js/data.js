@@ -14,6 +14,8 @@ window.PORTFOLIO_DATA = {
     headline: ['Joseph Fan', 'Software Engineer'],
     tagline: 'Computer Engineering & CS @ Northeastern',
     email: 'josephfan1209@gmail.com',
+    // Contact form: FormSubmit AJAX endpoint base; the email above is appended.
+    formEndpoint: 'https://formsubmit.co/ajax/',
     resumeUrl: 'assets/resume.pdf',
     location: 'Boston, MA',
     status: 'Open to SWE internships & co-ops',

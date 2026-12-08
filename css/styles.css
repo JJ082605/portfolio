@@ -1290,11 +1290,11 @@ body.page-home {
   position: relative;
   margin-bottom: clamp(40px, 6vw, 72px);
 }
-.contact__title { font-size: clamp(3.5rem, 11vw, 8.5rem); margin-bottom: 14px; }
+.contact__title { margin-bottom: 14px; }
 .contact__hand {
   position: absolute;
-  top: .1em;
-  left: clamp(15rem, 37vw, 29rem);
+  top: -.2em;
+  left: calc(3.35 * clamp(2.75rem, 6vw, 4.5rem) + 1rem);   /* just past "CONTACT" at the page-title size */
   margin: 0;
   font-size: clamp(1.6rem, 3vw, 2.25rem);
   transform: rotate(-6deg);
@@ -1365,6 +1365,16 @@ body.page-home {
 .field__error:empty { display: none; }
 .contact-form__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
 .contact-form__hint { margin: 0; font-size: .875rem; max-width: 34ch; }
+.field__suggest {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px;
+}
+.contact-form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.contact-form .btn:disabled { cursor: progress; opacity: .7; }
+.contact-form__status { margin: 0; font-weight: 600; font-size: .9375rem; }
+.contact-form__status:empty { display: none; }
+.contact-form__status.is-error { color: #C2410C; }
+[data-theme="dark"] .contact-form__status.is-error { color: #FB923C; }
 
 [data-reduce-motion="true"] .link-card:hover { transform: none; }
 
