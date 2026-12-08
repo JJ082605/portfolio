@@ -193,9 +193,18 @@
   });
 
   /* ---------- Header + footer ---------- */
+  // Compact icons for the toggles on phones (the switch track + label show on wider screens).
+  var SWITCH_ICONS = {
+    motion: '<svg class="switch__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 5.5v9M12.5 5.5v9"/></svg>',
+    theme: '<svg class="switch__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 12.2A6 6 0 0 1 7.8 4.5a6 6 0 1 0 7.7 7.7z"/></svg>'
+  };
+
   function switchHtml(name, label, on) {
     return '<button type="button" class="switch" role="switch" data-toggle="' + name + '" ' +
-      'aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' +
+      'aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' +
+      (SWITCH_ICONS[name] || '') +
       '<span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>' +
       '<span class="switch__label" aria-hidden="true">' + esc(label) + '</span>' +
       '</button>';
