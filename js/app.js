@@ -1599,7 +1599,7 @@ window.PortfolioPages.home = (function () {
     var tags = (v.tags && v.tags.length) ? '<ul class="tag-list">' + v.tags.map(function (t) {
       return '<li class="tag">' + esc(t) + '</li>';
     }).join('') + '</ul>' : '';
-    var link = v.link ? '<div class="card__links"><a class="link-arrow" href="' + esc(window.PortfolioApp.safeHref(v.link)) + '" target="_blank" rel="noopener">Visit ' +
+    var link = v.link ? '<div class="card__links"><a class="link-arrow" href="' + esc(window.PortfolioApp.safeHref(v.link)) + '" target="_blank" rel="noopener">Website ' +
       '<span aria-hidden="true">→</span><span class="sr-only"> (' + esc(v.org) + ', opens in new tab)</span></a></div>' : '';
     return '<li class="card card--lift vol-card">' +
       '<div class="vol-card__head">' +
