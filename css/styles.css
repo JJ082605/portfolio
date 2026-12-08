@@ -1249,7 +1249,7 @@ body.page-home {
 .hero-tag--full-stack { left: 9cqi; top: 4cqi; --tilt: -6deg; }
 .hero-tag--systems { left: 5cqi; top: 13.5cqi; --tilt: -4deg; }
 .hero-tag--ai-ml { right: 5cqi; top: 2.5cqi; --tilt: 5deg; }
-.hero-tag--backend { right: 6cqi; top: 13.5cqi; --tilt: 4deg; } /* mirrors [Systems] on the right */
+.hero-tag--backend { right: 16cqi; top: 18cqi; --tilt: -4deg; } /* moved onto the buddy's hands by JS */
 
 .hero-actions {
   justify-content: center;
