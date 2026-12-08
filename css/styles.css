@@ -1457,6 +1457,7 @@ body.page-home {
 .note__icon { display: block; width: 28px; height: 28px; }
 .note__label { margin: 10px 0 4px; font-size: 1.625rem; }
 .note__text { margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.4; }
+.note__meta { margin: 6px 0 0; font-family: var(--font-mono); font-size: .6875rem; font-weight: 500; letter-spacing: .02em; opacity: .8; }
 .note__link { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .note__link::after { content: ''; position: absolute; inset: 0; }   /* whole note is the target */
 .note:has(.note__link):hover { transform: rotate(0deg) translate(-2px, -2px); box-shadow: var(--shadow-lift); }
