@@ -208,8 +208,9 @@
   });
 
   /* ---------- Header + footer ---------- */
-  // Header toggles: small square ink buttons with hand-drawn icons (one for
-  // each state) and a tiny Caveat hint on hover/focus. The hint is decorative;
+  // Header toggles: small ink buttons with hand-drawn icons (one for each
+  // state), a text label shown at >=1024px, and a tiny Caveat hint on
+  // hover/focus. The hint is decorative;
   // the accessible name is the aria-label and the state is aria-pressed.
   function inkIcon(cls, d) {
     return '<svg class="tog__icon ' + cls + '" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" ' +
@@ -218,11 +219,11 @@
   var TOGGLES = {
     motion: {
       label: 'Reduce Motion', hintOff: 'calm it down', hintOn: 'let it wiggle',
-      // off: two wiggly lines; on: the same two lines, calmed nearly straight
-      off: inkIcon('tog__icon--off', '<path d="M2.9 7.6c1.5-2.1 3.1-2.1 4.6-.1s3.1 2.1 4.7 0 3.1-2 4.9.1"/>' +
-        '<path d="M2.9 12.8c1.6-2.1 3.1-2 4.6 0s3.2 2 4.7-.1 3.1-2 4.9.1"/>'),
-      on: inkIcon('tog__icon--on', '<path d="M3.1 7.8c2.3-.2 4.6.1 6.9-.1s4.6-.1 6.9.2"/>' +
-        '<path d="M3.1 12.6c2.3.2 4.6-.1 6.9 0s4.6.1 6.9-.1"/>')
+      // A pause sign in a hand-drawn circle; pressed, the bars fill in.
+      off: inkIcon('tog__icon--off', '<path d="M10.2 2.9c3.9 0 7 3.2 6.9 7.2-.1 3.9-3.3 7-7.2 6.9-3.9-.1-6.9-3.3-6.8-7.2.1-3.8 3.2-6.9 7.1-6.9z"/>' +
+        '<path d="M8.2 7.1v5.9M11.9 7v6"/>'),
+      on: inkIcon('tog__icon--on', '<path d="M10.2 2.9c3.9 0 7 3.2 6.9 7.2-.1 3.9-3.3 7-7.2 6.9-3.9-.1-6.9-3.3-6.8-7.2.1-3.8 3.2-6.9 7.1-6.9z"/>' +
+        '<rect x="7.1" y="6.6" width="2.2" height="6.9" rx=".6" fill="currentColor"/><rect x="10.8" y="6.5" width="2.2" height="7" rx=".6" fill="currentColor"/>')
     },
     theme: {
       label: 'Dark Mode', hintOff: 'lights off', hintOn: 'lights on',
@@ -239,6 +240,7 @@
     return '<button type="button" class="tog" data-toggle="' + name + '" ' +
       'aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.label) + '">' +
       t.off + t.on +
+      '<span class="tog__label" aria-hidden="true">' + esc(t.label) + '</span>' +
       '<span class="tog__hint" aria-hidden="true"><span class="tog__hint-off">' + esc(t.hintOff) + '</span>' +
       '<span class="tog__hint-on">' + esc(t.hintOn) + '</span></span>' +
       '</button>';
@@ -273,7 +275,8 @@
           (p.name ? '<span class="nav__wordmark" aria-hidden="true"><span>' + esc(p.name) + ' //</span>' +
             (p.title ? '<span>' + esc(p.title) + '</span>' : '') + '</span>' : '') +
         '</a>' +
-        '<nav class="nav__pills" aria-label="Primary">' + links +
+        '<nav class="nav__pills" aria-label="Primary">' +
+          '<div class="nav__scroll" data-nav-scroll>' + links + '</div>' +
           '<a class="nav__resume" href="' + esc(safeHref(p.resumeUrl)) + '" target="_blank" rel="noopener">Resume' + ARROW_UR +
           NEW_TAB + '</a>' +
         '</nav>' +
@@ -310,9 +313,36 @@
      returns focus to the caret; a click outside closes. */
   function initNavMenus(header) {
     var groups = Array.prototype.slice.call(header.querySelectorAll('[data-nav-group]'));
+    var scroller = header.querySelector('[data-nav-scroll]');
+    // On phones the links sit in a horizontal scroller, which would clip the
+    // menu; there the menu is position: fixed, placed under its caret.
+    function scrolls() {
+      return !!scroller && getComputedStyle(scroller).overflowX !== 'visible';
+    }
+    function place(g) {
+      var menu = g.querySelector('.nav__menu');
+      if (!g.classList.contains('is-open') || !scrolls()) {
+        menu.classList.remove('is-fixed');
+        menu.style.top = menu.style.left = '';
+        return;
+      }
+      var r = g.getBoundingClientRect();
+      var pill = scroller.parentNode.getBoundingClientRect();
+      menu.classList.add('is-fixed');
+      var w = menu.offsetWidth, vw = document.documentElement.clientWidth;
+      menu.style.top = Math.round(pill.bottom + 8) + 'px';
+      menu.style.left = Math.round(Math.min(Math.max(8, r.left), vw - w - 8)) + 'px';
+    }
     function setOpen(g, open) {
       g.classList.toggle('is-open', open);
       g.querySelector('.nav__caret').setAttribute('aria-expanded', open ? 'true' : 'false');
+      place(g);
+    }
+    function placeAll() { groups.forEach(place); }
+    if (scroller) {
+      scroller.addEventListener('scroll', placeAll, { passive: true });
+      window.addEventListener('scroll', placeAll, { passive: true });
+      window.addEventListener('resize', placeAll);
     }
     groups.forEach(function (g) {
       var caret = g.querySelector('.nav__caret');
@@ -346,6 +376,29 @@
     });
   }
 
+  /* Phone nav scroller: edge fades show there is more to either side
+     (data-more="start|end|both" on the pill; overlays, not a mask, so the
+     fixed-position dropdown inside is never masked out), and the current page's pill starts in view. */
+  function initNavScroll(header) {
+    var sc = header.querySelector('[data-nav-scroll]');
+    if (!sc) return;
+    function update() {
+      var max = sc.scrollWidth - sc.clientWidth;
+      var start = sc.scrollLeft > 2, end = sc.scrollLeft < max - 2;
+      var pill = sc.parentNode;
+      if (max <= 2) pill.removeAttribute('data-more');
+      else pill.setAttribute('data-more', start && end ? 'both' : start ? 'start' : 'end');
+    }
+    var cur = sc.querySelector('.nav__link.is-active');
+    if (cur && sc.scrollWidth > sc.clientWidth) {
+      var c = cur.closest('[data-nav-group]') || cur;
+      sc.scrollLeft = Math.max(0, c.offsetLeft - sc.offsetLeft - 26);
+    }
+    update();
+    sc.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+
   function initChrome(activePage) {
     onReady(function () {
       var header = document.getElementById('site-header');
@@ -367,6 +420,7 @@
         });
         header.__paBound = true;
         initNavMenus(header);
+        initNavScroll(header);
       }
       var footer = document.getElementById('site-footer');
       if (footer) {
