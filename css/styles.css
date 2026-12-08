@@ -1169,21 +1169,28 @@ body.page-home {
   margin-top: clamp(28px, 4cqi, 44px);
 }
 
-/* Quiet status caption under the right end of the horizon rule. It borrows
-   its height from the CTA gap, so the mockup's rule-to-CTA rhythm holds. */
+/* Credential line: centered with the CTA row, ink-and-semibold on the co-op,
+   muted school and term. Rule-to-line gap carries the old caption rhythm. */
 .hero-status {
-  margin: 10px 0 0 auto;
+  margin: 18px auto 0;
   max-width: 100%;
   font-family: var(--font-mono);
-  font-size: .75rem;
+  font-size: 1rem;
   font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: .02em;
+  line-height: 1.45;
+  letter-spacing: 0;
   color: var(--muted);
-  text-align: right;
+  text-align: center;
   text-wrap: balance;
 }
-.hero-status + .hero-actions { margin-top: clamp(12px, calc(4cqi - 27px), 17px); }
+.hero-status__part { white-space: nowrap; }
+.hero-status__part--key { color: var(--ink); font-weight: 700; }
+/* Too narrow for one line: school on its own line, co-op + term below. */
+@media (max-width: 1120px) {
+  .hero-status__part:first-child { display: block; }
+  .hero-status__part:first-child + .hero-status__sep { display: none; }
+}
+.hero-status + .hero-actions { margin-top: clamp(18px, 2.4cqi, 28px); }
 .hero-status:empty { display: none; }
 
 /* Visible reset for the role tags: only shows once a tag has been moved. */
@@ -1268,8 +1275,8 @@ body.page-home {
   .doodle-ink { stroke-width: 6; }
   .doodle-ink .doodle-limb-upper { stroke-width: 10.5; }
   .doodle-ink .doodle-limb-fore { stroke-width: 8.5; }
-  .hero-status { margin: 14px auto 0; text-align: center; font-size: .6875rem; }
-  .hero-status__part { display: block; }
+  .hero-status { margin: 14px auto 0; text-align: center; font-size: .8125rem; }
+  .hero-status__part { display: block; white-space: normal; }
   .hero-status__sep { display: none; }
   .hero-status + .hero-actions { margin-top: 16px; }
   .page-home .footer__title { font-size: 2rem; }
