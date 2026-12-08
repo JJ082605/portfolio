@@ -36,7 +36,8 @@ window.PORTFOLIO_DATA = {
       id: 'projects', label: 'Projects', href: 'projects.html',
       children: [
         { id: 'projects', label: 'Software', href: 'projects.html' },
-        { id: 'hardware', label: 'Hardware', href: 'hardware.html' }
+        { id: 'hardware', label: 'Hardware', href: 'hardware.html' },
+        { id: 'volunteering', label: 'Volunteering', href: 'volunteering.html' }
       ]
     },
     { id: 'experience', label: 'Experience', href: 'experience.html' },
@@ -168,6 +169,18 @@ window.PORTFOLIO_DATA = {
       preview: 'robot',
       stack: ['MIT App Inventor', 'Robotics'],
       github: 'https://github.com/JJ082605/Robotics-Project'
+    }
+  ],
+
+  // Volunteering (volunteering.html). Only org, role and summary are required;
+  // dates, location, link and tags are optional and render only when present.
+  volunteering: [
+    {
+      id: 'firstbyte',
+      org: 'FirstByte',
+      role: 'Volunteer coding instructor',
+      location: 'Boston',
+      summary: 'Teaches beginner coding to 20+ Boston students.'
     }
   ],
 

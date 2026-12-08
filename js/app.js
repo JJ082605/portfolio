@@ -1561,3 +1561,52 @@ window.PortfolioPages.home = (function () {
 })();
 
 /* ==== PAGE: HARDWARE END ==== */
+
+/* ==== PAGE: VOLUNTEERING START (feat/volunteering-page — volunteering.html) ==== */
+/* Only the volunteering page edits between these markers. Text-only wide .card rows
+   (no pictures, per the owner); optional fields render only when set. */
+(function () {
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function cardHtml(v, i) {
+    var where = [v.dates, v.location].filter(Boolean).map(esc).join(' <span aria-hidden="true">·</span> ');
+    var tags = (v.tags && v.tags.length) ? '<ul class="tag-list">' + v.tags.map(function (t) {
+      return '<li class="tag">' + esc(t) + '</li>';
+    }).join('') + '</ul>' : '';
+    var link = v.link ? '<div class="card__links"><a class="link-arrow" href="' + esc(window.PortfolioApp.safeHref(v.link)) + '" target="_blank" rel="noopener">Visit ' +
+      '<span aria-hidden="true">→</span><span class="sr-only"> (' + esc(v.org) + ', opens in new tab)</span></a></div>' : '';
+    return '<li class="card card--lift vol-card">' +
+      '<div class="vol-card__head">' +
+        '<p class="vol-card__label"><span aria-hidden="true">' + pad(i + 1) + ' //</span> VOLUNTEER</p>' +
+        '<h2 class="vol-card__org">' + esc(v.org) + '</h2>' +
+        (v.role ? '<p class="vol-card__role">' + esc(v.role) + '</p>' : '') +
+        (where ? '<p class="vol-card__meta">' + where + '</p>' : '') +
+      '</div>' +
+      '<div class="vol-card__body"><p class="vol-card__text">' + esc(v.summary) + '</p>' + tags + link + '</div></li>';
+  }
+
+  function initVolunteering() {
+    var D = window.PORTFOLIO_DATA || {};
+    var items = D.volunteering || [];
+    var name = (D.profile || {}).name;
+    if (name) document.title = 'Volunteering — ' + name;
+    var list = document.getElementById('volunteering-list');
+    if (list) list.innerHTML = items.map(cardHtml).join('');
+    // With a single entry, a small hand-written note keeps the page from reading as empty.
+    var note = document.getElementById('volunteering-note');
+    if (note) note.hidden = items.length !== 1;
+  }
+
+  window.PortfolioPages.volunteering = { init: function () { ready(initVolunteering); } };
+})();
+
+/* ==== PAGE: VOLUNTEERING END ==== */
