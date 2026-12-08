@@ -1145,6 +1145,7 @@ body.page-home {
 .hero-title__line { display: block; white-space: nowrap; }
 /* Widened word gap: the doodle stands in it (letters stay untouched). */
 .hero-title__word { margin-left: .36em; }
+.hero-title__probe { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
 
 /* ---- waving doodle "Me" (position: left set by JS from the last word) ---- */
 .doodle-me {
@@ -1182,6 +1183,8 @@ body.page-home {
 .doodle-ink .doodle-dot { fill: var(--ink); stroke: none; }
 .doodle-ink .doodle-shine { stroke: var(--bg); stroke-width: 3; }   /* paper highlights on ink hair / lenses */
 .doodle-ink .doodle-chain { stroke-width: 2.4; }
+/* his hair: a muted dark reddish brown (the one non-ink colour), inked outline */
+.doodle-ink .doodle-hair { fill: #4A2A1E; stroke-width: 4; }
 .doodle-ink .doodle-lens { fill: var(--ink); stroke-width: 4; }
 /* tapered limbs: solid ink, thicker upper arm, thinner forearm (round caps make the elbow) */
 .doodle-ink .doodle-limb-upper { stroke-width: 9; }
@@ -1217,6 +1220,30 @@ body.page-home {
 }
 .doodle-me__hi { font-size: 1.15em; }
 .doodle-me__arrow { display: inline-block; }
+
+/* ---- the single DRAG! stick figure (left/top set by JS = top edge of ENGINEER) ---- */
+.hero-buddy {
+  position: absolute;
+  z-index: 2;
+  right: 18%;
+  top: 0;
+  width: calc(.56em * 60 / 108);
+  height: .56em;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.hero-buddy__art { display: block; width: 100%; height: 100%; overflow: visible; }
+.hero-buddy .doodle-ink { stroke-width: 4; }
+.hero-buddy .doodle-ink .doodle-thin { stroke-width: 3; }
+.hero-buddy__label {
+  position: absolute;
+  left: 95%;
+  top: 30%;
+  font-size: .2em;
+  color: var(--ink);
+  white-space: nowrap;
+  transform: rotate(-10deg);
+}
 
 /* ---- draggable role tags (positions in cqi so they track the headline) ---- */
 .hero-tag--full-stack { left: 9cqi; top: 4cqi; --tilt: -6deg; }
@@ -1300,7 +1327,8 @@ body.page-home {
 [data-theme="dark"] .doodle-ink .doodle-sparkle.paper { fill: none; }
 [data-theme="dark"] .doodle-ink .doodle-fill { fill: var(--ink); stroke: var(--ink); }
 [data-theme="dark"] .doodle-ink .doodle-tongue { stroke: var(--bg); }
-/* dark mode: the shades stay dark (light rims) */
+/* dark mode: hair stays brown and the shades stay dark (light rims), so he does not go blond */
+[data-theme="dark"] .doodle-ink .doodle-hair { fill: #6E4230; }
 [data-theme="dark"] .doodle-ink .doodle-lens { fill: #141413; }
 [data-theme="dark"] .doodle-ink .doodle-shine { stroke: var(--ink); opacity: .7; }
 
@@ -1310,13 +1338,17 @@ body.page-home {
    copy pill is removed here only; other pages keep it. */
 .page-home .site-footer .copy-pill { display: none; }
 
+/* No-JS / pre-measure: keep characters hidden rather than floating somewhere wrong. */
+.hero-stage:not(.is-laid-out) .hero-buddy,
+.hero-stage:not(.is-laid-out) .hero-tag--backend { visibility: hidden; }
 
 
 /* ---- mobile: tags move to a band above the headline ---- */
 @media (max-width: 600px) {
   /* Phones: ENGINEER drops to its own line so the name fills the width and
      outranks the footer slogan; the doodle keeps its desktop proportions so
-     the elbow still lands on the E. */
+     the elbow still lands on the E. The DRAG! buddy steps aside (its tag joins
+     the band above) because SOFTWARE now sits right on top of ENGINEER. */
   .hero-stage { padding-top: 108px; padding-bottom: 60px; }
   .hero-ground { font-size: 20cqi; }
   .hero-title__word { display: block; margin-left: 0; }
@@ -1324,6 +1356,8 @@ body.page-home {
   .hero-tag--systems { left: calc(var(--gutter) + 6px); top: 64px; }
   .hero-tag--ai-ml { right: var(--gutter); top: 18px; }
   .hero-tag--backend { right: calc(var(--gutter) + 8px); top: 62px; --tilt: 3deg; }
+  .hero-buddy { display: none; }
+  .hero-stage:not(.is-laid-out) .hero-tag--backend { visibility: visible; }
   .doodle-me__callout { display: none; }   /* too small to read at phone size */
   .doodle-ink { stroke-width: 6; }
   .doodle-ink .doodle-limb-upper { stroke-width: 10.5; }
