@@ -1,23 +1,25 @@
 /*
  * Single source of truth for all portfolio content.
- * Swap the placeholder "Alex Chen" details for your own here; every page
- * (nav, footer, home, projects, experience, about, contact) reads from this.
+ * Every page (nav, footer, home, projects, experience, about, contact) reads
+ * from this. Content comes from assets/resume.pdf.
  */
 window.PORTFOLIO_DATA = {
   profile: {
-    name: 'Alex Chen',
-    firstName: 'Alex',
-    lastName: 'Chen',
-    monogram: 'AC',
+    name: 'Joseph Fan',
+    firstName: 'Joseph',
+    lastName: 'Fan',
+    monogram: 'JJ',
     title: 'Software Engineer',
-    tagline: 'Computer Science student building fast backend systems and playful web interfaces.',
-    email: 'alex@alexchen.dev',
+    // Home hero headline, one entry per line.
+    headline: ['Joseph Fan', 'Software Engineer'],
+    tagline: 'Computer Engineering & CS @ Northeastern',
+    email: 'josephfan1209@gmail.com',
     resumeUrl: 'assets/resume.pdf',
-    location: 'San Francisco, CA',
-    status: 'Open to New Grad SWE 2027',
+    location: 'Boston, MA',
+    status: 'Open to SWE internships & co-ops',
     socials: {
-      github: 'https://github.com/alexchen',
-      linkedin: 'https://www.linkedin.com/in/alexchen'
+      github: 'https://github.com/JJ082605',
+      linkedin: 'https://www.linkedin.com/in/1209joseph/'
     }
   },
 
@@ -37,7 +39,8 @@ window.PORTFOLIO_DATA = {
     { id: 'ai-ml', label: '[AI / ML]' }
   ],
 
-  // Project filter pills. `id` matches project.category ('all' shows everything).
+  // Project filter pills. A project shows under a filter when its
+  // `categories` array contains the filter id ('all' shows everything).
   projectFilters: [
     { id: 'all', label: 'All' },
     { id: 'systems', label: 'Systems' },
@@ -45,118 +48,186 @@ window.PORTFOLIO_DATA = {
     { id: 'ai-ml', label: 'AI / ML' }
   ],
 
-  // category: one id or an array of ids from 'systems' | 'full-stack' | 'ai-ml'
-  //           (a project shows under every filter it lists)
-  // preview:  'architecture' | 'query-tree' | 'latency' | 'editor' (inline SVG diagram key)
+  // categories: array of ids from 'systems' | 'full-stack' | 'ai-ml'
+  // preview:    'architecture' | 'query-tree' | 'latency' | 'editor' (inline SVG diagram key)
+  // live:       '' means no live demo -> render no Live link.
   projects: [
     {
-      id: 'distributed-cache',
-      title: 'Distributed Cache Engine',
-      description: 'Fault-tolerant in-memory KV store achieving 120k ops/sec across 5-node clusters.',
-      category: 'systems',
+      id: 'web-crawler',
+      title: 'Distributed Web Crawler',
+      description: 'Async, resumable crawler with robots.txt compliance, per-domain rate limiting and Redis Bloom-filter dedup.',
+      categories: ['systems'],
       preview: 'architecture',
-      stack: ['Go', 'gRPC', 'Raft'],
-      github: 'https://github.com/alexchen/distributed-cache',
-      live: 'https://cache.alexchen.dev'
+      stack: ['Python', 'aiohttp', 'Redis'],
+      github: 'https://github.com/JJ082605/Web_Crawler',
+      live: ''
     },
     {
-      id: 'query-planner',
-      title: 'Query Planner Visualizer',
-      description: 'Interactive AST and cost-based execution tree inspector for PostgreSQL.',
-      category: 'full-stack',
-      preview: 'query-tree',
-      stack: ['TypeScript', 'React', 'SQL'],
-      github: 'https://github.com/alexchen/query-planner-viz',
-      live: 'https://queryviz.alexchen.dev'
-    },
-    {
-      id: 'traceflow',
-      title: 'TraceFlow Profiler',
-      description: 'Low-overhead Linux tracing agent and eBPF observability dashboard.',
-      category: ['systems', 'ai-ml'],
-      preview: 'latency',
-      stack: ['Rust', 'eBPF', 'Linux'],
-      github: 'https://github.com/alexchen/traceflow',
-      live: null
-    },
-    {
-      id: 'codecanvas',
-      title: 'CodeCanvas Collab IDE',
-      description: 'Real-time collaborative code editor with sandboxed execution environments.',
-      category: 'full-stack',
+      id: 'calendar-app',
+      title: 'Calendar App',
+      description: 'Full-stack calendar with four views, Clerk auth, real-time overlap detection; installable PWA.',
+      categories: ['full-stack'],
       preview: 'editor',
-      stack: ['TypeScript', 'WebSockets', 'Docker'],
-      github: 'https://github.com/alexchen/codecanvas',
-      live: 'https://codecanvas.alexchen.dev'
+      stack: ['React', 'Flask', 'PostgreSQL', 'Vercel'],
+      github: 'https://github.com/JJ082605/Calender-Idea',
+      live: 'https://joseph1209.app'
+    },
+    {
+      id: 'sappy',
+      title: 'Sappy',
+      description: 'Privacy-first bedside companion: on-device AI triages patient requests into a prioritized nurse dashboard.',
+      categories: ['full-stack', 'ai-ml'],
+      preview: 'query-tree',   // drawn as a request-routing tree
+      stack: ['TypeScript', 'Python', 'PostgreSQL'],
+      github: 'https://github.com/JJ082605/Sappy',
+      live: 'https://ten-zeta-31.vercel.app'
+    },
+    {
+      id: 'people-counter',
+      title: 'People Counter',
+      description: 'Real-time people detection and in/out counting for a monitored area with YOLOv4.',
+      categories: ['ai-ml'],
+      preview: 'latency',      // drawn as an occupancy-over-time chart
+      stack: ['Java', 'YOLOv4', 'JavaCV'],
+      github: 'https://github.com/JJ082605/People-Counter',
+      live: ''
     }
   ],
 
-  // Newest first. The first entry (current: true) gets the orange timeline node.
+  // Newest first.
+  // current: true  -> solid orange timeline node (the role held right now).
+  // upcoming: true -> grayed-out entry, dashed hollow node, "Incoming" pill.
+  // url / location: optional; '' means the UI hides it.
   experience: [
     {
-      role: 'Software Engineering Intern',
-      company: 'CloudScale',
-      dates: 'Summer 2026',
-      location: 'San Francisco, CA',
+      role: 'Full-Stack Software Engineer Co-op',
+      company: 'Subconscious',
+      url: 'https://www.subconscious.dev/',
+      dates: 'Spring 2027 + Summer 1 2027',
+      location: '',
+      current: false,
+      upcoming: true,
+      bullets: [
+        'Incoming co-op on the full-stack engineering team.'
+      ],
+      stack: []
+    },
+    {
+      role: 'Software Engineer',
+      company: 'ACM Team Impact',
+      url: '',
+      dates: 'Sep 2026 – Present',
+      location: 'Boston, MA',
       current: true,
+      upcoming: false,
       bullets: [
-        'Engineered high-throughput distributed services handling 200k+ req/sec, reducing API tail latency by 34%.',
-        'Designed automated Kubernetes canary deployment pipelines and optimized TypeScript/Go services.'
+        'Develop a LinkedIn/Tinder-style recruiting platform that matches students and student-athletes with employers through their profiles.',
+        'Build features for a platform used by organizations including Bank of America and healthcare providers across Greater Boston.'
       ],
-      stack: ['Go', 'TypeScript', 'Kubernetes', 'gRPC', 'Docker']
+      stack: []
     },
     {
-      role: 'Undergraduate CS Course Staff',
-      company: 'State University',
-      dates: '2025 – Present',
-      location: 'Department of Computer Science',
+      role: 'Software Engineer, Part-time',
+      company: 'Clad Labs',
+      url: '',
+      dates: 'Jul – Aug 2026',
+      location: 'Remote',
       current: false,
+      upcoming: false,
       bullets: [
-        'Lead weekly Systems Programming lab sections and debugging sessions for 120+ undergraduate students.',
-        'Design grading test suites and hands-on laboratory exercises in C and assembly on Linux.'
+        'Built full-stack features for a B2B SaaS platform with React, Node.js, TypeScript, PostgreSQL, Supabase and third-party APIs.',
+        "Built Clad's first seat-based billing on Stripe webhooks with database-level enforcement, plus an X/Twitter DM integration designed to extend to other platforms."
       ],
-      stack: ['C', 'Linux', 'GDB', 'Assembly']
+      stack: ['React', 'Node.js', 'TypeScript', 'PostgreSQL', 'Stripe']
     },
     {
-      role: 'Undergraduate Systems Researcher',
-      company: 'Systems Lab',
-      dates: '2024 – 2025',
-      location: 'Storage & Distributed Systems Group',
+      role: 'Software Engineer Intern',
+      company: 'Tokyo Electron',
+      url: '',
+      dates: 'May – Aug 2026',
+      location: 'San Jose, CA',
       current: false,
+      upcoming: false,
       bullets: [
-        'Benchmarked key-value storage engines, optimizing write amplification on NVMe SSDs.',
-        'Built automated tracing and instrumentation tools in Rust for kernel-level storage benchmarks.'
+        'Built a distributed, async web crawler in Python (aiohttp, Redis) with resumable runs, robots.txt compliance, per-domain rate limiting and Bloom-filter URL dedup.',
+        'Developed a real-time Bluetooth peer-to-peer system streaming images at 30–40 fps across multiple clients.'
       ],
-      stack: ['Rust', 'Python', 'Linux Kernel', 'Benchmark']
+      stack: ['Python', 'aiohttp', 'Redis', 'Bluetooth']
+    },
+    {
+      role: 'Software Engineer Intern',
+      company: 'Tokyo Electron',
+      url: '',
+      dates: 'May – Aug 2025',
+      location: 'Fremont, CA',
+      current: false,
+      upcoming: false,
+      bullets: [
+        'Redesigned the database layer end to end (new PostgreSQL schemas, a custom cache, rebuilt GET/POST endpoints), cutting query response times by 50%.',
+        'Consolidated interdependent API requests into streamlined Python data pipelines, saving 500+ engineering hours annually.'
+      ],
+      stack: ['Python', 'PostgreSQL', 'REST APIs']
+    },
+    {
+      role: 'Research Assistant',
+      company: 'Northeastern University',
+      url: '',
+      dates: 'Sep – Dec 2024',
+      location: 'Boston, MA',
+      current: false,
+      upcoming: false,
+      bullets: [
+        'Designed modular, solder-free PCBs and a lamination method for recyclable boards; built a working prototype that performed consistently with medium-to-large components.'
+      ],
+      stack: ['PCB Design']
+    },
+    {
+      role: 'Engineering Intern',
+      company: 'ITRI',
+      url: '',
+      dates: 'May – Jul 2023',
+      location: 'Hsinchu, Taiwan',
+      current: false,
+      upcoming: false,
+      bullets: [
+        'Supported mmWave and GaN-on-Si wafer development for B5G/6G; improved sheet conductance through MOCVD processing and cleanroom testing.'
+      ],
+      stack: ['MOCVD', 'Cleanroom']
     }
   ],
 
+  // No `gpa` field: the education card hides the GPA row when it is absent.
   education: {
-    school: 'State University',
-    degree: 'B.S. Computer Science',
-    graduation: 'Class of 2027',
-    gpa: '3.92 / 4.00',
-    coursework: ['OS', 'Distributed Systems', 'Databases', 'Networks', 'Algorithms'],
-    status: 'Open to New Grad SWE 2027'
+    school: 'Northeastern University',
+    location: 'Boston, MA',
+    degree: 'B.S. Computer Engineering & Computer Science',
+    graduation: 'Expected May 2029',
+    awards: [
+      'Full Northeastern Merit Scholarship (2024–2029)',
+      '2nd Place, RoboRAVE Entrepreneurship Competition (2023)'
+    ],
+    coursework: ['Embedded Design', 'Discrete Structures', 'Object-Oriented Design', 'Networks', 'Linear Algebra & Diff Eq', 'Circuits & Signals'],
+    status: 'Open to SWE internships & co-ops'
   },
 
   about: {
     bio: [
-      "Hi, I'm Alex Chen — a Computer Science undergraduate obsessed with building fast, resilient backend systems and playful, tactile web interfaces.",
-      "Whether I'm profiling distributed Go services or crafting crisp micro-interactions, I love bridging low-level systems engineering with thoughtful human-centered design."
+      "Hi, I'm Joseph, a Computer Engineering & Computer Science student at Northeastern University on a full merit scholarship. At Tokyo Electron I built a distributed web crawler, Python data pipelines and a real-time Bluetooth image-streaming system.",
+      "Since then I've shipped full-stack features at Clad Labs and now build for ACM Team Impact. I like working where hardware meets software, from PCBs and an EV comms board to backends and web apps."
     ],
-    polaroidCaption: 'currently debugging @ 2am',
+    polaroidCaption: 'currently debugging @ 2am →',
     funFacts: [
-      'Fueled by iced matcha & espresso',
-      'Split mechanical keyboard builder',
-      'Weekend trail runner & zine maker'
+      'Fluent in Mandarin',
+      'Teaches beginner coding to 20+ Boston students (FirstByte)',
+      "Built the comms board for NU Electric Racing's EV"
     ]
   },
 
   skills: [
-    { group: 'Languages', items: ['Go', 'TypeScript', 'Python', 'C++'] },
-    { group: 'Frameworks', items: ['React', 'Node.js', 'PostgreSQL'] },
-    { group: 'Tools', items: ['Docker', 'Linux', 'Git', 'AWS'] }
+    { group: 'Languages', items: ['Python', 'Java', 'C++', 'C', 'TypeScript', 'JavaScript', 'SQL'] },
+    { group: 'Frameworks', items: ['React', 'Flask', 'Node.js', 'OpenCV', 'aiohttp'] },
+    { group: 'Data & Infra', items: ['PostgreSQL', 'Redis', 'REST APIs', 'JWT', 'Vercel'] },
+    { group: 'Tools & Hardware', items: ['Git', 'Linux', 'Bash', 'SolidWorks', 'PCB Design', '3D Printing'] }
   ],
 
   footer: {
