@@ -908,7 +908,168 @@ p { margin: 0 0 1em; }
 /* ==== PAGE: HOME START (Task 2 — index.html) ==== */
 /* Only Task 2 edits between these markers. */
 
+/* Hero stage = drag bounds for the role tags + container-query root, so the
+   headline, the doodle and the stick figure all scale off the same width. */
+/* Grid paper runs behind the whole page (incl. around the footer arch), as in home.png. */
+body.page-home {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+.home { display: flex; flex-direction: column; background: none; }
+.hero-stage {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: clamp(36px, 6vw, 88px) var(--gutter) clamp(40px, 6vw, 72px);
+}
 
+/* Everything inside .hero-ground is sized in em = headline font size. */
+.hero-ground {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 15.6cqi;
+  border-bottom: var(--stroke) solid var(--ink);
+  padding-bottom: .045em;
+}
+.hero-title {
+  margin: 0;
+  font-size: 1em;
+  line-height: .88;
+  text-align: center;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.hero-title__line { display: block; white-space: nowrap; }
+.hero-title__probe { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+
+/* ---- waving doodle "Me" (position: left set by JS from the last word) ---- */
+.doodle-me {
+  position: absolute;
+  z-index: 2;
+  left: 56%;
+  bottom: calc(-8em / 270 * 1.32);   /* viewBox y=262 (shoe soles) sits on the line */
+  width: calc(1.32em * 220 / 270);
+  height: 1.32em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transform: translateX(-50%);
+  -webkit-tap-highlight-color: transparent;
+}
+.doodle-me:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: var(--radius); }
+.doodle-me__art { display: block; width: 100%; height: 100%; overflow: visible; }
+.doodle-halo-flood { flood-color: var(--bg); }
+.doodle-ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.doodle-ink .paper { fill: var(--bg); }
+.doodle-ink .doodle-thin { stroke-width: 3.5; }
+.doodle-ink .doodle-fill { fill: var(--ink); stroke-width: 4; }
+.doodle-ink .doodle-tongue { stroke: var(--bg); stroke-width: 3; }
+.doodle-ink .doodle-dot { fill: var(--ink); stroke: none; }
+
+.doodle-me__arm {
+  transform-box: view-box;
+  transform-origin: 148px 156px;
+  animation: wave 2.6s ease-in-out infinite;
+}
+.doodle-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle 1.8s ease-in-out infinite;
+}
+.doodle-sparkle--late { animation-delay: .9s; }
+.doodle-me.is-hopping .doodle-me__art { animation: hop .7s var(--ease); }
+.doodle-me.is-hopping .doodle-me__arm { animation-duration: .7s; }
+
+.doodle-me__callout {
+  position: absolute;
+  right: 74%;
+  top: 2%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: .2em;
+  line-height: .9;
+  color: var(--ink);
+  white-space: nowrap;
+  transform: rotate(-8deg);
+  pointer-events: none;
+  text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
+}
+.doodle-me__hi { font-size: 1.5em; margin-right: .6em; }
+.doodle-me__arrow { display: inline-block; transform: translateY(.15em); }
+
+/* ---- the single DRAG! stick figure (left/top set by JS = top edge of ENGINEER) ---- */
+.hero-buddy {
+  position: absolute;
+  z-index: 2;
+  right: 18%;
+  top: 0;
+  width: calc(.56em * 60 / 108);
+  height: .56em;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.hero-buddy__art { display: block; width: 100%; height: 100%; overflow: visible; }
+.hero-buddy .doodle-ink { stroke-width: 4; }
+.hero-buddy .doodle-ink .doodle-thin { stroke-width: 3; }
+.hero-buddy__label {
+  position: absolute;
+  left: 95%;
+  top: 30%;
+  font-size: .2em;
+  color: var(--ink);
+  white-space: nowrap;
+  transform: rotate(-10deg);
+}
+
+/* ---- draggable role tags (positions in cqi so they track the headline) ---- */
+.hero-tag--full-stack { left: 9cqi; top: 4cqi; --tilt: -6deg; }
+.hero-tag--systems { left: 5cqi; top: 13.5cqi; --tilt: -4deg; }
+.hero-tag--ai-ml { right: 5cqi; top: 2.5cqi; --tilt: 5deg; }
+.hero-tag--backend { right: 16cqi; top: 18cqi; --tilt: -4deg; } /* moved onto the buddy's hands by JS */
+
+.hero-actions {
+  justify-content: center;
+  margin-top: clamp(28px, 4cqi, 44px);
+}
+
+/* No-JS / pre-measure: keep characters hidden rather than floating somewhere wrong. */
+.hero-stage:not(.is-laid-out) .hero-buddy,
+.hero-stage:not(.is-laid-out) .hero-tag--backend { visibility: hidden; }
+
+/* Portrait tablets: centre the hero in the spare height instead of leaving a gap. */
+@media (min-width: 601px) and (max-aspect-ratio: 4/5) {
+  .hero-stage { margin-block: auto; }
+}
+
+/* ---- mobile: tags move to a band above the headline ---- */
+@media (max-width: 600px) {
+  .hero-stage { padding-top: 104px; }
+  .hero-ground { font-size: 16cqi; }
+  .hero-tag--full-stack { left: var(--gutter); top: 22px; }
+  .hero-tag--systems { left: calc(var(--gutter) + 6px); top: 62px; }
+  .hero-tag--ai-ml { right: var(--gutter); top: 18px; }
+  .doodle-me { width: calc(1.15em * 220 / 270); height: 1.15em; bottom: calc(-8em / 270 * 1.15); }
+  .doodle-me__callout { display: none; }   /* too small to read at phone size */
+  .hero-buddy { width: calc(.8em * 60 / 108); height: .8em; }
+  .hero-tag--backend { font-size: .6875rem; padding: 3px 7px; }
+  .hero-buddy__label { font-size: .26em; }
+  .hero-buddy .doodle-ink { stroke-width: 5; }
+  .doodle-ink { stroke-width: 6; }
+}
 
 /* ==== PAGE: HOME END ==== */
 
