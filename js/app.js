@@ -119,6 +119,9 @@
     'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M5 11 11 5M6 5h5v5"/></svg>';
 
+  var CARET = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" ' +
+    'stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 4.6c1.2 1.1 2.3 2.2 3.4 3.3 1.1-1.1 2.2-2.2 3.3-3.4"/></svg>';
+
   var COPY_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>';
@@ -232,9 +235,23 @@
   function renderHeader(activePage) {
     var d = data(), p = d.profile || {};
     var links = (d.nav || []).map(function (item) {
-      var active = item.id === activePage;
-      return '<a class="nav__link' + (active ? ' is-active' : '') + '" href="' + esc(safeHref(item.href)) + '"' +
-        (active ? ' aria-current="page"' : '') + '>' + esc(item.label) + '</a>';
+      var kids = item.children || [];
+      var here = item.id === activePage;
+      var inGroup = here || kids.some(function (k) { return k.id === activePage; });
+      var link = '<a class="nav__link' + (inGroup ? ' is-active' : '') + '" href="' + esc(safeHref(item.href)) + '"' +
+        (here ? ' aria-current="page"' : '') + '>' + esc(item.label) + '</a>';
+      if (!kids.length) return link;
+      // Parent link + caret button + a small menu of its sub-pages.
+      var menuId = 'nav-menu-' + esc(item.id);
+      return '<div class="nav__group" data-nav-group>' + link +
+        '<button type="button" class="nav__caret" aria-expanded="false" aria-controls="' + menuId + '" ' +
+          'aria-label="' + esc(item.label) + ' pages">' + CARET + '</button>' +
+        '<ul class="nav__menu" id="' + menuId + '">' + kids.map(function (k, i) {
+          var cur = k.id === activePage;
+          return '<li><a class="nav__menu-link' + (i ? ' nav__menu-link--sub' : '') + (cur ? ' is-current' : '') + '" ' +
+            'href="' + esc(safeHref(k.href)) + '"' + (cur ? ' aria-current="page"' : '') + '>' + esc(k.label) +
+            '<span aria-hidden="true" class="nav__menu-arrow">→</span></a></li>';
+        }).join('') + '</ul></div>';
     }).join('');
 
     return '<a class="skip-link" href="#main">Skip to content</a>' +
@@ -276,6 +293,47 @@
       '</div>';
   }
 
+  /* Nav dropdowns (Projects -> Software / Hardware). Opens on mouse hover, on
+     keyboard focus inside the group, and on caret click/tap; Escape closes and
+     returns focus to the caret; a click outside closes. */
+  function initNavMenus(header) {
+    var groups = Array.prototype.slice.call(header.querySelectorAll('[data-nav-group]'));
+    function setOpen(g, open) {
+      g.classList.toggle('is-open', open);
+      g.querySelector('.nav__caret').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    groups.forEach(function (g) {
+      var caret = g.querySelector('.nav__caret');
+      caret.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(g, !g.classList.contains('is-open'));
+      });
+      g.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') setOpen(g, true); });
+      g.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'mouse' && !g.contains(document.activeElement)) setOpen(g, false);
+      });
+      // Keyboard (focus-within): focusing the parent link or a menu link opens
+      // it. Focus landing on the caret alone doesn't (Enter/Space toggles), so
+      // Escape -> caret leaves it closed.
+      g.addEventListener('focusin', function (e) {
+        if (e.target !== caret) setOpen(g, true);
+      });
+      g.addEventListener('focusout', function (e) {
+        if (!g.contains(e.relatedTarget)) setOpen(g, false);
+      });
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && g.classList.contains('is-open')) {
+          e.preventDefault();
+          setOpen(g, false);
+          caret.focus();
+        }
+      });
+    });
+    if (groups.length) document.addEventListener('click', function (e) {
+      groups.forEach(function (g) { if (!g.contains(e.target)) setOpen(g, false); });
+    });
+  }
+
   function initChrome(activePage) {
     onReady(function () {
       var header = document.getElementById('site-header');
@@ -296,6 +354,7 @@
           sw.__paWobble = setTimeout(function () { sw.classList.remove('is-wobble'); }, 450);
         });
         header.__paBound = true;
+        initNavMenus(header);
       }
       var footer = document.getElementById('site-footer');
       if (footer) {

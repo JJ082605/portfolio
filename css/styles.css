@@ -297,6 +297,71 @@ p { margin: 0 0 1em; }
   color: var(--bg);
 }
 
+/* Projects dropdown: parent pill + caret button + a small ink card menu. */
+.nav__group { position: relative; display: inline-flex; align-items: center; }
+.nav__group > .nav__link { padding-right: 6px; }
+.nav__caret {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 32px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nav__caret svg { width: 12px; height: 12px; transition: transform var(--dur) var(--ease); }
+.nav__caret:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.nav__group.is-open .nav__caret svg { transform: rotate(180deg); }
+
+.nav__menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 30;
+  min-width: 168px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px) rotate(-.6deg);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+}
+.nav__group.is-open .nav__menu {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0) rotate(-.6deg);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s;
+}
+[data-reduce-motion="true"] .nav__menu,
+[data-reduce-motion="true"] .nav__caret svg { transition: none; }
+.nav__menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.nav__menu-link:hover { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.nav__menu-link.is-current { background: var(--ink); color: var(--bg); }
+.nav__menu-arrow { font-family: var(--font-mono); font-size: .8125rem; }
+
 .nav__resume {
   margin-left: 4px;
   background: var(--accent);
@@ -901,14 +966,17 @@ p { margin: 0 0 1em; }
     justify-content: space-between;
     padding: 4px;
     gap: 0;
-    overflow-x: auto;            /* last-resort safety; never widens the page */
-    scrollbar-width: none;
   }
-  .nav__pills::-webkit-scrollbar { display: none; }
   .nav__link,
   .nav__resume { min-height: 44px; padding: 6px 6px; font-size: .75rem; flex: 0 0 auto; }
   .nav__resume { margin-left: 0; gap: 3px; }
   .nav__arrow { width: 12px; height: 12px; }
+  /* Tap-only on phones: the caret opens the sub-pages, Hardware indented. */
+  .nav__group > .nav__link { padding-right: 2px; }
+  .nav__caret { width: 22px; height: 44px; margin-right: 0; }
+  .nav__menu { min-width: 156px; }
+  .nav__menu-link { min-height: 44px; }
+  .nav__menu-link--sub { margin-left: 14px; }
 
   .btn { padding: 10px 18px; font-size: .9375rem; }
 

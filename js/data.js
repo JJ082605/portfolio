@@ -27,8 +27,16 @@ window.PORTFOLIO_DATA = {
   },
 
   // Header pill bar. `id` matches the activePage passed to initChrome().
+  // children: optional sub-pages, shown in a small dropdown next to the item;
+  // the parent pill reads as active on any of its children's pages.
   nav: [
-    { id: 'projects', label: 'Projects', href: 'projects.html' },
+    {
+      id: 'projects', label: 'Projects', href: 'projects.html',
+      children: [
+        { id: 'projects', label: 'Software', href: 'projects.html' },
+        { id: 'hardware', label: 'Hardware', href: 'hardware.html' }
+      ]
+    },
     { id: 'experience', label: 'Experience', href: 'experience.html' },
     { id: 'about', label: 'About', href: 'about.html' },
     { id: 'contact', label: 'Contact', href: 'contact.html' }
