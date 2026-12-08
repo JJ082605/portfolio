@@ -1,0 +1,11 @@
+[Unit]
+Description=Run portfolio-listening every 6 hours
+
+[Timer]
+OnBootSec=3min
+OnCalendar=*-*-* 00/6:00
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

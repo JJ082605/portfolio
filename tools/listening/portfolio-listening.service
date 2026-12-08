@@ -1,0 +1,16 @@
+[Unit]
+Description=Update the portfolio listening note and push it to main
+Wants=network-online.target
+After=network-online.target
+# Retry a failed run (e.g. no network right after boot) up to 4 starts per 50 min.
+StartLimitIntervalSec=50min
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/portfolio-listening
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:%h/.local/bin
+Nice=10
+TimeoutStartSec=120
+Restart=on-failure
+RestartSec=10min
