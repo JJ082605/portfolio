@@ -45,7 +45,8 @@ window.PORTFOLIO_DATA = {
     { id: 'ai-ml', label: 'AI / ML' }
   ],
 
-  // category: 'systems' | 'full-stack' | 'ai-ml'
+  // category: one id or an array of ids from 'systems' | 'full-stack' | 'ai-ml'
+  //           (a project shows under every filter it lists)
   // preview:  'architecture' | 'query-tree' | 'latency' | 'editor' (inline SVG diagram key)
   projects: [
     {
@@ -71,10 +72,10 @@ window.PORTFOLIO_DATA = {
     {
       id: 'traceflow',
       title: 'TraceFlow Profiler',
-      description: 'Low-overhead Linux tracing agent and eBPF observability dashboard with ML-based latency anomaly detection.',
-      category: 'ai-ml',
+      description: 'Low-overhead Linux tracing agent and eBPF observability dashboard.',
+      category: ['systems', 'ai-ml'],
       preview: 'latency',
-      stack: ['Rust', 'eBPF', 'PyTorch'],
+      stack: ['Rust', 'eBPF', 'Linux'],
       github: 'https://github.com/alexchen/traceflow',
       live: null
     },

@@ -20,6 +20,8 @@
   var root = document.documentElement;
   var THEME_KEY = 'portfolio:theme';
   var MOTION_KEY = 'portfolio:reduceMotion';
+  // Explicit user choice for this page lifetime (survives failed storage writes).
+  var explicitMotion = null;
 
   /* ---------- Safe storage ---------- */
   var store = {
@@ -58,6 +60,7 @@
   }
 
   function setReduceMotion(enabled) {
+    explicitMotion = !!enabled;
     store.set(MOTION_KEY, enabled ? 'true' : 'false');
     applyMotion(!!enabled);
   }
@@ -73,7 +76,7 @@
     // Follow OS reduced-motion changes until the user picks explicitly.
     if (reduceMq && m === null) {
       var onChange = function (e) {
-        if (store.get(MOTION_KEY) === null) applyMotion(e.matches);
+        if (explicitMotion === null && store.get(MOTION_KEY) === null) applyMotion(e.matches);
       };
       if (reduceMq.addEventListener) reduceMq.addEventListener('change', onChange);
       else if (reduceMq.addListener) reduceMq.addListener(onChange);
@@ -136,12 +139,12 @@
 
     function flash(text) {
       if (!label) return;
-      if (label.__paOriginal === undefined) label.__paOriginal = label.textContent;
+      if (label.__paOriginal === undefined) label.__paOriginal = label.innerHTML;
       clearTimeout(label.__paTimer);
       label.textContent = text;
       if (buttonEl) buttonEl.classList.add('is-copied');
       label.__paTimer = setTimeout(function () {
-        label.textContent = label.__paOriginal;
+        label.innerHTML = label.__paOriginal;
         label.__paOriginal = undefined;
         if (buttonEl) buttonEl.classList.remove('is-copied');
       }, 2000);
@@ -168,12 +171,11 @@
   });
 
   /* ---------- Header + footer ---------- */
-  function switchHtml(name, longLabel, shortLabel, on) {
+  function switchHtml(name, label, on) {
     return '<button type="button" class="switch" role="switch" data-toggle="' + name + '" ' +
-      'aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(longLabel) + '">' +
+      'aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' +
       '<span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>' +
-      '<span class="switch__label switch__label--long" aria-hidden="true">' + esc(longLabel) + '</span>' +
-      '<span class="switch__label switch__label--short" aria-hidden="true">' + esc(shortLabel) + '</span>' +
+      '<span class="switch__label" aria-hidden="true">' + esc(label) + '</span>' +
       '</button>';
   }
 
@@ -187,14 +189,18 @@
 
     return '<a class="skip-link" href="#main">Skip to content</a>' +
       '<div class="nav container">' +
-        '<a class="nav__brand" href="index.html" aria-label="' + esc(p.name) + ' — home">' + esc(p.monogram) + '</a>' +
+        '<a class="nav__brand" href="index.html" aria-label="' + esc(p.name) + ' — home">' +
+          '<span class="nav__mono" aria-hidden="true">' + esc(p.monogram) + '</span>' +
+          (p.name ? '<span class="nav__wordmark" aria-hidden="true"><span>' + esc(p.name) + ' //</span>' +
+            (p.title ? '<span>' + esc(p.title) + '</span>' : '') + '</span>' : '') +
+        '</a>' +
         '<nav class="nav__pills" aria-label="Primary">' + links +
           '<a class="nav__resume" href="' + esc(p.resumeUrl) + '" target="_blank" rel="noopener">Resume' + ARROW_UR +
           '<span class="sr-only"> (opens in a new tab)</span></a>' +
         '</nav>' +
         '<div class="nav__toggles">' +
-          switchHtml('motion', 'Reduce Motion', 'Motion', root.getAttribute('data-reduce-motion') === 'true') +
-          switchHtml('theme', 'Dark Mode', 'Dark', root.getAttribute('data-theme') === 'dark') +
+          switchHtml('motion', 'Reduce Motion', root.getAttribute('data-reduce-motion') === 'true') +
+          switchHtml('theme', 'Dark Mode', root.getAttribute('data-theme') === 'dark') +
         '</div>' +
       '</div>';
   }
@@ -224,13 +230,14 @@
       if (header) {
         header.classList.add('site-header');
         header.innerHTML = renderHeader(activePage || '');
-        header.addEventListener('click', function (e) {
+        if (!header.__paBound) header.addEventListener('click', function (e) {
           var sw = e.target.closest('[data-toggle]');
           if (!sw) return;
           var on = sw.getAttribute('aria-checked') !== 'true';
           if (sw.getAttribute('data-toggle') === 'theme') setTheme(on ? 'dark' : 'light');
           else setReduceMotion(on);
         });
+        header.__paBound = true;
       }
       var footer = document.getElementById('site-footer');
       if (footer) {
@@ -273,6 +280,21 @@
 
     function reset() { tags.forEach(function (t) { set(t, 0, 0); }); }
 
+    // Pull any tag that ended up outside back in (hero resized / reflowed).
+    function reclamp() {
+      tags.forEach(function (t) {
+        var b = bounds(t);
+        set(t, clamp(get(t, '--dx'), b.minX, b.maxX), clamp(get(t, '--dy'), b.minY, b.maxY));
+      });
+    }
+    var raf = 0;
+    function scheduleReclamp() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(reclamp);
+    }
+    if (window.ResizeObserver) new ResizeObserver(scheduleReclamp).observe(container);
+    window.addEventListener('resize', scheduleReclamp);
+
     tags.forEach(function (tag) {
       var drag = null;
       if (!tag.hasAttribute('tabindex')) tag.setAttribute('tabindex', '0');
@@ -285,8 +307,7 @@
       tag.addEventListener('pointerdown', function (e) {
         if (e.button !== undefined && e.button !== 0) return;
         e.preventDefault();
-        var b = bounds(tag);
-        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: get(tag, '--dx'), dy: get(tag, '--dy'), b: b };
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: get(tag, '--dx'), dy: get(tag, '--dy') };
         try { tag.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
         tag.classList.add('is-dragging');
         tag.focus({ preventScroll: true });
@@ -294,9 +315,10 @@
 
       tag.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
+        var b = bounds(tag); // fresh every move: the hero may have resized
         set(tag,
-          clamp(drag.dx + e.clientX - drag.x, drag.b.minX, drag.b.maxX),
-          clamp(drag.dy + e.clientY - drag.y, drag.b.minY, drag.b.maxY));
+          clamp(drag.dx + e.clientX - drag.x, b.minX, b.maxX),
+          clamp(drag.dy + e.clientY - drag.y, b.minY, b.maxY));
       });
 
       function end(e) {
@@ -337,7 +359,7 @@
     }
     resetters.forEach(function (el) { el.addEventListener('click', reset); });
 
-    return { reset: reset };
+    return { reset: reset, reclamp: reclamp };
   }
 
   window.PortfolioApp = {
@@ -345,7 +367,6 @@
     copyEmail: copyEmail,
     setTheme: setTheme,
     setReduceMotion: setReduceMotion,
-    initDraggableTags: initDraggableTags,
-    escapeHtml: esc
+    initDraggableTags: initDraggableTags
   };
 })();
