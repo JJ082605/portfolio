@@ -198,6 +198,14 @@ window.PORTFOLIO_DATA = {
   // dates, location, link and tags are optional and render only when present.
   volunteering: [
     {
+      id: 'cmcb',
+      org: 'Community Music Center of Boston (CMCB)',
+      role: 'Volunteer',
+      location: 'Boston, MA',
+      summary: 'Volunteer with CMCB, a Boston arts-education nonprofit founded in 1910 that makes music education accessible across the city.',
+      link: 'https://cmcb.org/'
+    },
+    {
       id: 'firstbyte',
       org: 'FirstByte',
       role: 'Volunteer coding instructor',
