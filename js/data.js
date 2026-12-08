@@ -340,6 +340,15 @@ window.PORTFOLIO_DATA = {
     // STATUS line reads profile.status (single source).
   },
 
+  // Home "fridge notes" under the hero. Casual and personal on purpose (owner:
+  // not resume-style). icon: 'tape' | 'note' | 'mountain' | 'cans'; href optional.
+  homeNotes: [
+    { label: 'building rn', text: 'RoomScale: rooms from tape-measure numbers', href: 'projects.html', icon: 'tape' },
+    { label: 'on repeat', text: 'ITZY & BABYMONSTER, both, always', icon: 'note' },
+    { label: 'weekends', text: 'Out skiing', icon: 'mountain' },
+    { label: 'fuel', text: 'Monster + coffee (yes, at the same time)', icon: 'cans' }
+  ],
+
   about: {
     bio: [
       "Hi, I'm Joseph, a Computer Engineering & Computer Science student at Northeastern University on a full merit scholarship. At Tokyo Electron I built a distributed web crawler, Python data pipelines and a real-time Bluetooth image-streaming system.",

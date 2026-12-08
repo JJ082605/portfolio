@@ -791,6 +791,8 @@ window.PortfolioPages.home = (function () {
       if (first) first.focus({ preventScroll: true });
     });
 
+    renderNotes(document.querySelector('[data-home-notes]'));
+
     var doodle = stage.querySelector('[data-doodle-me]');
     if (doodle) {
       doodle.addEventListener('click', function () { hop(doodle); });
@@ -803,6 +805,34 @@ window.PortfolioPages.home = (function () {
         if (document.documentElement.dataset.reduceMotion === 'true') doodle.classList.remove('is-hopping');
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-reduce-motion'] });
     }
+  }
+
+  // Fridge notes: hand-drawn icon, Caveat label, one line of text. A note
+  // with href gets a stretched link over the whole paper.
+  var NOTE_ICONS = {
+    tape: '<rect x="3" y="7" width="13" height="11.5" rx="3"/><circle cx="9.5" cy="12.7" r="2.4"/><path d="M16 15.2h5.2v3.1H16M19 15.2v3.1"/>',
+    note: '<path d="M9 18.2V6.3l10.2-2.1v11.9"/><ellipse cx="6.6" cy="18.3" rx="2.6" ry="2.1"/><ellipse cx="16.8" cy="16.2" rx="2.6" ry="2.1"/>',
+    mountain: '<path d="M2.4 19.8 9.2 7.6l3.9 6.3 2.8-3.9 5.7 9.8z"/><path d="M7.4 10.9l1.8 1.5 1.7-1.6"/>',
+    cans: '<rect x="3.6" y="5" width="7" height="15" rx="1.6"/><path d="M3.6 8.2h7M13.8 11h6.6l-1.1 9h-4.4z"/><path d="M15.4 8.4c-.6-.9.6-1.5 0-2.5M18.6 8.4c-.6-.9.6-1.5 0-2.5"/>'
+  };
+  function renderNotes(list) {
+    if (!list) return;
+    list.textContent = '';
+    (D.homeNotes || []).forEach(function (n) {
+      var li = el('li', 'note');
+      var icon = NOTE_ICONS[n.icon];
+      if (icon) li.insertAdjacentHTML('beforeend', '<svg class="note__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>');
+      li.appendChild(el('p', 'note__label hand', n.label));
+      var text = el('p', 'note__text');
+      if (n.href) {
+        var a = el('a', 'note__link', n.text);
+        a.href = n.href;
+        text.appendChild(a);
+      } else text.textContent = n.text;
+      li.appendChild(text);
+      list.appendChild(li);
+    });
   }
 
   return { init: init, layout: function () { var s = document.querySelector('.hero-stage'); if (s) layout(s); } };
