@@ -1306,15 +1306,23 @@ body.page-home {
 .hero-status + .hero-actions { margin-top: clamp(18px, 2.4cqi, 28px); }
 .hero-status:empty { display: none; }
 
-/* Visible reset for the role tags: only shows once a tag has been moved. */
+/* Visible reset for the role tags: only shows once a tag has been moved.
+   Tags roam the whole page, so it floats at the bottom centre of the window
+   (a sibling of the stage: the stage's containment would trap position: fixed).
+   z 15: above the stage (5) and the footer, under the header (20). */
 .hero-reset {
-  position: absolute;
-  right: var(--gutter);
-  bottom: 4px;
+  position: fixed;
+  z-index: 15;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
   min-height: 44px;
-  padding: 0 6px;
-  border: 0;
-  background: none;
+  padding: 0 14px;
+  border: var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  white-space: nowrap;
   font-size: 1.375rem;
   color: var(--ink);
   cursor: pointer;
@@ -1324,7 +1332,7 @@ body.page-home {
   transition: opacity var(--dur) var(--ease), visibility 0s;
 }
 .hero-reset:hover { text-decoration-thickness: 2.5px; }
-.hero-stage:not(.tags-moved) .hero-reset {
+.hero-stage:not(.tags-moved) ~ .hero-reset {
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--dur) var(--ease), visibility 0s var(--dur);
