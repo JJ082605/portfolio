@@ -135,7 +135,7 @@ window.PORTFOLIO_DATA = {
       image: {
         src: 'assets/projects/people-counter.webp',
         alt: 'Street scene with YOLOv4 detection boxes drawn around each person, faces blurred',
-        width: 1120, height: 558, position: 'center'
+        width: 1120, height: 420, position: 'center'
       },
       stack: ['Java', 'YOLOv4', 'JavaCV'],
       github: 'https://github.com/JJ082605/People-Counter',
@@ -206,11 +206,12 @@ window.PORTFOLIO_DATA = {
   ],
 
   // Volunteering (volunteering.html). Only org, role and summary are required;
-  // dates, location, link and tags are optional and render only when present.
+  // abbr, dates, location, link and tags are optional and render only when present.
   volunteering: [
     {
       id: 'cmcb',
-      org: 'Community Music Center of Boston (CMCB)',
+      org: 'Community Music Center of Boston',
+      abbr: 'CMCB',
       role: 'Event volunteer',
       location: 'Boston, MA',
       summary: 'Help run events at the Community Music Center of Boston, a music-education nonprofit founded in 1910: setup, cleanup and whatever else the day needs.',
@@ -220,7 +221,7 @@ window.PORTFOLIO_DATA = {
       id: 'firstbyte',
       org: 'FirstByte',
       role: 'Volunteer coding instructor',
-      location: 'Boston',
+      location: 'Boston, MA',
       summary: 'Teach beginner coding to 20+ Boston students.'
     }
   ],
