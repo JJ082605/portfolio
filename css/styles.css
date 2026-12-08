@@ -1162,7 +1162,7 @@ body.page-home {
 .hero-tag--full-stack { left: 9cqi; top: 4cqi; --tilt: -6deg; }
 .hero-tag--systems { left: 5cqi; top: 13.5cqi; --tilt: -4deg; }
 .hero-tag--ai-ml { right: 5cqi; top: 2.5cqi; --tilt: 5deg; }
-.hero-tag--backend { right: 16cqi; top: 18cqi; --tilt: -4deg; } /* moved onto the buddy's hands by JS */
+.hero-tag--backend { right: 6cqi; top: 13.5cqi; --tilt: 4deg; } /* mirrors [Systems] on the right */
 
 .hero-actions {
   justify-content: center;
@@ -1747,3 +1747,7 @@ body.page-home {
   .vol-note { text-align: left; }
 }
 /* ==== PAGE: VOLUNTEERING END ==== */
+
+/* Home doodle hair: black like the About polaroid; stays dark in dark mode (light outline) */
+.doodle-ink .doodle-hair-ink { fill: #141413; stroke-width: 4; }
+[data-theme="dark"] .doodle-ink .doodle-hair-ink { fill: #141413; stroke: var(--ink); }
