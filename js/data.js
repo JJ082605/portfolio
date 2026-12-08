@@ -51,10 +51,13 @@ window.PORTFOLIO_DATA = {
   // categories: array of ids from 'systems' | 'full-stack' | 'ai-ml'
   // preview:    'architecture' | 'query-tree' | 'latency' | 'editor' (inline SVG diagram key)
   // live:       '' means no live demo -> render no Live link.
+  // context:    optional short mono line under the title (where / when; facts
+  //             from the resume or the repo's creation year). '' hides it.
   projects: [
     {
       id: 'web-crawler',
       title: 'Distributed Web Crawler',
+      context: 'Tokyo Electron · 2026',
       description: 'Async, resumable crawler with robots.txt compliance, per-domain rate limiting and Redis Bloom-filter dedup.',
       categories: ['systems'],
       preview: 'architecture',
@@ -65,6 +68,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'calendar-app',
       title: 'Calendar App',
+      context: 'May – Aug 2026',
       description: 'Full-stack calendar with four views, Clerk auth, real-time overlap detection; installable PWA.',
       categories: ['full-stack'],
       preview: 'editor',
@@ -75,6 +79,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'sappy',
       title: 'Sappy',
+      context: '2026',
       description: 'Privacy-first bedside companion: on-device AI triages patient requests into a prioritized nurse dashboard.',
       categories: ['full-stack', 'ai-ml'],
       preview: 'query-tree',   // drawn as a request-routing tree
@@ -85,6 +90,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'people-counter',
       title: 'People Counter',
+      context: '2023',
       description: 'Real-time people detection and in/out counting for a monitored area with YOLOv4.',
       categories: ['ai-ml'],
       preview: 'latency',      // drawn as an occupancy-over-time chart
@@ -141,9 +147,7 @@ window.PORTFOLIO_DATA = {
       location: '',
       current: false,
       upcoming: true,
-      bullets: [
-        'Incoming co-op on the full-stack engineering team.'
-      ],
+      bullets: [],
       stack: []
     },
     {
