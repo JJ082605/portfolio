@@ -565,6 +565,7 @@
       function lift(on) {
         var was = tag.getAttribute('aria-pressed') === 'true';
         tag.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) clearTimeout(kbTimer);
         if (was && !on) { kbMoved = true; kbDrop(); }
       }
       tag.addEventListener('blur', function () {
@@ -665,7 +666,8 @@
         moved();
         kbMoved = true;
         clearTimeout(kbTimer);
-        kbTimer = setTimeout(kbDrop, KB_SETTLE_MS);
+        // a picked-up tag (Enter/Space) drops only on put-down, blur or Escape
+        if (tag.getAttribute('aria-pressed') !== 'true') kbTimer = setTimeout(kbDrop, KB_SETTLE_MS);
         // keep the moving tag on screen (instant when held down or Reduce Motion)
         if (tag.scrollIntoView) {
           tag.scrollIntoView({ block: 'nearest', inline: 'nearest',
