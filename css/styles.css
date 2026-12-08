@@ -1287,11 +1287,11 @@ body.page-home {
 .proj-card[hidden] { display: none; }
 .proj-card__media { aspect-ratio: 16 / 6; padding: 14px 18px; }
 /* Real screenshot: pinned inside the grid-paper frame with its own ink edge. */
-.proj-card__media--shot { display: block; padding: 14px 18px 0; overflow: hidden; }
+.proj-card__media--shot { display: block; overflow: hidden; }
 .proj-card__shot {
   display: block; width: 100%; height: 100%;
   object-fit: cover; object-position: left top;
-  border: var(--line); border-bottom: 0; border-radius: 4px 4px 0 0;
+  border: var(--line); border-radius: 4px;
   background: var(--surface);
   transition: transform var(--dur) var(--ease);
   transform-origin: left top;
@@ -1385,7 +1385,6 @@ body.page-home {
   .proj-filters { gap: 8px; }
   .proj-filters .filter-pill { padding: 6px 14px; font-size: .875rem; }
   .proj-card__media { aspect-ratio: 16 / 7.5; padding: 10px; }
-  .proj-card__media--shot { padding: 10px 10px 0; }
   .xp-head .btn { width: 100%; justify-content: center; }
   .xp-edu { padding: 22px 18px 18px; }
 }
