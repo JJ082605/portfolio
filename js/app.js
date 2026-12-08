@@ -891,8 +891,28 @@ window.PortfolioPages.home = (function () {
   };
 
   /* ---------------- Projects ---------------- */
+  // Real screenshot in the preview frame; width/height reserve space (no layout shift).
+  function shotHtml(img) {
+    return '<img class="proj-card__shot" src="' + esc(img.src) + '" alt="' + esc(img.alt || '') + '"' +
+      (img.width ? ' width="' + esc(img.width) + '"' : '') + (img.height ? ' height="' + esc(img.height) + '"' : '') +
+      ' loading="lazy" decoding="async" style="object-position:' + esc(img.position || 'left top') + '">';
+  }
+  // A screenshot that fails to load is swapped for the project's SVG drawing.
+  function useFallback(img) {
+    var media = img.parentNode, draw = PREVIEWS[media.dataset.preview];
+    media.classList.remove('proj-card__media--shot');
+    media.innerHTML = draw ? draw() : '';
+  }
+  function wireShots(root) {
+    root.querySelectorAll('img.proj-card__shot').forEach(function (img) {
+      if (img.complete && !img.naturalWidth && img.currentSrc) useFallback(img);
+      else img.addEventListener('error', function () { useFallback(img); }, { once: true });
+    });
+  }
+
   function cardHtml(p) {
     var draw = PREVIEWS[p.preview];
+    var img = p.image && p.image.src ? p.image : null;
     var links = '';
     if (p.github) links += '<a class="link-arrow" href="' + esc(safe(p.github)) + '" target="_blank" rel="noopener">GitHub ' + ARROW_R +
       '<span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a>';
@@ -900,7 +920,8 @@ window.PortfolioPages.home = (function () {
       '<span class="live-dot" aria-hidden="true"></span>Live ' + ARROW_UR +
       '<span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a>';
     return '<li class="card card--lift proj-card" data-categories="' + esc((p.categories || []).join(' ')) + '">' +
-      '<div class="card__media grid-paper proj-card__media">' + (draw ? draw() : '') + '</div>' +
+      '<div class="card__media grid-paper proj-card__media' + (img ? ' proj-card__media--shot' : '') + '" data-preview="' + esc(p.preview || '') + '">' +
+      (img ? shotHtml(img) : (draw ? draw() : '')) + '</div>' +
       '<div class="card__body"><h2 class="card__title">' + esc(p.title) + '</h2>' +
       (p.context ? '<p class="proj-card__context">' + esc(p.context) + '</p>' : '') +
       '<p class="card__text">' + esc(p.description) + '</p>' + pills(p.stack, 'tag') +
@@ -919,6 +940,7 @@ window.PortfolioPages.home = (function () {
     var count = document.getElementById('project-count');
     if (count) count.textContent = String(projects.length).padStart(2, '0');
     grid.innerHTML = projects.map(cardHtml).join('');
+    wireShots(grid);
     var cards = Array.prototype.slice.call(grid.children);
     var filters = D.projectFilters || [{ id: 'all', label: 'All' }];
     bar.innerHTML = filters.map(function (f, i) {
