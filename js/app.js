@@ -10,7 +10,7 @@
  *
  * window.PortfolioApp = {
  *   initChrome(activePage), copyEmail(buttonEl), setTheme(theme),
- *   setReduceMotion(enabled), initDraggableTags(containerSelector)
+ *   setReduceMotion(enabled), initDraggableTags(containerSelector, opts)
  * }
  * Any element with [data-copy-email] copies the email on click (delegated).
  */
@@ -436,9 +436,14 @@
   /* ---------- Draggable role tags ---------- */
   // Tags = `.role-tag` elements inside the container. Position them with CSS
   // (left/top + --tilt); dragging only changes --dx/--dy, so reset is trivial.
-  // Returns { reset } (or null if the container is missing).
+  // opts.page: tags may roam the whole document (clamped to its width and
+  // height) instead of staying inside the container.
+  // opts.onDrop(tag): called when a tag is let go (pointer up, keyboard put-down).
+  // Returns { reset, reclamp, settle } (or null if the container is missing);
+  // settle(tag) eases a tag back to its rest spot.
   var tagHintSeq = 0;
-  function initDraggableTags(containerSelector) {
+  function initDraggableTags(containerSelector, opts) {
+    opts = opts || {};
     var container = typeof containerSelector === 'string'
       ? document.querySelector(containerSelector) : containerSelector;
     if (!container) return null;
@@ -453,9 +458,17 @@
     // container.tags-moved (user moved a tag) drives the optional visible reset
     function moved() { container.classList.add('tags-moved'); }
 
-    // Allowed offset range so the tag's box stays inside the container.
+    // Allowed offset range so the tag's box stays inside the container (or,
+    // with opts.page, inside the document: never past its width, so no
+    // sideways scroll, and never below the end of the page content).
+    function area() {
+      if (!opts.page) return container.getBoundingClientRect();
+      var de = document.documentElement;
+      var bottom = Math.max(document.body.getBoundingClientRect().bottom, de.clientHeight - window.scrollY);
+      return { left: -window.scrollX, top: -window.scrollY, right: de.clientWidth - window.scrollX, bottom: bottom };
+    }
     function bounds(tag) {
-      var c = container.getBoundingClientRect(), r = tag.getBoundingClientRect();
+      var c = area(), r = tag.getBoundingClientRect();
       var dx = get(tag, '--dx'), dy = get(tag, '--dy');
       return {
         minX: dx - (r.left - c.left), maxX: dx + (c.right - r.right),
@@ -467,6 +480,18 @@
     function reset() {
       tags.forEach(function (t) { set(t, 0, 0); });
       container.classList.remove('tags-moved');
+    }
+
+    // Ease one tag back to its rest spot (instant under Reduce Motion).
+    function settle(tag) {
+      if (root.getAttribute('data-reduce-motion') !== 'true') {
+        tag.classList.add('is-settling');
+        clearTimeout(tag._settleT);
+        tag._settleT = setTimeout(function () { tag.classList.remove('is-settling'); }, 320);
+      }
+      set(tag, 0, 0);
+      var any = tags.some(function (t) { return get(t, '--dx') || get(t, '--dy'); });
+      if (!any) container.classList.remove('tags-moved');
     }
 
     // Pull any tag that ended up outside back in (hero resized / reflowed).
@@ -483,7 +508,11 @@
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(reclamp);
     }
-    if (window.ResizeObserver) new ResizeObserver(scheduleReclamp).observe(container);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(scheduleReclamp);
+      ro.observe(container);
+      if (opts.page) ro.observe(document.body);   // page grew or shrank (notes, fonts)
+    }
     window.addEventListener('resize', scheduleReclamp);
 
     // One visually hidden hint per container, linked from every tag, so the
@@ -506,31 +535,64 @@
       tag.setAttribute('aria-roledescription', 'draggable tag');
       tag.setAttribute('aria-describedby', hint.id);
       tag.setAttribute('aria-pressed', 'false');   // pressed = picked up (keyboard)
-      function lift(on) { tag.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      function lift(on) {
+        var was = tag.getAttribute('aria-pressed') === 'true';
+        tag.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (was && !on && opts.onDrop) opts.onDrop(tag);
+      }
       tag.addEventListener('blur', function () { lift(false); });
+
+      // Positions are tracked in page coordinates (client + scroll), so a tag
+      // stays under the pointer when the page scrolls mid-drag.
+      function follow() {
+        if (!drag) return;
+        var b = bounds(tag); // fresh every move: the hero may have resized
+        set(tag,
+          clamp(drag.dx + drag.cx + window.scrollX - drag.x, b.minX, b.maxX),
+          clamp(drag.dy + drag.cy + window.scrollY - drag.y, b.minY, b.maxY));
+      }
+      // page mode: holding a tag near the top/bottom of the window scrolls it
+      var EDGE = 48;
+      function edgeScroll() {
+        if (!drag) return;
+        var h = window.innerHeight, v = 0;
+        if (!drag.moved) { drag.raf = requestAnimationFrame(edgeScroll); return; }
+        if (drag.cy > h - EDGE) v = Math.ceil((drag.cy - (h - EDGE)) / 4);
+        else if (drag.cy < EDGE) v = -Math.ceil((EDGE - drag.cy) / 4);
+        if (v) { window.scrollBy(0, v); follow(); }
+        drag.raf = requestAnimationFrame(edgeScroll);
+      }
 
       tag.addEventListener('pointerdown', function (e) {
         if (e.button !== undefined && e.button !== 0) return;
         e.preventDefault();
-        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: get(tag, '--dx'), dy: get(tag, '--dy') };
+        drag = { id: e.pointerId, x: e.clientX + window.scrollX, y: e.clientY + window.scrollY,
+          cx: e.clientX, cy: e.clientY, dx: get(tag, '--dx'), dy: get(tag, '--dy'), moved: false };
         try { tag.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        tag.classList.remove('is-settling');
         tag.classList.add('is-dragging');
         tag.focus({ preventScroll: true });
+        if (opts.page) {
+          window.addEventListener('scroll', follow, { passive: true });
+          drag.raf = requestAnimationFrame(edgeScroll);
+        }
       });
 
       tag.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
-        var b = bounds(tag); // fresh every move: the hero may have resized
-        set(tag,
-          clamp(drag.dx + e.clientX - drag.x, b.minX, b.maxX),
-          clamp(drag.dy + e.clientY - drag.y, b.minY, b.maxY));
+        drag.cx = e.clientX; drag.cy = e.clientY; drag.moved = true;
+        follow();
         moved();
       });
 
       function end(e) {
         if (!drag || (e && e.pointerId !== drag.id)) return;
+        var wasMoved = drag.moved;
+        cancelAnimationFrame(drag.raf);
+        window.removeEventListener('scroll', follow);
         drag = null;
         tag.classList.remove('is-dragging');
+        if (wasMoved && opts.onDrop) opts.onDrop(tag);
       }
       tag.addEventListener('pointerup', end);
       tag.addEventListener('pointercancel', end);
@@ -571,7 +633,7 @@
     }
     resetters.forEach(function (el) { el.addEventListener('click', reset); });
 
-    return { reset: reset, reclamp: reclamp };
+    return { reset: reset, reclamp: reclamp, settle: settle };
   }
 
   window.PortfolioApp = {
@@ -599,6 +661,7 @@ window.PortfolioPages.home = (function () {
   var BUDDY_HANDS_Y = 12 / 108;   // hand height in the stick figure's viewBox
   var BUDDY_X = 0.74;             // where on the last word the buddy stands (0..1)
   var BUDDY_X_NARROW = 0.84;      // same, on phones (keeps the lifted tag clear of line 1)
+  var BUDDY_SNAP_PX = 48;         // let go this close to his hands and it snaps back
   var BUDDY_SAD_PX = 12;          // [Backend] this far off his hands (one arrow step) makes him sad
   // Doodle centre, in em, from the left ink edge of the last word's first
   // letter (the E): (168 - 110) viewBox units / 262.1 units per em puts his
@@ -754,7 +817,20 @@ window.PortfolioPages.home = (function () {
     var stage = document.querySelector('.hero-stage');
     if (!stage) return;
     render(stage);
-    var tags = window.PortfolioApp && window.PortfolioApp.initDraggableTags(stage);
+    // Tags roam the whole page. [Backend] let go near the buddy's hands snaps
+    // back into them (offset 0 = the spot layout() gives it).
+    var tags = window.PortfolioApp && window.PortfolioApp.initDraggableTags(stage, {
+      page: true,
+      onDrop: function (tag) {
+        if (!tag.hasAttribute('data-buddy-tag') || !tags) return;
+        var buddyEl = stage.querySelector('[data-hero-buddy]');
+        if (!buddyEl || buddyEl.offsetParent === null) return;   // buddy hidden (phones)
+        var dx = parseFloat(tag.style.getPropertyValue('--dx')) || 0;
+        var dy = parseFloat(tag.style.getPropertyValue('--dy')) || 0;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d && d <= BUDDY_SNAP_PX) tags.settle(tag);
+      }
+    });
 
     var raf = 0;
     function relayoutNow() {

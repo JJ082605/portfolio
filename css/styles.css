@@ -932,6 +932,8 @@ p { margin: 0 0 1em; }
   border-color: var(--ink);
   box-shadow: var(--shadow-lift);
 }
+.role-tag.is-settling { transition: box-shadow var(--dur) var(--ease), transform 240ms var(--ease); }
+[data-reduce-motion="true"] .role-tag.is-settling { transition: none; }
 .role-tag--bold { border: 2px solid var(--ink); font-weight: 600; box-shadow: var(--shadow); }
 
 /* ---------- 14. Reduce motion ---------- */
@@ -1097,7 +1099,7 @@ p { margin: 0 0 1em; }
 /* ==== PAGE: HOME START (Task 2 — index.html) ==== */
 /* Only Task 2 edits between these markers. */
 
-/* Hero stage = drag bounds for the role tags + container-query root, so the
+/* Hero stage = home of the role tags + container-query root, so the
    headline, the doodle and the stick figure all scale off the same width. */
 /* Grid paper runs behind the whole page (incl. around the footer arch), as in home.png. */
 body.page-home {
@@ -1125,6 +1127,10 @@ body.page-home {
   margin-inline: auto;
   padding: clamp(36px, 6vw, 88px) var(--gutter) clamp(40px, 3vw, 48px);
 }
+/* The tags can be dragged anywhere on the page. container-type makes the stage
+   its own stacking context, so lift the whole stage above the notes and the
+   footer (still under the header and its menus, z 20+). */
+.page-home .hero-stage { z-index: 5; }
 
 /* Everything inside .hero-ground is sized in em = headline font size. */
 .hero-ground {
