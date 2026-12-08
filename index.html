@@ -113,19 +113,23 @@
           </svg>
         </button>
 
-        <!-- The one DRAG! stick figure: feet on the top edge of the last word (ENGINEER) -->
+        <!-- The one DRAG! stick figure: feet on the top edge of the last word (ENGINEER).
+             Take [Backend] off his hands and JS adds .is-sad: arms swing down to his
+             sides, the smile flips to a frown, a tear shows and the label changes. -->
         <div class="hero-buddy" data-hero-buddy aria-hidden="true">
           <svg class="hero-buddy__art" viewBox="0 0 60 108" focusable="false">
             <g class="doodle-ink">
-              <path d="M30 47 Q20 34 18 12 M30 47 Q40 34 42 12"/>
+              <path class="hero-buddy__arm hero-buddy__arm--l" d="M30 47 Q20 34 18 12"/>
+              <path class="hero-buddy__arm hero-buddy__arm--r" d="M30 47 Q40 34 42 12"/>
               <path d="M30 39 L30 72 M30 72 L21 105 M30 72 L39 105 M21 105 L13 105 M39 105 L47 105"/>
               <circle class="paper" cx="30" cy="30" r="9"/>
               <circle class="doodle-dot" cx="26.8" cy="28.5" r="1.4"/>
               <circle class="doodle-dot" cx="33.2" cy="28.5" r="1.4"/>
-              <path class="doodle-thin" d="M26 33 Q30 37 34 33"/>
+              <path class="doodle-thin hero-buddy__mouth" d="M26 33 Q30 37 34 33"/>
+              <path class="doodle-dot hero-buddy__tear" d="M35.4 30.6 Q33.9 32.9 34.6 33.7 Q35.4 34.4 36.2 33.7 Q36.9 32.9 35.4 30.6 Z"/>
             </g>
           </svg>
-          <span class="hero-buddy__label hand">DRAG!</span>
+          <span class="hero-buddy__label hand"><span class="hero-buddy__say">DRAG!</span><span class="hero-buddy__say hero-buddy__say--sad">hey!! :(</span></span>
         </div>      </div>
 
       <!-- quiet status caption from PORTFOLIO_DATA.profile (tagline · status) -->
