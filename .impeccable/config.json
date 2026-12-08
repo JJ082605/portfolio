@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-08T21:03:35.305Z",
+        "reason": "Specified as the body/UI font in the user-approved handoff spec (handoff/CLAUDE_CODE_PROMPT.md §3 Typography)"
+      }
+    ]
+  }
+}
