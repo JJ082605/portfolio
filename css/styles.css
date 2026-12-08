@@ -1483,7 +1483,7 @@ body.page-home {
 }
 .skills__items { margin: 0; }
 .skills .pill { font-size: .875rem; padding: 4px 13px; }
-.skills .pill--top { font-weight: 600; border-width: 2px; padding: 3.5px 12.5px; }
+/* Most-used skills simply lead each row (data.js top[]); no unexplained weight cue. */
 
 .about__aside {
   position: relative;
@@ -1659,71 +1659,73 @@ body.page-home {
 /* ==== PAGE: HARDWARE END ==== */
 
 /* ==== PAGE: VOLUNTEERING START (feat/volunteering-page — volunteering.html) ==== */
-/* Only the volunteering page edits between these markers. Text-only wide cards:
+/* Only the volunteering page edits between these markers. Text-only cards, one per entry:
    typography and spacing carry the page, no pictures. */
 .vol-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: clamp(20px, 2.6vw, 32px);
-  max-width: 1040px;
+  gap: clamp(16px, 2vw, 24px);
+  max-width: 880px;
 }
 .vol-card {
+  padding: clamp(20px, 2.6vw, 32px);
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "id link" "meta meta" "text text";
+  align-items: baseline;
+  gap: 12px 24px;
 }
-.vol-card__head {
-  padding: clamp(22px, 3vw, 36px);
-  border-right: var(--line);
-}
-.vol-card__label {
-  font-family: var(--font-mono);
-  font-size: .75rem;
-  letter-spacing: .04em;
-  color: var(--muted);
-  margin: 0 0 1rem;
+.vol-card__id {
+  grid-area: id;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
 }
 .vol-card__org {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  line-height: .92;
-  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: .95;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
   margin: 0;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
-.vol-card__org::after {
-  content: '';
-  display: block;
-  width: 56px;
-  height: 4px;
-  margin-top: 14px;
-  background: var(--accent);
+.vol-card__abbr {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: .75rem;
+  letter-spacing: .06em;
+  color: var(--muted);
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  padding: 2px 6px;
+  transform: translateY(-3px);
 }
-.vol-card__role { font-weight: 700; font-size: 1rem; margin: 1rem 0 0; }
+.vol-card__link { grid-area: link; justify-self: end; }
 .vol-card__meta {
   font-family: var(--font-mono);
-  font-size: .75rem;
+  font-size: .8125rem;
   color: var(--muted);
-  margin: .4rem 0 0;
-}
-.vol-card__body {
-  padding: clamp(22px, 3vw, 36px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
+  grid-area: meta;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: var(--line);
 }
 .vol-card__text {
-  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-  line-height: 1.45;
-  margin: 0;
-  max-width: 40ch;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+  grid-area: text;
+  margin: 4px 0 0;
+  max-width: 62ch;
 }
-.vol-card__body .tag-list, .vol-card__body .card__links { margin: 0; }
+.vol-card .tag-list { grid-column: 1 / -1; margin: 4px 0 0; }
 .vol-note {
-  max-width: 1040px;
+  max-width: 880px;
   margin: clamp(16px, 2.4vw, 24px) 0 0;
   text-align: right;
   padding-right: 8px;
@@ -1735,8 +1737,12 @@ body.page-home {
   transform: rotate(-3deg);
 }
 @media (max-width: 700px) {
-  .vol-card { grid-template-columns: minmax(0, 1fr); }
-  .vol-card__head { border-right: 0; border-bottom: var(--line); }
+  .vol-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "id" "meta" "text";
+  }
+  /* auto-placed after the summary (and tags), in DOM order */
+  .vol-card__link { grid-area: auto; justify-self: start; }
   .vol-note { text-align: left; }
 }
 /* ==== PAGE: VOLUNTEERING END ==== */
