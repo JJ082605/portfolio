@@ -9,11 +9,18 @@ import { pathToFileURL } from 'node:url';
 
 const STALE_MS = 6 * 864e5; // rewrite at least this often so `updated` stays fresh
 
+const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+
 // Returns the artist list, or null if the body is not a valid top-artists chart.
 export function parseTopArtists(body) {
   if (!body || typeof body !== 'object' || body.error !== undefined) return null;
-  const list = body.topartists && body.topartists.artist;
-  if (!Array.isArray(list)) return null;
+  const top = body.topartists;
+  if (!isObject(top)) return null;
+  // Libre.fm omits `artist` for an empty chart and sends one object (not an
+  // array) when there is a single artist.
+  const raw = top.artist;
+  const list = raw === undefined ? [] : Array.isArray(raw) ? raw : isObject(raw) ? [raw] : null;
+  if (!list) return null;
   const names = [];
   for (const a of list) {
     const name = a && typeof a.name === 'string' ? a.name.trim() : '';
