@@ -1603,7 +1603,7 @@ window.PortfolioPages.home = (function () {
       '<span aria-hidden="true">→</span><span class="sr-only"> (' + esc(v.org) + ', opens in new tab)</span></a></div>' : '';
     return '<li class="card card--lift vol-card">' +
       '<div class="vol-card__head">' +
-        '<p class="vol-card__label"><span aria-hidden="true">' + pad(i + 1) + ' //</span> VOLUNTEER</p>' +
+        '<p class="vol-card__label" aria-hidden="true">' + pad(i + 1) + '</p>' +
         '<h2 class="vol-card__org">' + esc(v.org) + '</h2>' +
         (v.role ? '<p class="vol-card__role">' + esc(v.role) + '</p>' : '') +
         (where ? '<p class="vol-card__meta">' + where + '</p>' : '') +
