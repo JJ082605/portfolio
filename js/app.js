@@ -384,8 +384,258 @@ window.PortfolioPages = window.PortfolioPages || {};
 
 /* ==== PAGE: PROJECTS + EXPERIENCE START (Task 3) ==== */
 /* Only Task 3 edits between these markers. */
+(function () {
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+  function reduced() { return document.documentElement.dataset.reduceMotion === 'true'; }
+  function setTitle(page) {
+    var name = ((window.PORTFOLIO_DATA || {}).profile || {}).name;
+    if (name) document.title = page + ' — ' + name;
+  }
+  function pills(items, cls) {
+    if (!items || !items.length) return '';
+    return '<ul class="' + cls + '-list">' + items.map(function (s) {
+      return '<li class="' + cls + '">' + esc(s) + '</li>';
+    }).join('') + '</ul>';
+  }
+  var ARROW_R = '<span aria-hidden="true">→</span>';
+  var ARROW_UR = '<span aria-hidden="true">↗</span>';
 
+  /* ---- Technical line-art previews (viewBox 400x150, currentColor ink) ---- */
+  var T = 'font-family="JetBrains Mono, monospace" fill="currentColor" stroke="none"';
+  var TXT = T;
+  function box(x, y, w, h, label, sub, accent) {
+    var s = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3"' +
+      (accent ? ' fill="var(--accent)"' : ' fill="var(--surface)"') + '/>';
+    var cx = x + w / 2;
+    // Ink text on orange stays dark in both themes (contrast).
+    var T = accent ? 'font-family="JetBrains Mono, monospace" fill="#141413" stroke="none"' : TXT;
+    if (sub) {
+      s += '<text x="' + cx + '" y="' + (y + h / 2 - 2) + '" ' + T + ' font-size="8" text-anchor="middle">' + label + '</text>' +
+        '<text x="' + cx + '" y="' + (y + h / 2 + 8) + '" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".7">' + sub + '</text>';
+    } else {
+      s += '<text x="' + cx + '" y="' + (y + h / 2 + 3) + '" ' + T + ' font-size="8" text-anchor="middle">' + label + '</text>';
+    }
+    return s;
+  }
+  var DEFS = '<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+    '<path d="M1 1 7 4 1 7" fill="none" stroke="currentColor" stroke-width="1.3"/></marker></defs>';
+  var svgN = 0;
+  function svg(inner, label) {
+    var id = 'ah' + (++svgN);   // unique marker id per diagram
+    return ('<svg viewBox="0 0 400 150" role="img" aria-label="' + esc(label) + '" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + DEFS + inner + '</svg>')
+      .replace(/id="ah"/, 'id="' + id + '"').replace(/url\(#ah\)/g, 'url(#' + id + ')');
+  }
 
+  var PREVIEWS = {
+    // Crawler architecture: seeds -> frontier -> async workers -> Bloom dedup -> back to frontier.
+    architecture: function () {
+      var s = '';
+      s += '<g><circle cx="36" cy="66" r="6"/><path d="M24 88c2-9 7-13 12-13s10 4 12 13"/></g>';
+      s += '<text x="36" y="102" ' + T + ' font-size="7" text-anchor="middle">SEEDS</text>';
+      s += '<path d="M54 75H82" marker-end="url(#ah)"/>';
+      s += box(86, 58, 74, 34, 'FRONTIER', 'per-domain');
+      s += '<path d="M160 68 208 34" marker-end="url(#ah)"/><path d="M160 75H208" marker-end="url(#ah)"/><path d="M160 82 208 116" marker-end="url(#ah)"/>';
+      s += box(212, 20, 70, 26, 'WORKER 01', '', true);
+      s += box(212, 62, 70, 26, 'WORKER 02');
+      s += box(212, 104, 70, 26, 'WORKER 03');
+      s += '<text x="185" y="16" ' + T + ' font-size="6.5" text-anchor="middle">aiohttp</text>';
+      s += '<path d="M282 33 328 62M282 75H322M282 117 328 88" marker-end="url(#ah)"/>';
+      // Redis cylinder
+      s += '<path d="M330 58v34c0 4 12 7 26 7s26-3 26-7V58" fill="var(--surface)"/><ellipse cx="356" cy="58" rx="26" ry="7" fill="var(--surface)"/>';
+      s += '<text x="356" y="78" ' + T + ' font-size="7.5" text-anchor="middle">REDIS</text><text x="356" y="88" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".7">bloom dedup</text>';
+      s += '<path d="M356 106v30H123V96" stroke-dasharray="3 3" marker-end="url(#ah)"/>';
+      s += '<text x="240" y="146" ' + T + ' font-size="6.5" text-anchor="middle">new urls · robots.txt checked</text>';
+      return svg(s, 'Architecture diagram: seed URLs feed a rate-limited frontier, async workers fetch pages, and Redis Bloom filter deduplicates URLs');
+    },
+    // Request-routing tree inside an app window.
+    'query-tree': function () {
+      var s = '<rect x="60" y="6" width="280" height="138" rx="4" fill="var(--surface)"/><path d="M60 20H340"/>' +
+        '<circle cx="68" cy="13" r="2"/><circle cx="76" cy="13" r="2"/><circle cx="84" cy="13" r="2"/>' +
+        '<path d="M60 20v124M72 20v124" opacity=".35"/>';
+      s += box(150, 28, 100, 22, 'PATIENT REQUEST');
+      s += '<path d="M200 50v10" marker-end="url(#ah)"/>';
+      s += box(145, 62, 110, 24, 'ON-DEVICE TRIAGE', '', true);
+      s += '<path d="M175 86 118 104M200 86v16M225 86 282 104" marker-end="url(#ah)"/>';
+      s += box(84, 106, 62, 20, 'URGENT');
+      s += box(170, 106, 60, 20, 'ROUTINE');
+      s += box(254, 106, 62, 20, 'INFO');
+      s += '<rect x="268" y="28" width="62" height="30" rx="3" fill="var(--surface)"/>' +
+        '<text x="274" y="40" ' + T + ' font-size="6.5">QUEUE: 03</text><text x="274" y="51" ' + T + ' font-size="6.5">P1 → BED 12</text>';
+      s += '<text x="200" y="138" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">→ nurse dashboard</text>';
+      return svg(s, 'Request routing tree: a patient request is triaged on device into urgent, routine or info queues for the nurse dashboard');
+    },
+    // Detection frame + occupancy-over-time chart.
+    latency: function () {
+      var s = '';
+      // camera frame with bounding boxes
+      s += '<rect x="28" y="22" width="128" height="96" rx="3" fill="var(--surface)"/>';
+      s += '<path d="M92 22v96" stroke-dasharray="3 3"/><text x="96" y="30" ' + T + ' font-size="6">LINE</text>';
+      s += '<rect x="44" y="52" width="26" height="54" stroke="var(--accent)" stroke-width="1.6"/><circle cx="57" cy="64" r="6"/><path d="M57 70v20M49 104l8-14 8 14M48 78h18"/>';
+      s += '<rect x="108" y="58" width="24" height="48"/><circle cx="120" cy="69" r="5"/><path d="M120 74v17M113 104l7-13 7 13M113 81h14"/>';
+      s += '<text x="44" y="49" ' + T + ' font-size="6">person .94</text>';
+      s += '<text x="28" y="132" ' + T + ' font-size="7">IN 18  /  OUT 11</text>';
+      // chart
+      s += '<path d="M200 18v104h178"/>';
+      s += '<text x="190" y="72" ' + T + ' font-size="6.5" text-anchor="middle" transform="rotate(-90 190 72)">OCCUPANCY</text>';
+      s += '<path d="M200 96h178M200 70h178M200 44h178" opacity=".25" stroke-dasharray="2 3"/>';
+      s += '<path d="M200 114h14v-8h12v-10h10v6h14v-18h12v-10h10v4h16v-22h12v8h14v-16h12v10h10v6h20" stroke-width="1.6"/>';
+      s += '<circle cx="342" cy="40" r="3" fill="var(--accent)"/><text x="350" y="34" ' + T + ' font-size="6.5">peak 7</text>';
+      s += '<text x="200" y="134" ' + T + ' font-size="6.5">09:00</text><text x="378" y="134" ' + T + ' font-size="6.5" text-anchor="end">17:00</text>';
+      return svg(s, 'Detection frame with person bounding boxes crossing a count line, next to an occupancy-over-time step chart');
+    },
+    // Code editor with a week-view calendar panel and an overlap flag.
+    editor: function () {
+      var s = '<rect x="40" y="8" width="320" height="134" rx="4" fill="var(--surface)"/><path d="M40 22H360"/>' +
+        '<circle cx="48" cy="15" r="2"/><circle cx="56" cy="15" r="2"/><circle cx="64" cy="15" r="2"/>' +
+        '<path d="M58 22v120M196 22v120"/>';
+      for (var i = 0; i < 4; i++) s += '<rect x="45" y="' + (32 + i * 14) + '" width="8" height="6" rx="1" opacity=".6"/>';
+      var lines = [[0, 60], [10, 80], [10, 52], [20, 70], [20, 44], [10, 30], [0, 18], [0, 0], [0, 66], [10, 90], [10, 40]];
+      lines.forEach(function (l, n) {
+        var y = 32 + n * 10;
+        s += '<text x="72" y="' + (y + 2.5) + '" ' + T + ' font-size="5.5" opacity=".5" text-anchor="end">' + (n + 1) + '</text>';
+        if (l[1]) s += '<path d="M' + (78 + l[0]) + ' ' + y + 'h' + l[1] + '"' + (n === 3 ? ' stroke="var(--accent)" stroke-width="2"' : '') + '/>';
+      });
+      // week grid
+      s += '<text x="204" y="33" ' + T + ' font-size="6.5">WEEK</text><text x="352" y="33" ' + T + ' font-size="6.5" text-anchor="end">MON–FRI</text>';
+      s += '<path d="M204 40h148M204 136h148" />';
+      for (var d = 1; d < 5; d++) s += '<path d="M' + (204 + d * 29.6) + ' 40v96" opacity=".3"/>';
+      s += '<rect x="207" y="50" width="24" height="26" rx="2" fill="var(--surface)"/>';
+      s += '<rect x="237" y="64" width="24" height="34" rx="2" fill="var(--surface)"/>';
+      s += '<rect x="266" y="56" width="24" height="30" rx="2" fill="var(--surface)"/>';
+      s += '<rect x="274" y="74" width="24" height="24" rx="2" fill="var(--accent)"/>';
+      s += '<rect x="325" y="92" width="24" height="30" rx="2" fill="var(--surface)"/>';
+      s += '<path d="M300 86l14-10"/><rect x="314" y="62" width="40" height="14" rx="2" fill="var(--surface)"/>' +
+        '<text x="334" y="71.5" ' + T + ' font-size="6" text-anchor="middle">OVERLAP</text>';
+      return svg(s, 'Code editor beside a week-view calendar, with two overlapping events flagged');
+    }
+  };
+
+  /* ---------------- Projects ---------------- */
+  function cardHtml(p) {
+    var draw = PREVIEWS[p.preview];
+    var links = '';
+    if (p.github) links += '<a class="link-arrow" href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub ' + ARROW_R +
+      '<span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a>';
+    if (p.live) links += '<a class="link-arrow proj-card__live" href="' + esc(p.live) + '" target="_blank" rel="noopener">' +
+      '<span class="live-dot" aria-hidden="true"></span>Live ' + ARROW_UR +
+      '<span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a>';
+    return '<li class="card card--lift proj-card" data-categories="' + esc((p.categories || []).join(' ')) + '">' +
+      '<div class="card__media grid-paper proj-card__media">' + (draw ? draw() : '') + '</div>' +
+      '<div class="card__body"><h2 class="card__title">' + esc(p.title) + '</h2>' +
+      '<p class="card__text">' + esc(p.description) + '</p>' + pills(p.stack, 'tag') +
+      (links ? '<div class="card__links">' + links + '</div>' : '') + '</div></li>';
+  }
+
+  function matches(p, id) { return id === 'all' || [].concat(p.categories || []).indexOf(id) !== -1; }
+
+  function initProjects() {
+    var D = window.PORTFOLIO_DATA || {};
+    var projects = D.projects || [];
+    setTitle('Projects');
+    var grid = document.getElementById('project-grid');
+    var bar = document.getElementById('project-filters');
+    var status = document.getElementById('project-status');
+    var count = document.getElementById('project-count');
+    if (count) count.textContent = String(projects.length).padStart(2, '0');
+    grid.innerHTML = projects.map(cardHtml).join('');
+    var cards = Array.prototype.slice.call(grid.children);
+    var filters = D.projectFilters || [{ id: 'all', label: 'All' }];
+    bar.innerHTML = filters.map(function (f, i) {
+      return '<button type="button" class="filter-pill" data-filter="' + esc(f.id) + '" aria-pressed="' + (i === 0) + '">' + esc(f.label) + '</button>';
+    }).join('');
+
+    var timer = null;
+    function apply(id) {
+      bar.querySelectorAll('.filter-pill').forEach(function (b) {
+        var on = b.dataset.filter === id;
+        b.setAttribute('aria-pressed', String(on));
+        b.classList.toggle('is-active', on);
+      });
+      var show = cards.filter(function (c, i) { return matches(projects[i], id); });
+      clearTimeout(timer);
+      if (reduced()) {
+        cards.forEach(function (c) { c.classList.remove('is-out'); c.hidden = show.indexOf(c) === -1; });
+      } else {
+        // 1) fade out cards that leave, 2) collapse them, 3) fade in the arrivals.
+        cards.forEach(function (c) { if (show.indexOf(c) === -1 && !c.hidden) c.classList.add('is-out'); });
+        timer = setTimeout(function () {
+          cards.forEach(function (c) {
+            var keep = show.indexOf(c) !== -1;
+            if (!keep) { c.hidden = true; return; }
+            if (c.hidden) { c.classList.add('is-out'); c.hidden = false; }
+          });
+          void grid.offsetWidth;   // commit the is-out start state so removing it transitions in
+          show.forEach(function (c) { c.classList.remove('is-out'); });
+        }, 200);
+      }
+      if (status) status.textContent = 'Showing ' + show.length + ' of ' + cards.length + ' projects';
+    }
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('.filter-pill');
+      if (b) apply(b.dataset.filter);
+    });
+    return { apply: apply };
+  }
+
+  /* ---------------- Experience ---------------- */
+  function entryHtml(x) {
+    var cls = 'timeline__item' + (x.upcoming ? ' is-upcoming' : (x.current ? ' is-current' : ''));
+    var company = x.url
+      ? '<a class="xp__company" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.company) + '</a>'
+      : esc(x.company);
+    var meta = [x.dates, x.location].filter(Boolean).map(esc).join(' · ');
+    var state = x.upcoming ? '<span class="sr-only">(incoming role)</span>' : (x.current ? '<span class="sr-only">(current role)</span>' : '');
+    return '<li class="' + cls + '"><span class="timeline__node" aria-hidden="true"></span>' +
+      '<div class="timeline__head"><h2 class="timeline__role">' + esc(x.role) + ' @ ' + company +
+      (x.upcoming ? '<span class="timeline__badge">Incoming</span>' : '') + state + '</h2>' +
+      (meta ? '<span class="timeline__meta">' + meta + '</span>' : '') + '</div>' +
+      (x.bullets && x.bullets.length ? '<ul class="timeline__bullets">' + x.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
+      pills(x.stack, 'pill') + '</li>';
+  }
+
+  var STAMP = '<svg class="edu-stamp" viewBox="0 0 80 80" aria-hidden="true">' +
+    '<defs><path id="stamp-ring" d="M40 40m-26 0a26 26 0 1 1 52 0a26 26 0 1 1-52 0"/></defs>' +
+    '<path d="M40 3l5 5 7-2 3 6 7 1v7l6 4-3 6 3 6-6 4v7l-7 1-3 6-7-2-5 5-5-5-7 2-3-6-7-1v-7l-6-4 3-6-3-6 6-4v-7l7-1 3-6 7 2z" ' +
+    'transform="translate(0 2) scale(1 .95)" fill="var(--accent)" stroke="#141413" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<circle cx="40" cy="40" r="20" fill="none" stroke="#141413" stroke-width="1" stroke-dasharray="2 2"/>' +
+    '<text font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="600" fill="#141413" letter-spacing=".5"><textPath href="#stamp-ring" startOffset="2%">OPEN TO WORK · OPEN TO WORK ·</textPath></text>' +
+    '<rect x="30" y="32" width="20" height="16" rx="2" fill="#141413"/><path d="M34 37l3 3-3 3M39 44h6" fill="none" stroke="#F59E42" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+  function eduHtml(e) {
+    var degree = [e.degree, e.graduation].filter(Boolean).map(esc).join(' · ');
+    var s = '<h2 class="section-title">Education</h2>' +
+      '<p class="edu-card__school">' + esc(e.school) + '</p>' +
+      (degree ? '<p class="edu-card__degree">' + degree + '</p>' : '');
+    if (e.gpa) s += '<p class="edu-card__gpa">GPA: ' + esc(e.gpa) + '</p>';
+    if (e.coursework && e.coursework.length) s += '<h3 class="edu-card__label">RELEVANT COURSEWORK</h3>' + pills(e.coursework, 'pill');
+    if (e.awards && e.awards.length) s += '<h3 class="edu-card__label edu-card__label--gap">AWARDS</h3><ul class="edu-awards">' +
+      e.awards.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
+    if (e.status) s += '<p class="edu-card__status"><span class="status-dot" aria-hidden="true"></span><strong>STATUS:</strong> <span>' + esc(e.status) + '</span>' + STAMP + '</p>';
+    return s;
+  }
+
+  function initExperience() {
+    var D = window.PORTFOLIO_DATA || {};
+    setTitle('Experience');
+    var resume = document.getElementById('resume-btn');
+    var url = (D.profile || {}).resumeUrl;
+    if (resume) { if (url) resume.href = url; else resume.hidden = true; }
+    document.getElementById('xp-timeline').innerHTML = (D.experience || []).map(entryHtml).join('');
+    if (D.education) document.getElementById('edu-card').innerHTML = eduHtml(D.education);
+  }
+
+  window.PortfolioPages.projects = { init: function () { ready(initProjects); }, matches: matches, _init: initProjects };
+  window.PortfolioPages.experience = { init: function () { ready(initExperience); } };
+})();
 
 /* ==== PAGE: PROJECTS + EXPERIENCE END ==== */
 
