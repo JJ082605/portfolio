@@ -1,6 +1,6 @@
 // Writes data/listening.json with the Libre.fm user's top 3 artists of the last
 // 7 days (Cider scrobbles to Libre.fm; its API is Last.fm-compatible and needs
-// no key). Run by .github/workflows/listening.yml.
+// no key). Run daily-ish by a systemd user timer on the owner's PC (tools/listening/).
 // Any upstream failure exits 1 without touching the file. Logs carry only
 // fixed messages, status codes and counts (never bodies, URLs or names).
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
