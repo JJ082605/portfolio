@@ -92,6 +92,24 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  // Data-driven hrefs: allow http(s), mailto and relative URLs only. Anything
+  // else (javascript:, data:, vbscript:...) becomes '#'. Browsers ignore
+  // tabs/newlines/control chars in a scheme, so strip them before checking.
+  function safeHref(url) {
+    var u = String(url == null ? '' : url).trim();
+    var probe = u.replace(/[\u0000-\u0020\u007f]/g, '');
+    var m = /^([a-z][a-z0-9+.\-]*):/i.exec(probe);
+    if (m && !/^(https?|mailto)$/i.test(m[1])) return '#';
+    return u;
+  }
+
+  // "mailto:" + recipient, with the address URI-encoded (RFC 6068; "@" kept).
+  function mailtoHref(email) {
+    return 'mailto:' + encodeURIComponent(String(email || '').trim()).replace(/%40/g, '@');
+  }
+
+  var NEW_TAB = '<span class="sr-only"> (opens in a new tab)</span>';
+
   function onReady(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
@@ -121,6 +139,7 @@
 
   /* ---------- Copy email ---------- */
   function fallbackCopy(text) {
+    var prev = document.activeElement;
     var ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
@@ -130,6 +149,9 @@
     var ok = false;
     try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
     document.body.removeChild(ta);
+    if (prev && prev !== document.body && typeof prev.focus === 'function') {
+      try { prev.focus({ preventScroll: true }); } catch (e) { prev.focus(); }
+    }
     return ok;
   }
 
@@ -183,7 +205,7 @@
     var d = data(), p = d.profile || {};
     var links = (d.nav || []).map(function (item) {
       var active = item.id === activePage;
-      return '<a class="nav__link' + (active ? ' is-active' : '') + '" href="' + esc(item.href) + '"' +
+      return '<a class="nav__link' + (active ? ' is-active' : '') + '" href="' + esc(safeHref(item.href)) + '"' +
         (active ? ' aria-current="page"' : '') + '>' + esc(item.label) + '</a>';
     }).join('');
 
@@ -195,8 +217,8 @@
             (p.title ? '<span>' + esc(p.title) + '</span>' : '') + '</span>' : '') +
         '</a>' +
         '<nav class="nav__pills" aria-label="Primary">' + links +
-          '<a class="nav__resume" href="' + esc(p.resumeUrl) + '" target="_blank" rel="noopener">Resume' + ARROW_UR +
-          '<span class="sr-only"> (opens in a new tab)</span></a>' +
+          '<a class="nav__resume" href="' + esc(safeHref(p.resumeUrl)) + '" target="_blank" rel="noopener">Resume' + ARROW_UR +
+          NEW_TAB + '</a>' +
         '</nav>' +
         '<div class="nav__toggles">' +
           switchHtml('motion', 'Reduce Motion', root.getAttribute('data-reduce-motion') === 'true') +
@@ -211,14 +233,14 @@
     return '<div class="container">' +
         '<div class="footer__row">' +
           '<h2 class="footer__title">' + esc(headline) + '</h2>' +
-          '<button type="button" class="copy-pill" data-copy-email aria-label="Copy email address ' + esc(p.email) + '">' +
+          '<button type="button" class="copy-pill" data-copy-email title="Copy ' + esc(p.email) + '">' +
             '<span data-copy-label>' + esc(p.email) + ' · Copy</span>' + COPY_ICON +
           '</button>' +
         '</div>' +
         '<ul class="footer__links">' +
-          '<li><a href="' + esc(s.github) + '" target="_blank" rel="noopener">GitHub</a></li>' +
-          '<li><a href="' + esc(s.linkedin) + '" target="_blank" rel="noopener">LinkedIn</a></li>' +
-          '<li><a href="' + esc(p.resumeUrl) + '" target="_blank" rel="noopener">Resume</a></li>' +
+          '<li><a href="' + esc(safeHref(s.github)) + '" target="_blank" rel="noopener">GitHub' + NEW_TAB + '</a></li>' +
+          '<li><a href="' + esc(safeHref(s.linkedin)) + '" target="_blank" rel="noopener">LinkedIn' + NEW_TAB + '</a></li>' +
+          '<li><a href="' + esc(safeHref(p.resumeUrl)) + '" target="_blank" rel="noopener">Resume' + NEW_TAB + '</a></li>' +
         '</ul>' +
         '<p class="footer__meta">© ' + new Date().getFullYear() + ' ' + esc(p.name) + '</p>' +
       '</div>';
@@ -254,6 +276,7 @@
   // Tags = `.role-tag` elements inside the container. Position them with CSS
   // (left/top + --tilt); dragging only changes --dx/--dy, so reset is trivial.
   // Returns { reset } (or null if the container is missing).
+  var tagHintSeq = 0;
   function initDraggableTags(containerSelector) {
     var container = typeof containerSelector === 'string'
       ? document.querySelector(containerSelector) : containerSelector;
@@ -295,14 +318,25 @@
     if (window.ResizeObserver) new ResizeObserver(scheduleReclamp).observe(container);
     window.addEventListener('resize', scheduleReclamp);
 
+    // One visually hidden hint per container, linked from every tag, so the
+    // keyboard instructions reach screen readers whatever the tag's name is.
+    var hint = null;
+    if (tags.length) {
+      hint = document.createElement('span');
+      hint.className = 'sr-only';
+      hint.id = 'pa-tag-hint-' + (++tagHintSeq);
+      hint.textContent = 'Arrow keys move the tag. Escape or double-click resets all tags.';
+      container.appendChild(hint);
+    }
+
     tags.forEach(function (tag) {
       var drag = null;
+      // Real semantics: a focusable button-role element (aria-roledescription
+      // is not allowed on a generic span). Its name is its visible text.
+      if (!tag.hasAttribute('role')) tag.setAttribute('role', 'button');
       if (!tag.hasAttribute('tabindex')) tag.setAttribute('tabindex', '0');
-      if (!tag.hasAttribute('aria-label')) {
-        tag.setAttribute('aria-label', tag.textContent.trim() +
-          ' — draggable tag. Arrow keys move it, Escape or double-click resets.');
-      }
       tag.setAttribute('aria-roledescription', 'draggable tag');
+      tag.setAttribute('aria-describedby', hint.id);
 
       tag.addEventListener('pointerdown', function (e) {
         if (e.button !== undefined && e.button !== 0) return;
@@ -367,7 +401,9 @@
     copyEmail: copyEmail,
     setTheme: setTheme,
     setReduceMotion: setReduceMotion,
-    initDraggableTags: initDraggableTags
+    initDraggableTags: initDraggableTags,
+    safeHref: safeHref,
+    mailtoHref: mailtoHref
   };
 })();
 
@@ -417,7 +453,6 @@ window.PortfolioPages.home = (function () {
     (D.roles || []).forEach(function (r) {
       var t = el('span', 'role-tag hero-tag hero-tag--' + r.id, r.label);
       if (r.id === 'backend') { t.classList.add('role-tag--bold'); t.setAttribute('data-buddy-tag', ''); }
-      t.setAttribute('aria-label', r.label + ' (draggable tag)');
       box.appendChild(t);
     });
   }
@@ -517,6 +552,11 @@ window.PortfolioPages.home = (function () {
       doodle.addEventListener('animationend', function (e) {
         if (e.target.classList.contains('doodle-me__art')) doodle.classList.remove('is-hopping');
       });
+      // Reduce Motion kills the animation, so animationend never fires: clear
+      // the hop as soon as the flag turns on.
+      if (window.MutationObserver) new MutationObserver(function () {
+        if (document.documentElement.dataset.reduceMotion === 'true') doodle.classList.remove('is-hopping');
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-reduce-motion'] });
     }
   }
 
@@ -549,6 +589,7 @@ window.PortfolioPages.home = (function () {
     }).join('') + '</ul>';
   }
   var ARROW_R = '<span aria-hidden="true">→</span>';
+  function safe(u) { return window.PortfolioApp.safeHref(u); }
   var ARROW_UR = '<span aria-hidden="true">↗</span>';
 
   /* ---- Technical line-art previews (viewBox 400x150, currentColor ink) ---- */
@@ -666,9 +707,9 @@ window.PortfolioPages.home = (function () {
   function cardHtml(p) {
     var draw = PREVIEWS[p.preview];
     var links = '';
-    if (p.github) links += '<a class="link-arrow" href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub ' + ARROW_R +
+    if (p.github) links += '<a class="link-arrow" href="' + esc(safe(p.github)) + '" target="_blank" rel="noopener">GitHub ' + ARROW_R +
       '<span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a>';
-    if (p.live) links += '<a class="link-arrow proj-card__live" href="' + esc(p.live) + '" target="_blank" rel="noopener">' +
+    if (p.live) links += '<a class="link-arrow proj-card__live" href="' + esc(safe(p.live)) + '" target="_blank" rel="noopener">' +
       '<span class="live-dot" aria-hidden="true"></span>Live ' + ARROW_UR +
       '<span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a>';
     return '<li class="card card--lift proj-card" data-categories="' + esc((p.categories || []).join(' ')) + '">' +
@@ -733,7 +774,8 @@ window.PortfolioPages.home = (function () {
   function entryHtml(x) {
     var cls = 'timeline__item' + (x.upcoming ? ' is-upcoming' : (x.current ? ' is-current' : ''));
     var company = x.url
-      ? '<a class="xp__company" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.company) + '</a>'
+      ? '<a class="xp__company" href="' + esc(safe(x.url)) + '" target="_blank" rel="noopener">' + esc(x.company) +
+        '<span class="sr-only"> (opens in a new tab)</span></a>'
       : esc(x.company);
     var meta = [x.dates, x.location].filter(Boolean).map(esc).join(' · ');
     var state = x.upcoming ? '<span class="sr-only">(incoming role)</span>' : (x.current ? '<span class="sr-only">(current role)</span>' : '');
@@ -771,7 +813,7 @@ window.PortfolioPages.home = (function () {
     setTitle('Experience');
     var resume = document.getElementById('resume-btn');
     var url = (D.profile || {}).resumeUrl;
-    if (resume) { if (url) resume.href = url; else resume.hidden = true; }
+    if (resume) { if (url) resume.href = safe(url); else resume.hidden = true; }
     document.getElementById('xp-timeline').innerHTML = (D.experience || []).map(entryHtml).join('');
     if (D.education) document.getElementById('edu-card').innerHTML = eduHtml(D.education);
   }
@@ -865,6 +907,9 @@ window.PortfolioPages.home = (function () {
     resume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
   };
 
+  function safe(u) { return window.PortfolioApp.safeHref(u); }
+  function mailto(email) { return window.PortfolioApp.mailtoHref(email); }
+
   /* "https://www.linkedin.com/in/x/" -> "linkedin.com/in/x" */
   function prettyUrl(url) {
     return String(url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
@@ -915,8 +960,8 @@ window.PortfolioPages.home = (function () {
     var from = String(v.email || '').trim();
     var msg = String(v.message || '').trim();
     var subject = 'Portfolio contact from ' + name;
-    var body = msg + '\n\n' + name + '\n' + from;
-    return 'mailto:' + String(to || '').trim() +
+    var body = (msg + '\n\n' + name + '\n' + from).replace(/\r\n|\r|\n/g, '\r\n'); // RFC 6068: %0D%0A
+    return mailto(to) +
       '?subject=' + encodeURIComponent(subject) +
       '&body=' + encodeURIComponent(body);
   }
@@ -944,10 +989,10 @@ window.PortfolioPages.home = (function () {
 
       var copy = $('[data-contact-copy]');
       if (copy) copy.innerHTML =
-        '<button type="button" class="copy-pill contact__pill" data-copy-email aria-label="Copy email address ' + esc(p.email) + '">' +
+        '<button type="button" class="copy-pill contact__pill" data-copy-email title="Copy ' + esc(p.email) + '">' +
           '<span data-copy-label>' + esc(p.email) + ' · Copy</span>' + COPY_ICON +
         '</button>' +
-        '<a class="contact__direct" href="mailto:' + esc(p.email) + '">or open your mail app</a>';
+        '<a class="contact__direct" href="' + esc(mailto(p.email)) + '">or open your mail app</a>';
 
       var cards = [
         s.github && { key: 'github', title: 'GitHub', sub: prettyUrl(s.github), href: s.github },
@@ -956,7 +1001,7 @@ window.PortfolioPages.home = (function () {
       ].filter(Boolean);
       var list = $('[data-contact-cards]');
       if (list) list.innerHTML = cards.map(function (c) {
-        return '<li><a class="card card--lift link-card" href="' + esc(c.href) + '" target="_blank" rel="noopener">' +
+        return '<li><a class="card card--lift link-card" href="' + esc(safe(c.href)) + '" target="_blank" rel="noopener">' +
           '<span class="link-card__icon">' + ICONS[c.key] + '</span>' +
           '<span class="link-card__text"><span class="link-card__title">' + esc(c.title) + '</span>' +
           '<span class="link-card__sub mono">' + esc(c.sub) + '</span></span>' + ARROW +
