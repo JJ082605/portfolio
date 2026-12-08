@@ -927,14 +927,24 @@ body.page-home {
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: var(--grid-size) var(--grid-size);
 }
-.home { display: flex; flex-direction: column; background: none; }
+/* First screen: the whole composition is centred between the header and the
+   footer arch, which peeks in by --home-peek (its link row stays below the fold). */
+.home {
+  --home-peek: clamp(72px, 15vh, 150px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100vh - var(--home-head, 84px) - var(--home-peek));
+  min-height: calc(100svh - var(--home-head, 84px) - var(--home-peek));
+  background: none;
+}
 .hero-stage {
   position: relative;
   container-type: inline-size;
   width: 100%;
   max-width: 1360px;
   margin-inline: auto;
-  padding: clamp(36px, 6vw, 88px) var(--gutter) clamp(40px, 6vw, 72px);
+  padding: clamp(36px, 6vw, 88px) var(--gutter) clamp(40px, 3vw, 48px);
 }
 
 /* Everything inside .hero-ground is sized in em = headline font size. */
@@ -991,7 +1001,7 @@ body.page-home {
 
 .doodle-me__arm {
   transform-box: view-box;
-  transform-origin: 148px 156px;
+  transform-origin: 70px 156px;    /* the left shoulder */
   animation: wave 2.6s ease-in-out infinite;
 }
 .doodle-sparkle {
@@ -1003,23 +1013,23 @@ body.page-home {
 .doodle-me.is-hopping .doodle-me__art { animation: hop .7s var(--ease); }
 .doodle-me.is-hopping .doodle-me__arm { animation-duration: .7s; }
 
+/* Sits in the clear seam between the two headline lines (line-1 baseline to
+   line-2 cap top = viewBox y 65..102), so it never lands on the H of JOSEPH. */
 .doodle-me__callout {
   position: absolute;
-  right: 74%;
-  top: 2%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-size: .2em;
-  line-height: .9;
+  right: 89%;
+  top: 31%;
+  font-size: .145em;
+  line-height: 1;
   color: var(--ink);
   white-space: nowrap;
-  transform: rotate(-8deg);
+  transform: translateY(-50%) rotate(-3deg);
+  transform-origin: right center;
   pointer-events: none;
-  text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg);
+  text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg);
 }
-.doodle-me__hi { font-size: 1.5em; margin-right: .6em; }
-.doodle-me__arrow { display: inline-block; transform: translateY(.15em); }
+.doodle-me__hi { font-size: 1.2em; }
+.doodle-me__arrow { display: inline-block; }
 
 /* ---- the single DRAG! stick figure (left/top set by JS = top edge of ENGINEER) ---- */
 .hero-buddy {
@@ -1056,29 +1066,104 @@ body.page-home {
   margin-top: clamp(28px, 4cqi, 44px);
 }
 
+/* Quiet status caption under the right end of the horizon rule. It borrows
+   its height from the CTA gap, so the mockup's rule-to-CTA rhythm holds. */
+.hero-status {
+  margin: 10px 0 0 auto;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: .02em;
+  color: var(--muted);
+  text-align: right;
+  text-wrap: balance;
+}
+.hero-status + .hero-actions { margin-top: clamp(12px, calc(4cqi - 27px), 17px); }
+.hero-status:empty { display: none; }
+
+/* Visible reset for the role tags: only shows once a tag has been moved. */
+.hero-reset {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 4px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-size: 1.375rem;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: opacity var(--dur) var(--ease), visibility 0s;
+}
+.hero-reset:hover { text-decoration-thickness: 2.5px; }
+.hero-stage:not(.tags-moved) .hero-reset {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur) var(--ease), visibility 0s var(--dur);
+}
+
+/* One small nudge per tag on arrival, so all four read as movable.
+   `rotate` composes with the tag's transform (translate + --tilt). */
+@keyframes hero-tag-nudge {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -7deg; }
+  60% { rotate: 5deg; }
+  80% { rotate: -2deg; }
+}
+.hero-stage.is-laid-out .hero-tag { animation: hero-tag-nudge .7s var(--ease) 1 both; animation-delay: .5s; }
+.hero-stage.is-laid-out .hero-tag--systems { animation-delay: .62s; }
+.hero-stage.is-laid-out .hero-tag--ai-ml { animation-delay: .74s; }
+.hero-stage.is-laid-out .hero-tag--backend { animation-delay: .86s; }
+.hero-tag[aria-pressed="true"] { z-index: 10; border-color: var(--ink); box-shadow: var(--shadow-lift); }
+
+/* "You are here" on Home: the JJ square gets a ring (brand carries aria-current). */
+.page-home .nav__brand[aria-current="page"] .nav__mono {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+/* Dark: keep the doodle crisp ink-on-paper (no grey fills). */
+[data-theme="dark"] .doodle-ink .doodle-sparkle.paper { fill: none; }
+[data-theme="dark"] .doodle-ink .doodle-fill { fill: var(--ink); stroke: var(--ink); }
+[data-theme="dark"] .doodle-ink .doodle-tongue { stroke: var(--bg); }
+
+/* Home ends closer to the footer arch so the footer link row is never cut at 1440×900. */
+.page-home .site-footer { margin-top: clamp(16px, 2vw, 32px); }
+/* Home already has the hero "Copy Email" button (home.png), so the footer's
+   copy pill is removed here only; other pages keep it. */
+.page-home .site-footer .copy-pill { display: none; }
+
 /* No-JS / pre-measure: keep characters hidden rather than floating somewhere wrong. */
 .hero-stage:not(.is-laid-out) .hero-buddy,
 .hero-stage:not(.is-laid-out) .hero-tag--backend { visibility: hidden; }
 
-/* Portrait tablets: centre the hero in the spare height instead of leaving a gap. */
-@media (min-width: 601px) and (max-aspect-ratio: 4/5) {
-  .hero-stage { margin-block: auto; }
-}
 
 /* ---- mobile: tags move to a band above the headline ---- */
 @media (max-width: 600px) {
-  .hero-stage { padding-top: 104px; }
-  .hero-ground { font-size: 16cqi; }
+  /* Phones: ENGINEER drops to its own line so the name fills the width and
+     outranks the footer slogan; the doodle keeps its desktop proportions so
+     the elbow still lands on the E. The DRAG! buddy steps aside (its tag joins
+     the band above) because SOFTWARE now sits right on top of ENGINEER. */
+  .hero-stage { padding-top: 108px; padding-bottom: 60px; }
+  .hero-ground { font-size: 20cqi; }
+  .hero-title__word { display: block; }
   .hero-tag--full-stack { left: var(--gutter); top: 22px; }
-  .hero-tag--systems { left: calc(var(--gutter) + 6px); top: 62px; }
+  .hero-tag--systems { left: calc(var(--gutter) + 6px); top: 64px; }
   .hero-tag--ai-ml { right: var(--gutter); top: 18px; }
-  .doodle-me { width: calc(1.15em * 220 / 270); height: 1.15em; bottom: calc(-8em / 270 * 1.15); }
+  .hero-tag--backend { right: calc(var(--gutter) + 8px); top: 62px; --tilt: 3deg; }
+  .hero-buddy { display: none; }
+  .hero-stage:not(.is-laid-out) .hero-tag--backend { visibility: visible; }
   .doodle-me__callout { display: none; }   /* too small to read at phone size */
-  .hero-buddy { width: calc(.8em * 60 / 108); height: .8em; }
-  .hero-tag--backend { font-size: .6875rem; padding: 3px 7px; }
-  .hero-buddy__label { font-size: .26em; }
-  .hero-buddy .doodle-ink { stroke-width: 5; }
   .doodle-ink { stroke-width: 6; }
+  .hero-status { margin: 14px auto 0; text-align: center; font-size: .6875rem; }
+  .hero-status__part { display: block; }
+  .hero-status__sep { display: none; }
+  .hero-status + .hero-actions { margin-top: 16px; }
+  .page-home .footer__title { font-size: 2rem; }
 }
 
 /* ==== PAGE: HOME END ==== */

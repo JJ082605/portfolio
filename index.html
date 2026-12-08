@@ -27,8 +27,7 @@
         <!-- Waving doodle "Me": feet on the horizon line (bottom edge of .hero-ground) -->
         <button type="button" class="doodle-me" data-doodle-me aria-label="Wave hello">
           <span class="doodle-me__callout hand" aria-hidden="true">
-            <span class="doodle-me__hi">HI!</span>
-            <span class="doodle-me__that">THAT'S ME <span class="doodle-me__arrow">↘</span></span>
+            <span class="doodle-me__hi">HI!</span> THAT'S ME <span class="doodle-me__arrow">→</span>
           </span>
           <svg class="doodle-me__art" viewBox="0 0 220 270" aria-hidden="true" focusable="false">
             <defs>
@@ -47,11 +46,8 @@
               <path class="paper" d="M120 248 L116 255 Q112 263 120 263 L144 263 Q154 263 152 257 Q150 250 140 248 Z"/>
               <!-- pants -->
               <path class="paper" d="M84 194 L77 250 L102 251 L110 212 L119 251 L143 249 L137 194 Z"/>
-              <!-- hanging arm (viewer's left) -->
-              <path d="M70 158 Q60 182 57 204"/>
-              <path class="paper" d="M57 202 Q49 208 52 216 Q57 221 63 214 Q65 208 60 203"/>
-              <!-- shirt -->
-              <path class="paper" d="M86 130 Q110 123 134 130 L156 148 L146 162 L138 155 L138 197 Q110 202 83 197 L83 155 L74 162 L63 148 Z"/>
+              <!-- shirt (sleeve ends = shoulder joints 70,156 and 150,156) -->
+              <path class="paper" d="M86 130 Q110 123 134 130 L156 148 L146 162 L138 155 L138 197 Q110 202 83 197 L83 155 L74 162 L64 148 Z"/>
               <path d="M101 127 Q110 137 119 127"/>
               <path class="doodle-thin" d="M92 172 L94 184 M128 168 L126 180"/>
               <!-- neck -->
@@ -72,17 +68,26 @@
               <!-- big grin -->
               <path class="doodle-fill" d="M95 99 Q110 102 125 99 Q123 116 110 116 Q97 116 95 99 Z"/>
               <path class="doodle-tongue" d="M103 111 Q110 106 117 111"/>
-              <!-- sparkles + motion marks -->
-              <path class="doodle-sparkle paper" d="M36 150 Q38 160 48 162 Q38 164 36 174 Q34 164 24 162 Q34 160 36 150 Z"/>
-              <path class="doodle-sparkle doodle-sparkle--late doodle-thin" d="M52 180 L52 192 M46 186 L58 186"/>
-              <path class="doodle-sparkle doodle-sparkle--late paper" d="M168 178 Q170 186 178 188 Q170 190 168 198 Q166 190 158 188 Q166 186 168 178 Z"/>
-              <path class="doodle-thin" d="M44 206 Q39 214 45 223 M36 200 Q29 214 38 228"/>
-              <!-- waving arm (rotates around the shoulder) -->
+              <!-- sparkle in the JOSEPH / FAN word gap -->
+              <path class="doodle-sparkle paper" d="M180 40 Q182 48 190 50 Q182 52 180 60 Q178 52 170 50 Q178 48 180 40 Z"/>
+              <!-- waving arm (viewer's left): pivots at the shoulder.
+                   shoulder 70,156 -> elbow 54,128 -> wrist 44,98 (32.2 + 31.6 = 63.8) -->
               <g class="doodle-me__arm">
-                <path d="M148 154 Q168 130 178 100"/>
-                <path class="paper" d="M171 102 Q165 92 170 84 L166 70 Q166 65 171 67 L175 79 L175 62 Q178 58 181 62 L182 78 L186 64 Q190 61 191 66 L189 82 L195 74 Q199 73 198 78 L192 94 Q188 104 178 105 Z"/>
-                <path class="doodle-thin" d="M200 60 Q210 72 206 88 M210 52 Q222 70 216 94 M160 62 L156 52 M172 50 L172 40"/>
+                <path d="M70 156 L54 128 L44 98"/>
+                <!-- open palm: thumb + 4 rounded fingers, ~1/3 head width -->
+                <path class="paper" d="M36 98 L32 86 Q25 84 23 78 Q22 73 27 74 L32 79 L32 65 Q32 60 35 60 Q38 60 38 65 L38 62 Q38 56 41 56 Q44 56 44 62 L44 64 Q44 58 47 58 Q50 58 50 64 L50 69 Q50 64 53 64 Q56 64 56 69 L56 86 Q56 97 49 99 Z"/>
+                <path class="doodle-thin" d="M20 62 Q14 72 18 84 M27 52 Q20 58 21 66"/>
               </g>
+            </g>
+            <!-- The gag: his other hand grips the top bar of ENGINEER's first E
+                 (viewBox y=102 = cap top). No halo here, so the ink arm merges
+                 into the letter and the paper hand sits on the bar like a grip.
+                 shoulder 150,156 -> elbow 176,152 -> wrist 180,114 (26.3 + 38.2 = 64.5) -->
+            <g class="doodle-ink doodle-me__grip">
+              <path d="M150 156 L176 152 L180 114"/>
+              <path class="paper" d="M170 114 Q167 106 169 100 Q173 95 181 95 Q191 95 194 101 Q196 108 192 114 Z"/>
+              <path class="doodle-thin" d="M176 98 L176 108 M182 97 L182 108 M188 98 L188 108"/>
+              <path class="doodle-thin" d="M200 90 L207 84 M202 98 L211 97"/>
             </g>
           </svg>
         </button>
@@ -100,14 +105,18 @@
             </g>
           </svg>
           <span class="hero-buddy__label hand">DRAG!</span>
-        </div>
-      </div>
+        </div>      </div>
+
+      <!-- quiet status caption from PORTFOLIO_DATA.profile (tagline · status) -->
+      <p class="hero-status" data-hero-status></p>
 
       <div class="btn-row hero-actions">
         <a class="btn btn--primary" href="projects.html">View Projects <span aria-hidden="true">→</span></a>
         <a class="btn" href="experience.html">Experience</a>
         <button type="button" class="btn" data-copy-email><span data-copy-label>Copy Email</span></button>
       </div>
+
+      <button type="button" class="hero-reset hand" data-reset-tags>↺ put them back</button>
     </section>
   </main>
 

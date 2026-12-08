@@ -450,7 +450,10 @@ window.PortfolioPages.home = (function () {
   var BUDDY_HANDS_Y = 12 / 108;   // hand height in the stick figure's viewBox
   var BUDDY_X = 0.74;             // where on the last word the buddy stands (0..1)
   var BUDDY_X_NARROW = 0.84;      // same, on phones (keeps the lifted tag clear of line 1)
-  var DOODLE_X = 0.3;             // doodle centre, in em, right of the last word's start
+  // Doodle centre, in em, from the left ink edge of the last word's first
+  // letter (the E). Tuned with the SVG so his elbow lands on the E's top bar,
+  // his body covers only the stem, and the E's three arms stay readable.
+  var DOODLE_X = -0.09;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -477,6 +480,15 @@ window.PortfolioPages.home = (function () {
       h1.appendChild(span);
     });
     if (P.name) document.title = P.name + (P.title ? ' — ' + P.title : '');
+
+    var status = stage.querySelector('[data-hero-status]');
+    if (status) {
+      status.textContent = '';
+      [P.tagline, P.status].filter(Boolean).forEach(function (part, i) {
+        if (i) status.appendChild(el('span', 'hero-status__sep', ' · ')).setAttribute('aria-hidden', 'true');
+        status.appendChild(el('span', 'hero-status__part', part));
+      });
+    }
 
     var box = stage.querySelector('[data-hero-tags]');
     (D.roles || []).forEach(function (r) {
@@ -505,6 +517,18 @@ window.PortfolioPages.home = (function () {
     return probe.getBoundingClientRect().top - cap;
   }
 
+  // Left side bearing of the word's first letter (ink starts this far in).
+  function firstInkInset(node) {
+    try {
+      var cs = getComputedStyle(node);
+      var ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var m = ctx.measureText(String(node.textContent).charAt(0));
+      if (isFinite(m.actualBoundingBoxLeft)) return -m.actualBoundingBoxLeft;
+    } catch (e) { /* fall through */ }
+    return 0;
+  }
+
   function layout(stage) {
     var ground = stage.querySelector('.hero-ground');
     var word = stage.querySelector('[data-buddy-word]');
@@ -515,19 +539,37 @@ window.PortfolioPages.home = (function () {
     // Fit: the longest headline line spans the full stage width.
     var lines = ground.querySelectorAll('.hero-title__line');
     var fs = parseFloat(getComputedStyle(ground).fontSize), widest = 0;
-    for (var i = 0; i < lines.length; i++) {
+    // On phones the last word is its own block, so measure each run of text.
+    var split = getComputedStyle(word).display === 'block';
+    function textWidth(node) {
       var r = document.createRange();
-      r.selectNodeContents(lines[i]);
-      widest = Math.max(widest, r.getBoundingClientRect().width);
+      r.selectNodeContents(node);
+      return r.getBoundingClientRect().width;
+    }
+    for (var i = 0; i < lines.length; i++) {
+      if (split && lines[i].contains(word)) {
+        for (var c = lines[i].firstChild; c; c = c.nextSibling) {
+          if (c.nodeType === 3 && c.nodeValue.trim()) widest = Math.max(widest, textWidth(c));
+          else if (c === word) widest = Math.max(widest, textWidth(word.firstChild || word));
+        }
+      } else {
+        widest = Math.max(widest, textWidth(lines[i]));
+      }
     }
     if (widest > 0) {
       fs = Math.floor(fs * ground.clientWidth / widest * 100) / 100;
       ground.style.fontSize = fs + 'px';
     }
-    var g = ground.getBoundingClientRect(), w = word.getBoundingClientRect();
+    // the word's text box (not its element box, which is full-width on phones)
+    var wr = document.createRange();
+    wr.selectNodeContents(word);
+    var g = ground.getBoundingClientRect(), w = wr.getBoundingClientRect();
+    // header height feeds the first-screen centring (.home min-height)
+    var head = document.getElementById('site-header');
+    if (head) document.documentElement.style.setProperty('--home-head', head.offsetHeight + 'px');
 
-    if (doodle) doodle.style.left = (w.left - g.left + fs * DOODLE_X) + 'px';
-    if (buddy) {
+    if (doodle) doodle.style.left = (w.left - g.left + firstInkInset(word) + fs * DOODLE_X) + 'px';
+    if (buddy && buddy.offsetParent !== null) {
       var x = w.left - g.left + w.width * (window.innerWidth <= 600 ? BUDDY_X_NARROW : BUDDY_X);
       buddy.style.left = x + 'px';
       buddy.style.top = (capTop(word) - g.top) + 'px';
@@ -540,6 +582,9 @@ window.PortfolioPages.home = (function () {
         tag.style.right = 'auto';
         tag.style.top = (hands - s.top - tag.offsetHeight + 3) + 'px';
       }
+    } else if (tag) {
+      // buddy hidden (phones): the tag goes back to its CSS spot in the band
+      tag.style.left = tag.style.right = tag.style.top = '';
     }
     stage.classList.add('is-laid-out');
   }
@@ -558,22 +603,40 @@ window.PortfolioPages.home = (function () {
     var tags = window.PortfolioApp && window.PortfolioApp.initDraggableTags(stage);
 
     var raf = 0;
+    function relayoutNow() {
+      layout(stage);
+      if (tags && tags.reclamp) tags.reclamp();
+    }
     function relayout() {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(function () {
-        layout(stage);
-        if (tags && tags.reclamp) tags.reclamp();
-      });
+      raf = requestAnimationFrame(relayoutNow);
     }
+    // font swaps change the glyph widths: refit at once, not a frame later
+    function refit() { relayoutNow(); relayout(); }
     layout(stage);
     if (document.fonts) {
-      if (document.fonts.ready) document.fonts.ready.then(relayout);
-      if (document.fonts.load) document.fonts.load('800 1em "Barlow Condensed"').then(relayout, function () {});
-      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', relayout);
+      if (document.fonts.ready) document.fonts.ready.then(refit);
+      if (document.fonts.load) document.fonts.load('800 1em "Barlow Condensed"').then(refit, function () {});
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
     }
     if (window.ResizeObserver) new ResizeObserver(relayout).observe(stage);
     window.addEventListener('resize', relayout);
-    window.addEventListener('load', relayout);
+    window.addEventListener('load', refit);
+
+    // Home's "you are here": the brand link (header renders on DOM ready).
+    function markBrand() {
+      var brand = document.querySelector('.nav__brand');
+      if (brand) brand.setAttribute('aria-current', 'page');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markBrand);
+    else markBrand();
+
+    // After "put them back" the button hides itself; keep focus on the tags.
+    var resetBtn = stage.querySelector('[data-reset-tags]');
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      var first = stage.querySelector('.role-tag');
+      if (first) first.focus({ preventScroll: true });
+    });
 
     var doodle = stage.querySelector('[data-doodle-me]');
     if (doodle) {
