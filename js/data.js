@@ -294,7 +294,10 @@ window.PORTFOLIO_DATA = {
     funFacts: [
       'Fluent in Mandarin',
       'Teaches beginner coding to 20+ Boston students (FirstByte)',
-      "Built the comms board for NU Electric Racing's EV"
+      "Built the comms board for NU Electric Racing's EV",
+      'Proud MIDZY and MONSTIEZ (ITZY and BABYMONSTER, yes, both)',
+      'Weekends are for skiing',
+      'Certified Monster Energy and coffee destroyer'
     ]
   },
 
