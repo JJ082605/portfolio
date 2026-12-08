@@ -236,15 +236,17 @@
       '</div>';
   }
 
-  function renderFooter() {
+  // The Contact page has its own copy pill, so the footer drops its duplicate there.
+  function renderFooter(activePage) {
     var d = data(), p = d.profile || {}, s = p.socials || {};
     var headline = (d.footer && d.footer.headline) || "Let's Build Cool Stuff!";
+    var pill = activePage === 'contact' ? '' :
+      '<button type="button" class="copy-pill" data-copy-email title="Copy ' + esc(p.email) + '">' +
+        '<span data-copy-label>' + esc(p.email) + ' · Copy</span>' + COPY_ICON +
+      '</button>';
     return '<div class="container">' +
         '<div class="footer__row">' +
-          '<h2 class="footer__title">' + esc(headline) + '</h2>' +
-          '<button type="button" class="copy-pill" data-copy-email title="Copy ' + esc(p.email) + '">' +
-            '<span data-copy-label>' + esc(p.email) + ' · Copy</span>' + COPY_ICON +
-          '</button>' +
+          '<h2 class="footer__title">' + esc(headline) + '</h2>' + pill +
         '</div>' +
         '<ul class="footer__links">' +
           '<li><a href="' + esc(safeHref(s.github)) + '" target="_blank" rel="noopener">GitHub' + NEW_TAB + '</a></li>' +
@@ -273,7 +275,7 @@
       var footer = document.getElementById('site-footer');
       if (footer) {
         footer.classList.add('site-footer');
-        footer.innerHTML = renderFooter();
+        footer.innerHTML = renderFooter(activePage || '');
       }
       // <main id="main"> is the skip-link target; make it focusable.
       var main = document.getElementById('main');
@@ -970,19 +972,77 @@ window.PortfolioPages.home = (function () {
   }
 
   /* ---------- Contact ---------- */
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // Strict-enough address shape: one @, a dot-atom local part, a dotted domain
+  // of letter/digit/hyphen labels, and a 2+ letter TLD. No spaces.
+  var EMAIL_RE = /^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+  var MSG_MAX = 5000;
+  // Common misspellings -> the domain the visitor almost certainly meant.
+  var EMAIL_TYPOS = {
+    'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com',
+    'hotmial.com': 'hotmail.com', 'yaho.com': 'yahoo.com', 'outlok.com': 'outlook.com',
+    'icloud.co': 'icloud.com'
+  };
+  // Throwaway inboxes: a reply sent there would never be read.
+  var DISPOSABLE = ['mailinator.com', 'guerrillamail.com', '10minutemail.com', 'tempmail.com', 'yopmail.com', 'trashmail.com'];
+  var DOH = 'https://cloudflare-dns.com/dns-query';
+  var DOH_TIMEOUT = 2500;
+  var MSG_NO_MAIL = 'That email domain doesn’t seem to accept mail — check for a typo.';
+  var MSG_DISPOSABLE = 'Please use a real email so I can reply.';
+  var domainCache = {};
 
-  /* Pure: returns the mailto: URL for the form values. */
-  function buildMailto(to, v) {
-    v = v || {};
-    var name = String(v.name || '').trim();
-    var from = String(v.email || '').trim();
-    var msg = String(v.message || '').trim();
-    var subject = 'Portfolio contact from ' + name;
-    var body = (msg + '\n\n' + name + '\n' + from).replace(/\r\n|\r|\n/g, '\r\n'); // RFC 6068: %0D%0A
-    return mailto(to) +
-      '?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(body);
+  function emailDomain(email) {
+    var at = String(email || '').trim().lastIndexOf('@');
+    return at < 0 ? '' : String(email).trim().slice(at + 1).toLowerCase();
+  }
+
+  // One DoH lookup -> parsed JSON, or null when the request fails / times out.
+  function dohQuery(domain, type, fetchImpl) {
+    var f = fetchImpl || window.fetch;
+    if (typeof f !== 'function') return Promise.resolve(null);
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer;
+    var timeout = new Promise(function (resolve) {
+      timer = setTimeout(function () { if (ctrl) ctrl.abort(); resolve(null); }, DOH_TIMEOUT);
+    });
+    var req = Promise.resolve().then(function () {
+      return f(DOH + '?name=' + encodeURIComponent(domain) + '&type=' + type,
+        { headers: { accept: 'application/dns-json' }, signal: ctrl ? ctrl.signal : undefined });
+    }).then(function (res) { return res && res.ok ? res.json() : null; }).catch(function () { return null; });
+    return Promise.race([req, timeout]).then(function (j) { clearTimeout(timer); return j; });
+  }
+  function hasRecord(j, typeNum) {
+    return !!(j && j.Status === 0 && (j.Answer || []).some(function (a) { return a.type === typeNum; }));
+  }
+
+  /* Does the domain accept mail? Resolves 'ok' | 'bad' | 'unknown' (lookup
+     failed: don't block the visitor). MX first, then A (RFC 5321 fallback). */
+  function checkDomain(domain, fetchImpl) {
+    if (domainCache[domain]) return Promise.resolve(domainCache[domain]);
+    return dohQuery(domain, 'MX', fetchImpl).then(function (mx) {
+      if (!mx) return 'unknown';
+      if (mx.Status === 3) return 'bad';                 // NXDOMAIN
+      if (hasRecord(mx, 15)) return 'ok';
+      return dohQuery(domain, 'A', fetchImpl).then(function (a) {
+        if (!a) return 'unknown';
+        return hasRecord(a, 1) ? 'ok' : 'bad';
+      });
+    }).then(function (r) { if (r !== 'unknown') domainCache[domain] = r; return r; });
+  }
+
+  /* Full email check. Resolves { error, suggestion } (both '' when fine). */
+  function checkEmail(email, fetchImpl) {
+    var em = String(email || '').trim();
+    var basic = validate({ name: 'x', email: em, message: 'xxxxxxxxxx' }).email;
+    if (basic) return Promise.resolve({ error: basic, suggestion: '' });
+    var domain = emailDomain(em);
+    if (EMAIL_TYPOS[domain]) {
+      var fix = em.slice(0, em.lastIndexOf('@') + 1) + EMAIL_TYPOS[domain];
+      return Promise.resolve({ error: 'Did you mean ' + fix + '?', suggestion: fix });
+    }
+    if (DISPOSABLE.indexOf(domain) !== -1) return Promise.resolve({ error: MSG_DISPOSABLE, suggestion: '' });
+    return checkDomain(domain, fetchImpl).then(function (r) {
+      return { error: r === 'bad' ? MSG_NO_MAIL : '', suggestion: '' };
+    });
   }
 
   /* Pure: returns {field: message} for invalid fields ({} when valid). */
@@ -995,7 +1055,42 @@ window.PortfolioPages.home = (function () {
     var msg = String(v.message || '').trim();
     if (!msg) errs.message = 'Write a short message.';
     else if (msg.length < 10) errs.message = 'Add a little more detail (10+ characters).';
+    else if (msg.length > MSG_MAX) errs.message = 'Keep it under ' + MSG_MAX + ' characters.';
     return errs;
+  }
+
+  /* Pure: the FormSubmit AJAX request body for the form values. */
+  function buildPayload(v) {
+    var name = String(v.name || '').trim(), email = String(v.email || '').trim();
+    return {
+      name: name,
+      email: email,
+      message: String(v.message || '').trim(),
+      _subject: 'Portfolio note from ' + name,
+      _replyto: email,
+      _template: 'table',
+      _captcha: 'false',
+      _honey: '',
+      // Auto-reply to the visitor: proves the address works from their side.
+      _autoresponse: 'Thanks for reaching out \u2014 I got your note and will reply soon. \u2014 Joseph'
+    };
+  }
+
+  /* POSTs the note via FormSubmit (no backend). Resolves true on a confirmed
+     send, false otherwise: a non-2xx status, or success !== "true" in the JSON
+     (that includes the one-time "needs activation" reply). Never claims success
+     it didn't get. `fetchImpl` is injectable for tests. */
+  function sendNote(endpoint, to, v, fetchImpl) {
+    var f = fetchImpl || window.fetch;
+    if (!endpoint || !to || typeof f !== 'function') return Promise.resolve(false);
+    return f(endpoint + encodeURIComponent(to), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(buildPayload(v))
+    }).then(function (res) {
+      if (!res || !res.ok) return false;
+      return res.json().then(function (j) { return !!j && String(j.success) === 'true'; }, function () { return false; });
+    }, function () { return false; });
   }
 
   function initContact() {
@@ -1029,15 +1124,35 @@ window.PortfolioPages.home = (function () {
 
       var form = $('[data-contact-form]');
       if (!form) return;
+      var FIELDS = ['name', 'email', 'message'];
+      var submit = form.querySelector('[type="submit"]');
+      var status = form.querySelector('[data-form-status]');
+      var idleLabel = submit ? submit.textContent : '';
+      var busy = false;
       function values() {
         return { name: form.elements.name.value, email: form.elements.email.value, message: form.elements.message.value };
       }
       function show(errs) {
-        ['name', 'email', 'message'].forEach(function (k) {
+        FIELDS.forEach(function (k) {
           var el = form.elements[k], out = document.getElementById('cf-' + k + '-err');
           if (errs[k]) { el.setAttribute('aria-invalid', 'true'); out.textContent = errs[k]; }
           else { el.removeAttribute('aria-invalid'); out.textContent = ''; }
         });
+      }
+      function setStatus(kind, text) {
+        if (!status) return;
+        status.className = 'contact-form__status' + (kind ? ' is-' + kind : '');
+        status.textContent = text || '';
+      }
+      function setBusy(on) {
+        busy = on;
+        form.setAttribute('aria-busy', on ? 'true' : 'false');
+        if (submit) { submit.disabled = on; submit.textContent = on ? 'Sending…' : idleLabel; }
+      }
+      function finish(ok) {
+        setBusy(false);
+        if (ok) { form.reset(); setStatus('ok', 'Thanks! Your note is on its way.'); }
+        else setStatus('error', 'Couldn’t send. Try the email pill above.');
       }
       form.addEventListener('input', function (e) {
         // Clear a field's error as soon as it becomes valid.
@@ -1047,19 +1162,52 @@ window.PortfolioPages.home = (function () {
           document.getElementById('cf-' + k + '-err').textContent = '';
         }
       });
+      // Email error slot: plain message, or "Did you mean x?" as a button that fixes the field.
+      var emailEl = form.elements.email, emailOut = document.getElementById('cf-email-err');
+      function showEmail(r) {
+        if (!r.error) { emailEl.removeAttribute('aria-invalid'); emailOut.textContent = ''; return; }
+        emailEl.setAttribute('aria-invalid', 'true');
+        if (!r.suggestion) { emailOut.textContent = r.error; return; }
+        emailOut.innerHTML = 'Did you mean <button type="button" class="field__suggest">' + esc(r.suggestion) + '</button>?';
+      }
+      emailOut.addEventListener('click', function (e) {
+        var b = e.target.closest('.field__suggest');
+        if (!b) return;
+        emailEl.value = b.textContent;
+        showEmail({ error: '', suggestion: '' });
+        emailEl.focus();
+      });
+      emailEl.addEventListener('blur', function () {
+        if (!emailEl.value.trim()) return;      // don't nag on an untouched field
+        var asked = emailEl.value;
+        checkEmail(asked).then(function (r) { if (emailEl.value === asked) showEmail(r); });
+      });
+
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (busy) return;
+        emailEl.value = emailEl.value.trim();
         var v = values(), errs = validate(v);
         show(errs);
-        var first = ['name', 'email', 'message'].filter(function (k) { return errs[k]; })[0];
-        if (first) { form.elements[first].focus(); return; }
-        window.location.href = buildMailto(p.email, v);
+        var first = FIELDS.filter(function (k) { return errs[k]; })[0];
+        if (first) { setStatus('', ''); form.elements[first].focus(); return; }
+        setStatus('', '');
+        setBusy(true);
+        // Honeypot filled = a bot: pretend it worked, send nothing.
+        if (form.elements._honey && form.elements._honey.value) { finish(true); return; }
+        checkEmail(v.email).then(function (r) {
+          if (r.error) { setBusy(false); showEmail(r); emailEl.focus(); return; }
+          return sendNote(p.formEndpoint, p.email, v).then(finish);
+        });
       });
     });
   }
 
   window.PortfolioPages.about = { init: initAbout, doodle: DOODLE };
-  window.PortfolioPages.contact = { init: initContact, buildMailto: buildMailto, validate: validate };
+  window.PortfolioPages.contact = {
+    init: initContact, validate: validate, buildPayload: buildPayload, sendNote: sendNote,
+    checkEmail: checkEmail, checkDomain: checkDomain
+  };
 })();
 /* ==== PAGE: ABOUT + CONTACT END ==== */
 
