@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Caveat:wght@700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
 
 /* ==========================================================================
-   Alex Chen portfolio — shared design system
+   Joseph Fan portfolio — shared design system
    Tokens, base type, grid paper, nav, toggles, buttons/pills, cards,
    curved footer, timeline, education card, polaroid, motion, responsive.
    Page-specific CSS (hero art, project diagrams, etc.) is appended by the
@@ -455,7 +455,7 @@ p { margin: 0 0 1em; }
   color: var(--on-accent);
 }
 
-/* Footer-style copy pill: "alex@alexchen.dev · Copy [icon]" */
+/* Footer-style copy pill: "you@example.com · Copy [icon]" */
 .copy-pill {
   display: inline-flex;
   align-items: center;
@@ -586,6 +586,43 @@ p { margin: 0 0 1em; }
 
 .timeline__bullets { margin: 0 0 14px; padding-left: 1.1em; }
 .timeline__bullets li { margin-bottom: 4px; max-width: 75ch; }
+
+/* Upcoming (incoming) entry: grayed-out content, dashed hollow node, and a
+   small "Incoming" pill. Markup: li.timeline__item.is-upcoming, with
+   <span class="timeline__badge">Incoming</span> placed inside .timeline__head
+   (e.g. inside or right after h3.timeline__role). The badge stays full
+   strength; everything else is dimmed. */
+.timeline__item.is-upcoming .timeline__node {
+  background: var(--bg);
+  border-style: dashed;
+  border-color: var(--muted);
+}
+.timeline__item.is-upcoming .timeline__role,
+.timeline__item.is-upcoming .timeline__meta,
+.timeline__item.is-upcoming .timeline__bullets,
+.timeline__item.is-upcoming .pill-list {
+  opacity: .6;
+}
+.timeline__item.is-upcoming .timeline__role { color: var(--muted); }
+
+.timeline__badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 10px;
+  padding: 2px 9px;
+  border: 1.5px dashed var(--ink);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: .6875rem;
+  line-height: 1.4;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--surface);
+  white-space: nowrap;
+}
 
 /* ---------- 9. Education card ---------- */
 .edu-card {
