@@ -1,2 +1,4 @@
 .superpowers/
 .worktrees/
+.impeccable/hook.cache.json
+.impeccable/*.local.json
