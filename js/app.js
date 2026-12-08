@@ -162,22 +162,34 @@
     var email = (data().profile || {}).email || '';
     var label = (buttonEl && buttonEl.querySelector('[data-copy-label]')) || buttonEl;
 
-    function flash(text) {
+    function restore() {
+      clearTimeout(label.__paTimer);
+      if (label.__paOriginal !== undefined) label.innerHTML = label.__paOriginal;
+      label.__paOriginal = undefined;
+      label.style.userSelect = label.style.webkitUserSelect = '';
+      if (buttonEl) buttonEl.classList.remove('is-copied');
+    }
+
+    function flash(text, sticky) {
       if (!label) return;
       if (label.__paOriginal === undefined) label.__paOriginal = label.innerHTML;
       clearTimeout(label.__paTimer);
       label.textContent = text;
       if (buttonEl) buttonEl.classList.add('is-copied');
-      label.__paTimer = setTimeout(function () {
-        label.innerHTML = label.__paOriginal;
-        label.__paOriginal = undefined;
-        if (buttonEl) buttonEl.classList.remove('is-copied');
-      }, 2000);
+      if (!sticky) { label.__paTimer = setTimeout(restore, 2000); return; }
+      // Copy failed: leave the address up, selected for a manual Ctrl/Cmd+C,
+      // until focus leaves the button.
+      label.style.userSelect = label.style.webkitUserSelect = 'text';
+      try { window.getSelection().selectAllChildren(label); } catch (e) { /* ignore */ }
+      if (buttonEl && !buttonEl.__paBlurBound) {
+        buttonEl.addEventListener('blur', function () { if (label.__paOriginal !== undefined) restore(); });
+        buttonEl.__paBlurBound = true;
+      }
     }
 
     function done(ok) {
       if (ok) { flash('Copied! ✓'); announce('Email address copied to clipboard'); }
-      else { flash(email); announce('Copy failed. Email is ' + email); }
+      else { flash(email, true); announce('Copy failed. Email is ' + email + '. It is selected, so you can copy it yourself.'); }
       return ok;
     }
 
@@ -384,6 +396,8 @@
       tag.style.setProperty('--dx', dx + 'px');
       tag.style.setProperty('--dy', dy + 'px');
     }
+    // container.tags-moved (user moved a tag) drives the optional visible reset
+    function moved() { container.classList.add('tags-moved'); }
 
     // Allowed offset range so the tag's box stays inside the container.
     function bounds(tag) {
@@ -396,11 +410,16 @@
     }
     function clamp(v, lo, hi) { return Math.min(Math.max(v, lo), Math.max(lo, hi)); }
 
-    function reset() { tags.forEach(function (t) { set(t, 0, 0); }); }
+    function reset() {
+      tags.forEach(function (t) { set(t, 0, 0); });
+      container.classList.remove('tags-moved');
+    }
 
     // Pull any tag that ended up outside back in (hero resized / reflowed).
     function reclamp() {
       tags.forEach(function (t) {
+        // tags at rest belong to the page layout; only pull back moved ones
+        if (!get(t, '--dx') && !get(t, '--dy')) return;
         var b = bounds(t);
         set(t, clamp(get(t, '--dx'), b.minX, b.maxX), clamp(get(t, '--dy'), b.minY, b.maxY));
       });
@@ -420,7 +439,7 @@
       hint = document.createElement('span');
       hint.className = 'sr-only';
       hint.id = 'pa-tag-hint-' + (++tagHintSeq);
-      hint.textContent = 'Arrow keys move the tag. Escape or double-click resets all tags.';
+      hint.textContent = 'Enter or Space picks the tag up or puts it down. Arrow keys move it. Escape or double-click puts all tags back.';
       container.appendChild(hint);
     }
 
@@ -432,6 +451,9 @@
       if (!tag.hasAttribute('tabindex')) tag.setAttribute('tabindex', '0');
       tag.setAttribute('aria-roledescription', 'draggable tag');
       tag.setAttribute('aria-describedby', hint.id);
+      tag.setAttribute('aria-pressed', 'false');   // pressed = picked up (keyboard)
+      function lift(on) { tag.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      tag.addEventListener('blur', function () { lift(false); });
 
       tag.addEventListener('pointerdown', function (e) {
         if (e.button !== undefined && e.button !== 0) return;
@@ -448,6 +470,7 @@
         set(tag,
           clamp(drag.dx + e.clientX - drag.x, b.minX, b.maxX),
           clamp(drag.dy + e.clientY - drag.y, b.minY, b.maxY));
+        moved();
       });
 
       function end(e) {
@@ -467,13 +490,19 @@
         else if (e.key === 'ArrowRight') mx = STEP;
         else if (e.key === 'ArrowUp') my = -STEP;
         else if (e.key === 'ArrowDown') my = STEP;
-        else if (e.key === 'Escape') { reset(); return; }
+        else if (e.key === 'Escape') { lift(false); reset(); return; }
+        else if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          if (!e.repeat) lift(tag.getAttribute('aria-pressed') !== 'true');
+          return;
+        }
         else return;
         e.preventDefault();
         var b = bounds(tag);
         set(tag,
           clamp(get(tag, '--dx') + mx, b.minX, b.maxX),
           clamp(get(tag, '--dy') + my, b.minY, b.maxY));
+        moved();
       });
     });
 
@@ -516,7 +545,10 @@ window.PortfolioPages.home = (function () {
   var BUDDY_HANDS_Y = 12 / 108;   // hand height in the stick figure's viewBox
   var BUDDY_X = 0.74;             // where on the last word the buddy stands (0..1)
   var BUDDY_X_NARROW = 0.84;      // same, on phones (keeps the lifted tag clear of line 1)
-  var DOODLE_X = 0.3;             // doodle centre, in em, right of the last word's start
+  // Doodle centre, in em, from the left ink edge of the last word's first
+  // letter (the E): (168 - 110) viewBox units / 262.1 units per em puts his
+  // ear and shoulder against the E's spine, standing in the word gap.
+  var DOODLE_X = -0.221;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -543,6 +575,15 @@ window.PortfolioPages.home = (function () {
       h1.appendChild(span);
     });
     if (P.name) document.title = P.name + (P.title ? ' — ' + P.title : '');
+
+    var status = stage.querySelector('[data-hero-status]');
+    if (status) {
+      status.textContent = '';
+      [P.tagline, P.status].filter(Boolean).forEach(function (part, i) {
+        if (i) status.appendChild(el('span', 'hero-status__sep', ' · ')).setAttribute('aria-hidden', 'true');
+        status.appendChild(el('span', 'hero-status__part', part));
+      });
+    }
 
     var box = stage.querySelector('[data-hero-tags]');
     (D.roles || []).forEach(function (r) {
@@ -571,6 +612,18 @@ window.PortfolioPages.home = (function () {
     return probe.getBoundingClientRect().top - cap;
   }
 
+  // Left side bearing of the word's first letter (ink starts this far in).
+  function firstInkInset(node) {
+    try {
+      var cs = getComputedStyle(node);
+      var ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var m = ctx.measureText(String(node.textContent).charAt(0));
+      if (isFinite(m.actualBoundingBoxLeft)) return -m.actualBoundingBoxLeft;
+    } catch (e) { /* fall through */ }
+    return 0;
+  }
+
   function layout(stage) {
     var ground = stage.querySelector('.hero-ground');
     var word = stage.querySelector('[data-buddy-word]');
@@ -581,19 +634,37 @@ window.PortfolioPages.home = (function () {
     // Fit: the longest headline line spans the full stage width.
     var lines = ground.querySelectorAll('.hero-title__line');
     var fs = parseFloat(getComputedStyle(ground).fontSize), widest = 0;
-    for (var i = 0; i < lines.length; i++) {
+    // On phones the last word is its own block, so measure each run of text.
+    var split = getComputedStyle(word).display === 'block';
+    function textWidth(node) {
       var r = document.createRange();
-      r.selectNodeContents(lines[i]);
-      widest = Math.max(widest, r.getBoundingClientRect().width);
+      r.selectNodeContents(node);
+      return r.getBoundingClientRect().width;
+    }
+    for (var i = 0; i < lines.length; i++) {
+      if (split && lines[i].contains(word)) {
+        for (var c = lines[i].firstChild; c; c = c.nextSibling) {
+          if (c.nodeType === 3 && c.nodeValue.trim()) widest = Math.max(widest, textWidth(c));
+          else if (c === word) widest = Math.max(widest, textWidth(word.firstChild || word));
+        }
+      } else {
+        widest = Math.max(widest, textWidth(lines[i]));
+      }
     }
     if (widest > 0) {
       fs = Math.floor(fs * ground.clientWidth / widest * 100) / 100;
       ground.style.fontSize = fs + 'px';
     }
-    var g = ground.getBoundingClientRect(), w = word.getBoundingClientRect();
+    // the word's text box (not its element box, which is full-width on phones)
+    var wr = document.createRange();
+    wr.selectNodeContents(word);
+    var g = ground.getBoundingClientRect(), w = wr.getBoundingClientRect();
+    // header height feeds the first-screen centring (.home min-height)
+    var head = document.getElementById('site-header');
+    if (head) document.documentElement.style.setProperty('--home-head', head.offsetHeight + 'px');
 
-    if (doodle) doodle.style.left = (w.left - g.left + fs * DOODLE_X) + 'px';
-    if (buddy) {
+    if (doodle) doodle.style.left = (w.left - g.left + firstInkInset(word) + fs * DOODLE_X) + 'px';
+    if (buddy && buddy.offsetParent !== null) {
       var x = w.left - g.left + w.width * (window.innerWidth <= 600 ? BUDDY_X_NARROW : BUDDY_X);
       buddy.style.left = x + 'px';
       buddy.style.top = (capTop(word) - g.top) + 'px';
@@ -606,6 +677,9 @@ window.PortfolioPages.home = (function () {
         tag.style.right = 'auto';
         tag.style.top = (hands - s.top - tag.offsetHeight + 3) + 'px';
       }
+    } else if (tag) {
+      // buddy hidden (phones): the tag goes back to its CSS spot in the band
+      tag.style.left = tag.style.right = tag.style.top = '';
     }
     stage.classList.add('is-laid-out');
   }
@@ -624,22 +698,40 @@ window.PortfolioPages.home = (function () {
     var tags = window.PortfolioApp && window.PortfolioApp.initDraggableTags(stage);
 
     var raf = 0;
+    function relayoutNow() {
+      layout(stage);
+      if (tags && tags.reclamp) tags.reclamp();
+    }
     function relayout() {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(function () {
-        layout(stage);
-        if (tags && tags.reclamp) tags.reclamp();
-      });
+      raf = requestAnimationFrame(relayoutNow);
     }
+    // font swaps change the glyph widths: refit at once, not a frame later
+    function refit() { relayoutNow(); relayout(); }
     layout(stage);
     if (document.fonts) {
-      if (document.fonts.ready) document.fonts.ready.then(relayout);
-      if (document.fonts.load) document.fonts.load('800 1em "Barlow Condensed"').then(relayout, function () {});
-      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', relayout);
+      if (document.fonts.ready) document.fonts.ready.then(refit);
+      if (document.fonts.load) document.fonts.load('800 1em "Barlow Condensed"').then(refit, function () {});
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refit);
     }
     if (window.ResizeObserver) new ResizeObserver(relayout).observe(stage);
     window.addEventListener('resize', relayout);
-    window.addEventListener('load', relayout);
+    window.addEventListener('load', refit);
+
+    // Home's "you are here": the brand link (header renders on DOM ready).
+    function markBrand() {
+      var brand = document.querySelector('.nav__brand');
+      if (brand) brand.setAttribute('aria-current', 'page');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markBrand);
+    else markBrand();
+
+    // After "put them back" the button hides itself; keep focus on the tags.
+    var resetBtn = stage.querySelector('[data-reset-tags]');
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      var first = stage.querySelector('.role-tag');
+      if (first) first.focus({ preventScroll: true });
+    });
 
     var doodle = stage.querySelector('[data-doodle-me]');
     if (doodle) {
