@@ -596,6 +596,9 @@ window.PortfolioPages.home = (function () {
   'use strict';
   var D = window.PORTFOLIO_DATA || {};
   var P = D.profile || {};
+  var BUDDY_HANDS_Y = 12 / 108;   // hand height in the stick figure's viewBox
+  var BUDDY_X = 0.74;             // where on the last word the buddy stands (0..1)
+  var BUDDY_X_NARROW = 0.84;      // same, on phones (keeps the lifted tag clear of line 1)
   // Doodle centre, in em, from the left ink edge of the last word's first
   // letter (the E): (168 - 110) viewBox units / 262.1 units per em puts his
   // ear and shoulder against the E's spine, standing in the word gap.
@@ -619,7 +622,7 @@ window.PortfolioPages.home = (function () {
         var words = String(line).split(' ');
         var last = words.pop();
         if (words.length) span.appendChild(document.createTextNode(words.join(' ') + ' '));
-        span.appendChild(el('span', 'hero-title__word', last)).setAttribute('data-last-word', '');
+        span.appendChild(el('span', 'hero-title__word', last)).setAttribute('data-buddy-word', '');
       } else {
         span.textContent = line;
       }
@@ -643,14 +646,29 @@ window.PortfolioPages.home = (function () {
     var box = stage.querySelector('[data-hero-tags]');
     (D.roles || []).forEach(function (r) {
       var t = el('span', 'role-tag hero-tag hero-tag--' + r.id, r.label);
-      if (r.id === 'backend') { t.classList.add('role-tag--bold'); }
+      if (r.id === 'backend') { t.classList.add('role-tag--bold'); t.setAttribute('data-buddy-tag', ''); }
       box.appendChild(t);
     });
   }
 
   // Viewport y of the top edge of the capitals in `node`: baseline (probe
   // element) minus the cap height (glyph-measured, fallback 0.7em).
-
+  function capTop(node) {
+    var cs = getComputedStyle(node), fs = parseFloat(cs.fontSize), cap = fs * 0.7;
+    var probe = node.querySelector('.hero-title__probe');
+    if (!probe) {
+      probe = el('span', 'hero-title__probe');
+      probe.setAttribute('aria-hidden', 'true');
+      node.appendChild(probe);
+    }
+    try {
+      var ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+      var m = ctx.measureText('E');
+      if (m.actualBoundingBoxAscent > fs * 0.4) cap = m.actualBoundingBoxAscent;
+    } catch (e) { /* keep fallback */ }
+    return probe.getBoundingClientRect().top - cap;
+  }
 
   // Left side bearing of the word's first letter (ink starts this far in).
   function firstInkInset(node) {
@@ -666,8 +684,10 @@ window.PortfolioPages.home = (function () {
 
   function layout(stage) {
     var ground = stage.querySelector('.hero-ground');
-    var word = stage.querySelector('[data-last-word]');
+    var word = stage.querySelector('[data-buddy-word]');
+    var buddy = stage.querySelector('[data-hero-buddy]');
     var doodle = stage.querySelector('[data-doodle-me]');
+    var tag = stage.querySelector('[data-buddy-tag]');
     if (!ground || !word) return;
     // Fit: the longest headline line spans the full stage width.
     var lines = ground.querySelectorAll('.hero-title__line');
@@ -702,6 +722,23 @@ window.PortfolioPages.home = (function () {
     if (head) document.documentElement.style.setProperty('--home-head', head.offsetHeight + 'px');
 
     if (doodle) doodle.style.left = (w.left - g.left + firstInkInset(word) + fs * DOODLE_X) + 'px';
+    if (buddy && buddy.offsetParent !== null) {
+      var x = w.left - g.left + w.width * (window.innerWidth <= 600 ? BUDDY_X_NARROW : BUDDY_X);
+      buddy.style.left = x + 'px';
+      buddy.style.top = (capTop(word) - g.top) + 'px';
+      if (tag) {
+        var s = stage.getBoundingClientRect(), b = buddy.getBoundingClientRect();
+        var hands = b.top + b.height * BUDDY_HANDS_Y;
+        var left = b.left + b.width / 2 - s.left - tag.offsetWidth / 2;
+        left = Math.min(Math.max(left, 0), s.width - tag.offsetWidth);
+        tag.style.left = left + 'px';
+        tag.style.right = 'auto';
+        tag.style.top = (hands - s.top - tag.offsetHeight + 3) + 'px';
+      }
+    } else if (tag) {
+      // buddy hidden (phones): the tag goes back to its CSS spot in the band
+      tag.style.left = tag.style.right = tag.style.top = '';
+    }
     stage.classList.add('is-laid-out');
   }
 
