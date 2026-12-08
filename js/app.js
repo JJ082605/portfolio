@@ -1081,27 +1081,40 @@ window.PortfolioPages.home = (function () {
       s += '<text x="322" y="136" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">recyclable board</text>';
       return svg(s, 'Three modular circuit board tiles joined without solder, beside an exploded lamination layer stack');
     },
-    // Small wheeled robot next to a phone running the control app.
+    // Three separate pieces from the repo: a robot, a phone showing an app, and a stack of posters.
     robot: function () {
       var s = '';
       // robot
-      s += '<rect x="56" y="58" width="104" height="50" rx="6" fill="var(--surface)"/>';
-      s += '<rect x="72" y="40" width="40" height="18" rx="3" fill="var(--surface)"/><circle cx="84" cy="49" r="4"/><circle cx="100" cy="49" r="4"/>';
-      s += '<path d="M92 40V26"/><circle cx="92" cy="23" r="3" fill="var(--accent)"/>';
-      s += '<circle cx="80" cy="112" r="14" fill="var(--surface)"/><circle cx="80" cy="112" r="4"/>';
-      s += '<circle cx="136" cy="112" r="14" fill="var(--surface)"/><circle cx="136" cy="112" r="4"/>';
-      s += '<path d="M70 72h40M70 82h28" opacity=".5"/>';
-      s += '<path d="M160 70h14l6 6" /><path d="M186 70c4 4 4 10 0 14" opacity=".7"/>';
-      // dashed link to the phone
-      s += '<path d="M196 76h56" stroke-dasharray="3 3"/>';
-      // phone with app
-      s += '<rect x="258" y="14" width="66" height="122" rx="8" fill="var(--surface)"/><path d="M282 22h18"/>';
-      s += '<rect x="268" y="32" width="46" height="16" rx="2"/><text x="291" y="43" ' + T + ' font-size="6.5" text-anchor="middle">CONTROL</text>';
-      s += '<path d="M291 60l8 9h-16z" fill="var(--accent)" stroke="var(--accent)"/>';
-      s += '<path d="M291 98l8-9h-16z"/><path d="M272 79l9-8v16zM310 79l-9-8v16z"/>';
-      s += '<rect x="268" y="108" width="46" height="16" rx="2"/><text x="291" y="119" ' + T + ' font-size="6" text-anchor="middle">中 / EN / 日</text>';
-      s += '<text x="108" y="142" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">RoboRAVE bot</text>';
-      return svg(s, 'Line drawing of a small wheeled robot linked to a phone running a control app');
+      s += '<rect x="30" y="58" width="100" height="48" rx="6" fill="var(--surface)"/>';
+      s += '<rect x="46" y="40" width="40" height="18" rx="3" fill="var(--surface)"/><circle cx="58" cy="49" r="4"/><circle cx="74" cy="49" r="4"/>';
+      s += '<path d="M66 40V26"/><circle cx="66" cy="23" r="3" fill="var(--accent)"/>';
+      s += '<circle cx="54" cy="110" r="14" fill="var(--surface)"/><circle cx="54" cy="110" r="4"/>';
+      s += '<circle cx="108" cy="110" r="14" fill="var(--surface)"/><circle cx="108" cy="110" r="4"/>';
+      s += '<path d="M44 72h40M44 82h28" opacity=".5"/>';
+      s += '<text x="80" y="142" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">ROBOT</text>';
+      // phone showing an app-icon home screen
+      s += '<rect x="168" y="14" width="64" height="118" rx="8" fill="var(--surface)"/><path d="M191 22h18"/>';
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+        var accent = (r === 0 && c === 0);
+        s += '<rect x="' + (178 + c * 16) + '" y="' + (34 + r * 18) + '" width="12" height="12" rx="3"' +
+          (accent ? ' fill="var(--accent)" stroke="var(--accent)"' : '') + '/>';
+      }
+      s += '<path d="M180 102h40M180 110h28" opacity=".5"/>';
+      s += '<text x="200" y="142" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">APP INVENTOR APP</text>';
+      // stack of poster sheets, one per language
+      var sheets = [['日', 296, 30], ['EN', 286, 38], ['中', 276, 46]];
+      sheets.forEach(function (sh, i) {
+        s += '<rect x="' + sh[1] + '" y="' + sh[2] + '" width="64" height="84" rx="2" fill="var(--surface)"/>';
+        if (i === 2) {
+          s += '<rect x="' + (sh[1] + 8) + '" y="' + (sh[2] + 8) + '" width="48" height="30" rx="1"/>';
+          s += '<text x="' + (sh[1] + 32) + '" y="' + (sh[2] + 27) + '" ' + T + ' font-size="10" text-anchor="middle">' + sh[0] + '</text>';
+          s += '<path d="M' + (sh[1] + 8) + ' ' + (sh[2] + 50) + 'h48M' + (sh[1] + 8) + ' ' + (sh[2] + 58) + 'h36M' + (sh[1] + 8) + ' ' + (sh[2] + 66) + 'h42" opacity=".5"/>';
+        } else {
+          s += '<text x="' + (sh[1] + 58) + '" y="' + (sh[2] + 8) + '" ' + T + ' font-size="5.5" text-anchor="end">' + sh[0] + '</text>';
+        }
+      });
+      s += '<text x="318" y="142" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">POSTERS 中 / EN / 日</text>';
+      return svg(s, 'Line drawing of a small wheeled robot, a phone showing an app screen, and a stack of posters in Chinese, English and Japanese');
     }
   };
 
