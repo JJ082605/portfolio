@@ -633,9 +633,13 @@ window.PortfolioPages.home = (function () {
     var status = stage.querySelector('[data-hero-status]');
     if (status) {
       status.textContent = '';
-      [P.tagline, P.status].filter(Boolean).forEach(function (part, i) {
-        if (i) status.appendChild(el('span', 'hero-status__sep', ' · ')).setAttribute('aria-hidden', 'true');
-        status.appendChild(el('span', 'hero-status__part', part));
+      var cut = (P.status || '').indexOf(' \u00b7 ');
+      var parts = [P.tagline];
+      if (cut > -1) parts.push(P.status.slice(0, cut), P.status.slice(cut + 3));
+      else parts.push(P.status);
+      parts.filter(Boolean).forEach(function (part, i) {
+        if (i) status.appendChild(el('span', 'hero-status__sep', ' \u00b7 ')).setAttribute('aria-hidden', 'true');
+        status.appendChild(el('span', 'hero-status__part' + (cut > -1 && i === 1 ? ' hero-status__part--key' : ''), part));
       });
     }
 
@@ -941,6 +945,22 @@ window.PortfolioPages.home = (function () {
       s += '<path d="M300 86l14-10"/><rect x="314" y="62" width="40" height="14" rx="2" fill="var(--surface)"/>' +
         '<text x="334" y="71.5" ' + T + ' font-size="6" text-anchor="middle">OVERLAP</text>';
       return svg(s, 'Code editor beside a week-view calendar, with two overlapping events flagged');
+    },
+    // Settings sync: account A -> captured profile -> account B, with backup + read-back verify.
+    'settings-sync': function () {
+      var s = '';
+      s += box(18, 56, 78, 34, 'ACCOUNT A', 'signed in');
+      s += '<path d="M96 73H142" marker-end="url(#ah)"/><text x="119" y="66" ' + T + ' font-size="6.5" text-anchor="middle">capture</text>';
+      // profile file with a folded corner
+      s += '<path d="M146 50h52l12 12v40h-64z" fill="var(--surface)"/><path d="M198 50v12h12"/>';
+      s += '<text x="178" y="76" ' + T + ' font-size="7.5" text-anchor="middle">PROFILE</text><text x="178" y="87" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".7">.json</text>';
+      s += '<path d="M212 73H262" marker-end="url(#ah)"/><text x="237" y="66" ' + T + ' font-size="6.5" text-anchor="middle">apply</text>';
+      s += box(266, 56, 84, 34, 'ACCOUNT B', '', true);
+      s += '<path d="M308 90v22H178v-8" stroke-dasharray="3 3" marker-end="url(#ah)"/>';
+      s += '<text x="243" y="124" ' + T + ' font-size="6.5" text-anchor="middle">backup first · read back to verify</text>';
+      s += '<text x="200" y="26" ' + T + ' font-size="6.5" text-anchor="middle">sens · crosshair · keybinds · HUD</text>';
+      s += '<text x="200" y="142" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">via the local Riot Client lockfile · no password</text>';
+      return svg(s, 'Settings flow: settings captured from account A into a profile file, applied to account B after a backup, then read back to verify');
     }
   };
 
@@ -1222,7 +1242,7 @@ window.PortfolioPages.home = (function () {
       if (skills) skills.innerHTML = (data.skills || []).map(function (g) {
         return '<div class="skills__row"><dt class="skills__group">' + esc(g.group) + '</dt>' +
           '<dd class="skills__items"><ul class="pill-list">' +
-          (g.top || []).map(function (s) { return '<li class="pill pill--top">' + esc(s) + '</li>'; }).join('') +
+          (g.top || []).map(function (s) { return '<li class="pill">' + esc(s) + '</li>'; }).join('') +
           (g.items || []).map(function (s) { return '<li class="pill">' + esc(s) + '</li>'; }).join('') +
           '</ul></dd></div>';
       }).join('');
@@ -1634,7 +1654,7 @@ window.PortfolioPages.home = (function () {
 /* ==== PAGE: HARDWARE END ==== */
 
 /* ==== PAGE: VOLUNTEERING START (feat/volunteering-page — volunteering.html) ==== */
-/* Only the volunteering page edits between these markers. Text-only wide .card rows
+/* Only the volunteering page edits between these markers. Text-only .card rows
    (no pictures, per the owner); optional fields render only when set. */
 (function () {
   function esc(str) {
@@ -1646,23 +1666,23 @@ window.PortfolioPages.home = (function () {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
     else fn();
   }
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-
-  function cardHtml(v, i) {
-    var where = [v.dates, v.location].filter(Boolean).map(esc).join(' <span aria-hidden="true">·</span> ');
+  // One card per entry: a header row (org + abbreviation, link), role · place,
+  // then the summary. Below 700px the link drops under the summary. Short entries, so no split panels.
+  function cardHtml(v) {
+    var sep = ' <span aria-hidden="true">·</span> ';
+    var meta = [v.role, v.dates, v.location].filter(Boolean).map(esc).join(sep);
     var tags = (v.tags && v.tags.length) ? '<ul class="tag-list">' + v.tags.map(function (t) {
       return '<li class="tag">' + esc(t) + '</li>';
     }).join('') + '</ul>' : '';
-    var link = v.link ? '<div class="card__links"><a class="link-arrow" href="' + esc(window.PortfolioApp.safeHref(v.link)) + '" target="_blank" rel="noopener">Website ' +
-      '<span aria-hidden="true">→</span><span class="sr-only"> (' + esc(v.org) + ', opens in new tab)</span></a></div>' : '';
+    var link = v.link ? '<a class="link-arrow vol-card__link" href="' + esc(window.PortfolioApp.safeHref(v.link)) + '" target="_blank" rel="noopener">Website ' +
+      '<span aria-hidden="true">→</span><span class="sr-only"> (' + esc(v.org) + ', opens in new tab)</span></a>' : '';
     return '<li class="card card--lift vol-card">' +
-      '<div class="vol-card__head">' +
-        '<p class="vol-card__label" aria-hidden="true">' + pad(i + 1) + '</p>' +
+      '<div class="vol-card__id">' +
         '<h2 class="vol-card__org">' + esc(v.org) + '</h2>' +
-        (v.role ? '<p class="vol-card__role">' + esc(v.role) + '</p>' : '') +
-        (where ? '<p class="vol-card__meta">' + where + '</p>' : '') +
+        (v.abbr ? '<span class="vol-card__abbr">' + esc(v.abbr) + '</span>' : '') +
       '</div>' +
-      '<div class="vol-card__body"><p class="vol-card__text">' + esc(v.summary) + '</p>' + tags + link + '</div></li>';
+      (meta ? '<p class="vol-card__meta">' + meta + '</p>' : '') +
+      '<p class="vol-card__text">' + esc(v.summary) + '</p>' + tags + link + '</li>';
   }
 
   function initVolunteering() {

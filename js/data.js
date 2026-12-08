@@ -135,10 +135,21 @@ window.PORTFOLIO_DATA = {
       image: {
         src: 'assets/projects/people-counter.webp',
         alt: 'Street scene with YOLOv4 detection boxes drawn around each person, faces blurred',
-        width: 1120, height: 558, position: 'center'
+        width: 1120, height: 420, position: 'center'
       },
       stack: ['Java', 'YOLOv4', 'JavaCV'],
       github: 'https://github.com/JJ082605/People-Counter',
+      live: ''
+    },
+    {
+      id: 'valorant-settings',
+      title: 'VALORANT Settings Applier',
+      context: '2026',
+      description: 'Windows app that copies VALORANT settings (sensitivity, crosshair, keybinds, HUD) between Riot accounts without ever asking for a password: it talks to the signed-in Riot Client through its local lockfile, backs up the target first and reads the result back to verify.',
+      categories: ['systems'],
+      preview: 'settings-sync',   // drawn as capture -> profile -> apply flow (no screenshot yet)
+      stack: ['Python', 'CustomTkinter', 'REST', 'PyInstaller'],
+      github: 'https://github.com/JJ082605/valorant_rehash',
       live: ''
     },
     {
@@ -195,11 +206,12 @@ window.PORTFOLIO_DATA = {
   ],
 
   // Volunteering (volunteering.html). Only org, role and summary are required;
-  // dates, location, link and tags are optional and render only when present.
+  // abbr, dates, location, link and tags are optional and render only when present.
   volunteering: [
     {
       id: 'cmcb',
-      org: 'Community Music Center of Boston (CMCB)',
+      org: 'Community Music Center of Boston',
+      abbr: 'CMCB',
       role: 'Event volunteer',
       location: 'Boston, MA',
       summary: 'Help run events at the Community Music Center of Boston, a music-education nonprofit founded in 1910: setup, cleanup and whatever else the day needs.',
@@ -209,7 +221,7 @@ window.PORTFOLIO_DATA = {
       id: 'firstbyte',
       org: 'FirstByte',
       role: 'Volunteer coding instructor',
-      location: 'Boston',
+      location: 'Boston, MA',
       summary: 'Teach beginner coding to 20+ Boston students.'
     }
   ],
