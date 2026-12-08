@@ -18,7 +18,8 @@ window.PORTFOLIO_DATA = {
     formEndpoint: 'https://formsubmit.co/ajax/',
     resumeUrl: 'assets/resume.pdf',
     location: 'Boston, MA',
-    status: 'Open to SWE internships & co-ops',
+    // The one availability line: Home hero, Contact, Experience education card.
+    status: 'Incoming Full-Stack SWE co-op @ Subconscious · Spring + Summer 1 2027',
     socials: {
       github: 'https://github.com/JJ082605',
       linkedin: 'https://www.linkedin.com/in/1209joseph/'
@@ -246,8 +247,8 @@ window.PORTFOLIO_DATA = {
       'Full Northeastern Merit Scholarship (2024–2029)',
       '2nd Place, RoboRAVE Entrepreneurship Competition (2023)'
     ],
-    coursework: ['Embedded Design', 'Discrete Structures', 'Object-Oriented Design', 'Networks', 'Linear Algebra & Diff Eq', 'Circuits & Signals'],
-    status: 'Open to SWE internships & co-ops'
+    coursework: ['Embedded Design', 'Discrete Structures', 'Object-Oriented Design', 'Networks', 'Linear Algebra & Diff Eq', 'Circuits & Signals']
+    // STATUS line reads profile.status (single source).
   },
 
   about: {

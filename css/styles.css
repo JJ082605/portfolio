@@ -313,51 +313,71 @@ p { margin: 0 0 1em; }
   gap: 10px;
 }
 
-/* ---------- 5. Toggle switches ---------- */
-.switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 14px 7px 9px;
-  background: var(--surface);
-  border: var(--line);
-  border-radius: var(--radius-pill);
-  font-size: .8125rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--dur) var(--ease);
-}
-.switch:hover { background: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
-
-.switch__track {
+/* ---------- 5. Header toggles (Reduce Motion, Dark Mode) ---------- */
+/* Small square ink buttons like the mockups' header squares. The hint under
+   each is decorative Caveat copy; state lives in aria-pressed. */
+.tog {
   position: relative;
-  flex: none;
-  width: 26px;
-  height: 15px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
-  transition: background-color var(--dur) var(--ease);
-}
-
-.switch__thumb {
-  position: absolute;
-  top: 2px; left: 2px;
-  width: 11px; height: 11px;
-  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   background: var(--surface);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
-  transition: transform var(--dur) var(--ease);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.tog::after {                       /* 44px hit area around the 38px square */
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.tog:hover { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.tog:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.tog[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.tog[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
+
+.tog__icon { grid-area: 1 / 1; width: 20px; height: 20px; }
+.tog__icon--on,
+.tog[aria-pressed="true"] .tog__icon--off { display: none; }
+.tog[aria-pressed="true"] .tog__icon--on { display: block; }
+
+.tog__hint {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translate(-50%, -3px) rotate(-3deg);
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.tog__hint-on,
+.tog[aria-pressed="true"] .tog__hint-off { display: none; }
+.tog[aria-pressed="true"] .tog__hint-on { display: inline; }
+.tog:focus-visible .tog__hint { opacity: 1; transform: translate(-50%, 0) rotate(-3deg); }
+@media (hover: hover) {
+  .tog:hover .tog__hint { opacity: 1; transform: translate(-50%, 0) rotate(-3deg); }
 }
 
-.switch[aria-checked="true"] .switch__track { background: var(--ink); }
-/* Dark off-state: 18% ink is only ~1.8:1 on the surface; 40% is ~3.7:1. */
-[data-theme="dark"] .switch[aria-checked="false"] .switch__track {
-  background: color-mix(in srgb, var(--ink) 40%, var(--surface));
+.tog.is-wobble .tog__icon { animation: tog-wobble 420ms var(--ease); }
+@keyframes tog-wobble {
+  0% { transform: rotate(0); }
+  30% { transform: rotate(-14deg) scale(1.08); }
+  60% { transform: rotate(9deg); }
+  100% { transform: rotate(0); }
 }
-.switch[aria-checked="true"] .switch__thumb { transform: translateX(11px); box-shadow: none; }
-.switch__icon { display: none; }
+[data-reduce-motion="true"] .tog.is-wobble .tog__icon { animation: none; }
+[data-reduce-motion="true"] .tog:active { transform: none; }
 
 /* ---------- 6. Buttons + pills ---------- */
 .btn {
@@ -890,22 +910,6 @@ p { margin: 0 0 1em; }
   .nav__resume { margin-left: 0; gap: 3px; }
   .nav__arrow { width: 12px; height: 12px; }
 
-  /* Toggles collapse to the mockup's square icon buttons beside the brand.
-     The accessible name (aria-label) and aria-checked state are unchanged. */
-  .nav__toggles { gap: 8px; }
-  .switch {
-    width: 44px; height: 44px;
-    padding: 0;
-    justify-content: center;
-    border-radius: var(--radius);
-    box-shadow: 2px 2px 0 var(--ink);
-  }
-  .switch__track,
-  .switch__label { display: none; }
-  .switch__icon { display: block; width: 20px; height: 20px; }
-  .switch[aria-checked="true"] { background: var(--ink); color: var(--bg); }
-  .switch[aria-checked="true"]:hover { background: color-mix(in srgb, var(--ink) 85%, var(--bg)); }
-
   .btn { padding: 10px 18px; font-size: .9375rem; }
 
   .timeline { padding-left: 36px; }
@@ -1155,6 +1159,7 @@ body.page-home {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
 }
+.xp-timeline .timeline__meta { justify-self: end; text-align: right; white-space: nowrap; }
 /* Incoming role: one compact line, so the current role reads as the first full entry. */
 .xp-timeline .timeline__item.is-upcoming { padding-bottom: clamp(24px, 3vw, 32px); }
 .xp-timeline .timeline__item.is-upcoming .timeline__head { margin-bottom: 0; }
@@ -1162,16 +1167,16 @@ body.page-home {
 
 .xp-edu-strip { display: none; }
 
-
 .xp-edu { overflow: hidden; }
 .xp-edu .section-title { margin-bottom: .7em; }
 .xp-edu .edu-card__degree { margin-bottom: 20px; }
 .xp-edu .edu-card__label--gap { margin-top: 22px; }
 .edu-awards { margin: 0; padding-left: 1.1em; font-size: .9375rem; }
 .edu-awards li { margin-bottom: 4px; }
-.xp-edu .edu-card__status { padding-right: 76px; min-height: 72px; align-items: center; flex-wrap: nowrap; gap: 8px; }
-.xp-edu .edu-card__status > span:last-of-type { flex: 1; min-width: 0; }
-.xp-edu .edu-card__status .status-dot { align-self: center; }
+/* Status text flows inline after the dot + label, so a long status wraps as
+   one paragraph beside the stamp instead of a narrow column. */
+.xp-edu .edu-card__status { display: block; padding-right: 76px; min-height: 72px; line-height: 1.5; }
+.xp-edu .edu-card__status .status-dot { display: inline-block; margin-right: 6px; vertical-align: .1em; }
 .edu-stamp {
   position: absolute;
   right: 0; top: 50%;
@@ -1193,9 +1198,11 @@ body.page-home {
 }
 @media (max-width: 760px) {
   .proj-grid { grid-template-columns: minmax(0, 1fr); }
-  .xp-timeline .timeline__head { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
+  /* Phones: meta stacks under the title on every entry. */
+  .xp-timeline .timeline__head { grid-template-columns: minmax(0, 1fr); }
+  .xp-timeline .timeline__meta { justify-self: start; text-align: left; white-space: normal; }
   .proj-filters { gap: 8px; }
   .proj-filters .filter-pill { padding: 6px 14px; font-size: .875rem; }
   .proj-card__media { aspect-ratio: 16 / 7.5; padding: 10px; }
