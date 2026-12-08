@@ -94,6 +94,40 @@ window.PORTFOLIO_DATA = {
     }
   ],
 
+  // Hardware side projects (hardware.html, deliberately low emphasis).
+  // meta:    short role / date line under the title ('' hides it).
+  // preview: 'comms-board' | 'modular-pcb' | 'robot' (inline SVG diagram key)
+  // github:  '' means no repo -> render no link.
+  hardware: [
+    {
+      id: 'comms-board',
+      title: 'Comms Board — NU Electric Racing',
+      meta: 'Team lead, Sep – Dec 2024',
+      description: "Led a 3-person team building a Bluetooth communications board with analog-to-digital conversion, integrated into the team's competition EV.",
+      preview: 'comms-board',
+      stack: ['Embedded C', 'Bluetooth', 'ADC'],
+      github: ''
+    },
+    {
+      id: 'modular-pcbs',
+      title: 'Recyclable Modular PCBs',
+      meta: 'Research Assistant, Northeastern, Sep – Dec 2024',
+      description: 'Designed modular, solder-free PCBs and a lamination method for recyclable boards; validated a working prototype with medium-to-large components.',
+      preview: 'modular-pcb',
+      stack: ['PCB Design', 'Lamination'],
+      github: ''
+    },
+    {
+      id: 'roborave',
+      title: 'RoboRAVE Robotics',
+      meta: '2nd Place, RoboRAVE Entrepreneurship Competition (2023)',
+      description: 'Competition software and an app built with MIT App Inventor, plus multilingual posters (Chinese, English, Japanese), for the RoboRAVE robotics competition.',
+      preview: 'robot',
+      stack: ['MIT App Inventor', 'Robotics'],
+      github: 'https://github.com/JJ082605/Robotics-Project'
+    }
+  ],
+
   // Newest first.
   // current: true  -> solid orange timeline node (the role held right now).
   // upcoming: true -> grayed-out entry, dashed hollow node, "Incoming" pill.
