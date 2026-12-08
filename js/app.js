@@ -378,7 +378,150 @@ window.PortfolioPages = window.PortfolioPages || {};
 /* ==== PAGE: HOME START (Task 2) ==== */
 /* Only Task 2 edits between these markers. */
 
+window.PortfolioPages.home = (function () {
+  'use strict';
+  var D = window.PORTFOLIO_DATA || {};
+  var P = D.profile || {};
+  var BUDDY_HANDS_Y = 12 / 108;   // hand height in the stick figure's viewBox
+  var BUDDY_X = 0.74;             // where on the last word the buddy stands (0..1)
+  var BUDDY_X_NARROW = 0.84;      // same, on phones (keeps the lifted tag clear of line 1)
+  var DOODLE_X = 0.3;             // doodle centre, in em, right of the last word's start
 
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function render(stage) {
+    var h1 = stage.querySelector('[data-hero-title]');
+    var lines = P.headline || [P.name || '', P.title || ''];
+    h1.textContent = '';
+    lines.forEach(function (line, i) {
+      var span = el('span', 'hero-title__line');
+      if (i === lines.length - 1) {
+        // the stick figure stands on the last word of the last line
+        var words = String(line).split(' ');
+        var last = words.pop();
+        if (words.length) span.appendChild(document.createTextNode(words.join(' ') + ' '));
+        span.appendChild(el('span', 'hero-title__word', last)).setAttribute('data-buddy-word', '');
+      } else {
+        span.textContent = line;
+      }
+      h1.appendChild(span);
+    });
+    if (P.name) document.title = P.name + (P.title ? ' — ' + P.title : '');
+
+    var box = stage.querySelector('[data-hero-tags]');
+    (D.roles || []).forEach(function (r) {
+      var t = el('span', 'role-tag hero-tag hero-tag--' + r.id, r.label);
+      if (r.id === 'backend') { t.classList.add('role-tag--bold'); t.setAttribute('data-buddy-tag', ''); }
+      t.setAttribute('aria-label', r.label + ' (draggable tag)');
+      box.appendChild(t);
+    });
+  }
+
+  // Viewport y of the top edge of the capitals in `node`: baseline (probe
+  // element) minus the cap height (glyph-measured, fallback 0.7em).
+  function capTop(node) {
+    var cs = getComputedStyle(node), fs = parseFloat(cs.fontSize), cap = fs * 0.7;
+    var probe = node.querySelector('.hero-title__probe');
+    if (!probe) {
+      probe = el('span', 'hero-title__probe');
+      probe.setAttribute('aria-hidden', 'true');
+      node.appendChild(probe);
+    }
+    try {
+      var ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+      var m = ctx.measureText('E');
+      if (m.actualBoundingBoxAscent > fs * 0.4) cap = m.actualBoundingBoxAscent;
+    } catch (e) { /* keep fallback */ }
+    return probe.getBoundingClientRect().top - cap;
+  }
+
+  function layout(stage) {
+    var ground = stage.querySelector('.hero-ground');
+    var word = stage.querySelector('[data-buddy-word]');
+    var buddy = stage.querySelector('[data-hero-buddy]');
+    var doodle = stage.querySelector('[data-doodle-me]');
+    var tag = stage.querySelector('[data-buddy-tag]');
+    if (!ground || !word) return;
+    // Fit: the longest headline line spans the full stage width.
+    var lines = ground.querySelectorAll('.hero-title__line');
+    var fs = parseFloat(getComputedStyle(ground).fontSize), widest = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var r = document.createRange();
+      r.selectNodeContents(lines[i]);
+      widest = Math.max(widest, r.getBoundingClientRect().width);
+    }
+    if (widest > 0) {
+      fs = Math.floor(fs * ground.clientWidth / widest * 100) / 100;
+      ground.style.fontSize = fs + 'px';
+    }
+    var g = ground.getBoundingClientRect(), w = word.getBoundingClientRect();
+
+    if (doodle) doodle.style.left = (w.left - g.left + fs * DOODLE_X) + 'px';
+    if (buddy) {
+      var x = w.left - g.left + w.width * (window.innerWidth <= 600 ? BUDDY_X_NARROW : BUDDY_X);
+      buddy.style.left = x + 'px';
+      buddy.style.top = (capTop(word) - g.top) + 'px';
+      if (tag) {
+        var s = stage.getBoundingClientRect(), b = buddy.getBoundingClientRect();
+        var hands = b.top + b.height * BUDDY_HANDS_Y;
+        var left = b.left + b.width / 2 - s.left - tag.offsetWidth / 2;
+        left = Math.min(Math.max(left, 0), s.width - tag.offsetWidth);
+        tag.style.left = left + 'px';
+        tag.style.right = 'auto';
+        tag.style.top = (hands - s.top - tag.offsetHeight + 3) + 'px';
+      }
+    }
+    stage.classList.add('is-laid-out');
+  }
+
+  function hop(doodle) {
+    if (document.documentElement.dataset.reduceMotion === 'true') return;
+    doodle.classList.remove('is-hopping');
+    void doodle.offsetWidth;           // restart the animation on repeat clicks
+    doodle.classList.add('is-hopping');
+  }
+
+  function init() {
+    var stage = document.querySelector('.hero-stage');
+    if (!stage) return;
+    render(stage);
+    var tags = window.PortfolioApp && window.PortfolioApp.initDraggableTags(stage);
+
+    var raf = 0;
+    function relayout() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function () {
+        layout(stage);
+        if (tags && tags.reclamp) tags.reclamp();
+      });
+    }
+    layout(stage);
+    if (document.fonts) {
+      if (document.fonts.ready) document.fonts.ready.then(relayout);
+      if (document.fonts.load) document.fonts.load('800 1em "Barlow Condensed"').then(relayout, function () {});
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', relayout);
+    }
+    if (window.ResizeObserver) new ResizeObserver(relayout).observe(stage);
+    window.addEventListener('resize', relayout);
+    window.addEventListener('load', relayout);
+
+    var doodle = stage.querySelector('[data-doodle-me]');
+    if (doodle) {
+      doodle.addEventListener('click', function () { hop(doodle); });
+      doodle.addEventListener('animationend', function (e) {
+        if (e.target.classList.contains('doodle-me__art')) doodle.classList.remove('is-hopping');
+      });
+    }
+  }
+
+  return { init: init, layout: function () { var s = document.querySelector('.hero-stage'); if (s) layout(s); } };
+})();
 
 /* ==== PAGE: HOME END ==== */
 
