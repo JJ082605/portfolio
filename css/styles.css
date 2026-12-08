@@ -92,11 +92,16 @@ ul, ol { padding-left: 1.25em; }
 h1, h2, h3, h4 { margin: 0 0 .5em; line-height: 1.15; font-weight: 700; }
 p { margin: 0 0 1em; }
 
+/* Focus ring: ink in light mode (accent is only ~2:1 on the cream page),
+   accent in dark mode (~8.6:1), and ink on the orange footer in both. */
 :focus-visible {
-  outline: 2.5px solid var(--accent);
+  outline: 2.5px solid var(--ink);
   outline-offset: 3px;
   border-radius: 4px;
 }
+[data-theme="dark"] :focus-visible { outline-color: var(--accent); }
+.site-footer :focus-visible,
+[data-theme="dark"] .site-footer :focus-visible { outline-color: var(--on-accent); }
 
 ::selection { background: var(--accent); color: var(--on-accent); }
 
@@ -347,6 +352,10 @@ p { margin: 0 0 1em; }
 }
 
 .switch[aria-checked="true"] .switch__track { background: var(--ink); }
+/* Dark off-state: 18% ink is only ~1.8:1 on the surface; 40% is ~3.7:1. */
+[data-theme="dark"] .switch[aria-checked="false"] .switch__track {
+  background: color-mix(in srgb, var(--ink) 40%, var(--surface));
+}
 .switch[aria-checked="true"] .switch__thumb { transform: translateX(11px); box-shadow: none; }
 
 /* ---------- 6. Buttons + pills ---------- */
@@ -477,6 +486,10 @@ p { margin: 0 0 1em; }
 .copy-pill:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #141413; }
 .copy-pill:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #141413; }
 .copy-pill svg { width: 15px; height: 15px; flex: none; }
+/* A long address truncates instead of pushing the icon out of the pill;
+   the full address stays in the button's title and accessible name. */
+.copy-pill { max-width: 100%; }
+.copy-pill [data-copy-label] { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 .is-copied { pointer-events: none; }
 
@@ -589,9 +602,9 @@ p { margin: 0 0 1em; }
 
 /* Upcoming (incoming) entry: grayed-out content, dashed hollow node, and a
    small "Incoming" pill. Markup: li.timeline__item.is-upcoming, with
-   <span class="timeline__badge">Incoming</span> placed inside .timeline__head
-   (e.g. inside or right after h3.timeline__role). The badge stays full
-   strength; everything else is dimmed. */
+   <span class="timeline__badge">Incoming</span> inside h2.timeline__role.
+   One dimming layer only: solid --muted text, no opacity (muted on the page
+   is >= 6.7:1 in both themes). The badge and stack pills stay full strength. */
 .timeline__item.is-upcoming .timeline__node {
   background: var(--bg);
   border-style: dashed;
@@ -599,11 +612,8 @@ p { margin: 0 0 1em; }
 }
 .timeline__item.is-upcoming .timeline__role,
 .timeline__item.is-upcoming .timeline__meta,
-.timeline__item.is-upcoming .timeline__bullets,
-.timeline__item.is-upcoming .pill-list {
-  opacity: .6;
-}
-.timeline__item.is-upcoming .timeline__role { color: var(--muted); }
+.timeline__item.is-upcoming .timeline__bullets { color: var(--muted); }
+.timeline__item.is-upcoming .timeline__badge { color: var(--ink); }
 
 .timeline__badge {
   display: inline-flex;
@@ -1116,15 +1126,6 @@ body.page-home {
 .xp__company:hover { color: var(--accent); }
 .xp-timeline .pill-list { margin-top: 4px; }
 
-/* Upcoming entry: grayed, not faded. Overrides the shared .6 opacity
-   (muted at .6 fell to ~2.9:1) with solid --muted text (>= 6:1 both themes). */
-.xp-timeline .timeline__item.is-upcoming .timeline__role,
-.xp-timeline .timeline__item.is-upcoming .timeline__meta,
-.xp-timeline .timeline__item.is-upcoming .timeline__bullets,
-.xp-timeline .timeline__item.is-upcoming .pill-list { opacity: 1; }
-.xp-timeline .timeline__item.is-upcoming .timeline__role,
-.xp-timeline .timeline__item.is-upcoming .timeline__bullets { color: var(--muted); }
-.xp-timeline .timeline__item.is-upcoming .timeline__badge { color: var(--ink); }
 
 .xp-edu { overflow: hidden; }
 .xp-edu .section-title { margin-bottom: .7em; }
@@ -1325,5 +1326,6 @@ body.page-home {
 @media (max-width: 600px) {
   .contact__hand { position: static; display: block; transform: rotate(-3deg); margin: 0 0 12px; }
   .contact__pill { font-size: .9375rem; padding: 11px 16px; white-space: normal; text-align: left; }
+  .contact__pill [data-copy-label] { overflow-wrap: anywhere; }
 }
 /* ==== PAGE: ABOUT + CONTACT END ==== */
