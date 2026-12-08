@@ -117,7 +117,7 @@ window.PORTFOLIO_DATA = {
       },
       stack: ['TypeScript', 'Python', 'PostgreSQL'],
       github: 'https://github.com/JJ082605/Sappy',
-      live: 'https://ten-zeta-31.vercel.app'
+      live: ''
     },
     {
       id: 'people-counter',
