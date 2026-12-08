@@ -273,6 +273,8 @@ p { margin: 0 0 1em; }
   border-radius: var(--radius-pill);
 }
 
+.nav__scroll { display: contents; }   /* a real scroller only on phones */
+
 .nav__link,
 .nav__resume {
   display: inline-flex;
@@ -384,7 +386,8 @@ p { margin: 0 0 1em; }
 }
 
 /* ---------- 5. Header toggles (Reduce Motion, Dark Mode) ---------- */
-/* Small square ink buttons like the mockups' header squares. The hint under
+/* Small square ink buttons like the mockups' header squares; at >=1024px they
+   widen to icon + label (as in home.png) at the same height. The hint under
    each is decorative Caveat copy; state lives in aria-pressed. */
 .tog {
   position: relative;
@@ -412,6 +415,21 @@ p { margin: 0 0 1em; }
 .tog[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
 
 .tog__icon { grid-area: 1 / 1; width: 20px; height: 20px; }
+.tog__label {
+  display: none;
+  grid-area: 1 / 2;
+  flex: none;
+  font-family: var(--font-body);
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .tog { display: inline-flex; flex: none; align-items: center; width: auto; gap: 7px; padding: 0 13px 0 10px; border-radius: var(--radius-pill); }
+  .tog__icon { flex: none; }
+  .tog__label { display: block; }
+}
 .tog__icon--on,
 .tog[aria-pressed="true"] .tog__icon--off { display: none; }
 .tog[aria-pressed="true"] .tog__icon--on { display: block; }
@@ -938,6 +956,14 @@ p { margin: 0 0 1em; }
 @media (max-width: 1240px) {
   .nav__wordmark { display: none; }
 }
+/* Labeled toggles outgrow an equal 1fr side column here: let the sides size to
+   content and center the pill bar in the space between. */
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .nav { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .nav__pills { justify-self: center; }
+}
+/* Home: the hero already says the name and title, so the brand is just JJ. */
+.page-home .nav__wordmark { display: none; }
 
 @media (max-width: 900px) {
   :root { --header-h: auto; }
@@ -965,25 +991,85 @@ p { margin: 0 0 1em; }
 @media (max-width: 600px) {
   body { font-size: .9375rem; }
 
-  .nav { padding-block: 12px; }
-  .nav__mono { width: 40px; height: 40px; font-size: 1.375rem; }
-  .nav__pills {
-    width: 100%;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    padding: 4px;
-    gap: 0;
+  /* One row: JJ | scrollable pill bar (Resume pinned at its end) | toggles. */
+  .nav {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand pills toggles";
+    column-gap: 8px;
+    padding-block: 8px;
   }
+  .nav__mono { width: 40px; height: 40px; font-size: 1.375rem; }
+  .nav__toggles { gap: 7px; }
+  .nav__pills {
+    position: relative;
+    justify-self: stretch;
+    min-width: 0;
+    flex-wrap: nowrap;
+    padding: 3px;
+    gap: 2px;
+  }
+  .nav__scroll {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 24px;   /* snapped pills clear the edge fade */
+    scrollbar-width: none;
+    border-radius: var(--radius-pill);
+  }
+  .nav__scroll::-webkit-scrollbar { display: none; }
+  .nav__scroll > * { flex: none; scroll-snap-align: start; }
   .nav__link,
-  .nav__resume { min-height: 44px; padding: 6px 6px; font-size: .75rem; flex: 0 0 auto; }
-  .nav__resume { margin-left: 0; gap: 3px; }
+  .nav__resume { min-height: 44px; padding: 6px 10px; font-size: .8125rem; flex: 0 0 auto; }
+  .nav__resume { position: relative; margin-left: 0; gap: 3px; padding-inline: 10px 9px; }
   .nav__arrow { width: 12px; height: 12px; }
+  /* Edge fades: there is more pill bar past this edge. */
+  .nav__pills::before,
+  .nav__resume::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    width: 22px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+  }
+  .nav__pills::before {
+    left: 3px;
+    z-index: 1;
+    border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+    background: linear-gradient(to right, var(--surface) 25%, transparent);
+  }
+  .nav__resume::before {
+    right: calc(100% + 2px);
+    background: linear-gradient(to left, var(--surface) 25%, transparent);
+  }
+  .nav__pills:is([data-more="start"], [data-more="both"])::before,
+  .nav__pills:is([data-more="end"], [data-more="both"]) .nav__resume::before { opacity: 1; }
+  [data-reduce-motion="true"] .nav__pills::before,
+  [data-reduce-motion="true"] .nav__resume::before { transition: none; }
   /* Tap-only on phones: the caret opens the sub-pages, Hardware indented. */
   .nav__group > .nav__link { padding-right: 2px; }
-  .nav__caret { width: 22px; height: 44px; margin-right: 0; }
+  .nav__caret { width: 26px; height: 44px; margin-right: 2px; }
+  .nav__caret::after { inset: 0; }
   .nav__menu { min-width: 156px; }
+  /* Placed by JS under the caret, outside the scroller's clip. */
+  .nav__menu.is-fixed { position: fixed; z-index: 40; }
+  .nav__menu.is-fixed::before { display: none; }
   .nav__menu-link { min-height: 44px; }
   .nav__menu-link--sub { margin-left: 14px; }
+  @media (max-width: 360px) {
+    .nav { column-gap: 6px; }
+    .nav__mono { width: 36px; height: 36px; font-size: 1.25rem; }
+    .nav__toggles { gap: 6px; }
+    .tog { width: 34px; height: 34px; }   /* ::after keeps a 42px+ hit area */
+    .tog::after { inset: -5px; }
+  }
 
   .btn { padding: 10px 18px; font-size: .9375rem; }
 
@@ -998,8 +1084,9 @@ p { margin: 0 0 1em; }
 }
 
 @media (max-width: 360px) {
-  .nav__link,
-  .nav__resume { padding: 5px 4px; font-size: .6875rem; }
+  .nav__link { padding-inline: 8px; }
+  .nav__arrow { display: none; }
+}
   .nav__arrow { display: none; }
 }
 
@@ -1445,7 +1532,19 @@ body.page-home {
   .xp-timeline .timeline__head { grid-template-columns: minmax(0, 1fr); }
   .xp-timeline .timeline__meta { justify-self: start; text-align: left; white-space: normal; }
   .xp-timeline .timeline__meta .timeline__badge { display: inline-flex; margin: 0 0 0 8px; }
-  .proj-filters { gap: 8px; }
+  /* One scrollable chip row instead of wrapping; bleeds to the screen edges. */
+  .proj-filters {
+    gap: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter) 8px;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .proj-filters::-webkit-scrollbar { display: none; }
+  .proj-filters > * { flex: none; scroll-snap-align: start; }
   .proj-filters .filter-pill { padding: 6px 14px; font-size: .875rem; }
   .proj-card__media { aspect-ratio: 16 / 7.5; padding: 10px; }
   .xp-head .btn { width: 100%; justify-content: center; }
