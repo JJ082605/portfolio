@@ -915,7 +915,86 @@ p { margin: 0 0 1em; }
 /* ==== PAGE: PROJECTS + EXPERIENCE START (Task 3 — projects.html, experience.html) ==== */
 /* Only Task 3 edits between these markers. */
 
+/* --- Projects --- */
+.proj-head { align-items: flex-end; }
+.proj-filters { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 4px; }
 
+.proj-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.6vw, 32px);
+}
+.proj-card {
+  display: flex;
+  flex-direction: column;
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease), box-shadow var(--dur) var(--ease);
+}
+.proj-card.is-out { opacity: 0; transform: translateY(6px) scale(.985); }
+.proj-card[hidden] { display: none; }
+.proj-card__media { aspect-ratio: 16 / 6; padding: 14px 18px; }
+.proj-card .card__body { display: flex; flex-direction: column; flex: 1; }
+.proj-card .card__links { margin-top: auto; padding-top: 18px; }
+.proj-card .card__links .link-arrow:only-child { margin-right: auto; }
+.proj-card__live { margin-left: auto; }
+.proj-card .card__text { max-width: 62ch; }
+
+/* --- Experience --- */
+.xp-head { align-items: center; margin-bottom: clamp(20px, 3vw, 32px); }
+.xp-rule { margin-bottom: clamp(32px, 4.5vw, 52px); }
+.xp-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 370px);
+  gap: clamp(32px, 4vw, 56px);
+  align-items: start;
+}
+.xp-timeline .timeline__role { font-weight: 700; }
+.xp__company { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.xp__company:hover { color: var(--accent); }
+.xp-timeline .pill-list { margin-top: 4px; }
+
+/* Upcoming entry: grayed, not faded. Overrides the shared .6 opacity
+   (muted at .6 fell to ~2.9:1) with solid --muted text (>= 6:1 both themes). */
+.xp-timeline .timeline__item.is-upcoming .timeline__role,
+.xp-timeline .timeline__item.is-upcoming .timeline__meta,
+.xp-timeline .timeline__item.is-upcoming .timeline__bullets,
+.xp-timeline .timeline__item.is-upcoming .pill-list { opacity: 1; }
+.xp-timeline .timeline__item.is-upcoming .timeline__role,
+.xp-timeline .timeline__item.is-upcoming .timeline__bullets { color: var(--muted); }
+.xp-timeline .timeline__item.is-upcoming .timeline__badge { color: var(--ink); }
+
+.xp-edu { overflow: hidden; }
+.xp-edu .section-title { margin-bottom: .7em; }
+.xp-edu .edu-card__degree { margin-bottom: 20px; }
+.xp-edu .edu-card__label--gap { margin-top: 22px; }
+.edu-awards { margin: 0; padding-left: 1.1em; font-size: .9375rem; }
+.edu-awards li { margin-bottom: 4px; }
+.xp-edu .edu-card__status { padding-right: 76px; min-height: 72px; align-items: center; flex-wrap: nowrap; gap: 8px; }
+.xp-edu .edu-card__status > span:last-of-type { flex: 1; min-width: 0; }
+.xp-edu .edu-card__status .status-dot { align-self: center; }
+.edu-stamp {
+  position: absolute;
+  right: 0; top: 50%;
+  width: 66px; height: 66px;
+  transform: translateY(-45%) rotate(-12deg);
+}
+
+@media (max-width: 900px) {
+  .xp-layout { grid-template-columns: minmax(0, 1fr); }
+  .xp-edu { max-width: 560px; }
+}
+@media (max-width: 760px) {
+  .proj-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .proj-filters { gap: 8px; }
+  .proj-filters .filter-pill { padding: 6px 14px; font-size: .875rem; }
+  .proj-card__media { aspect-ratio: 16 / 7.5; padding: 10px; }
+  .xp-head .btn { width: 100%; justify-content: center; }
+  .xp-edu { padding: 22px 18px 18px; }
+}
 
 /* ==== PAGE: PROJECTS + EXPERIENCE END ==== */
 
