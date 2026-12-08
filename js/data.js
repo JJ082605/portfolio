@@ -340,6 +340,18 @@ window.PORTFOLIO_DATA = {
     // STATUS line reads profile.status (single source).
   },
 
+  // Home "fridge notes" under the hero. Casual and personal on purpose (owner:
+  // not resume-style). icon: 'tape' | 'note' | 'mountain' | 'cans'; href optional.
+  // live: 'listening' -> text is replaced by the top 3 Libre.fm artists of the
+  // week from data/listening.json (updated daily by a GitHub Action); the text
+  // here is the fallback when that file is missing, empty, invalid or older than 14 days.
+  homeNotes: [
+    { label: 'building rn', text: 'RoomScale: rooms from tape-measure numbers', href: 'projects.html', icon: 'tape' },
+    { label: 'on repeat', text: 'ITZY & BABYMONSTER, both, always', icon: 'note', live: 'listening' },
+    { label: 'weekends', text: 'Out skiing', icon: 'mountain' },
+    { label: 'fuel', text: 'Monster + coffee (yes, at the same time)', icon: 'cans' }
+  ],
+
   about: {
     bio: [
       "Hi, I'm Joseph, a Computer Engineering & Computer Science student at Northeastern University on a full merit scholarship. At Tokyo Electron I built a distributed web crawler, Python data pipelines and a real-time Bluetooth image-streaming system.",
