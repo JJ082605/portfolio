@@ -1327,3 +1327,24 @@ body.page-home {
   .contact__pill { font-size: .9375rem; padding: 11px 16px; white-space: normal; text-align: left; }
 }
 /* ==== PAGE: ABOUT + CONTACT END ==== */
+
+/* ==== PAGE: HARDWARE START (feat/hardware-page — hardware.html + the projects.html cross-link) ==== */
+/* Only the hardware page edits between these markers. Cards reuse .proj-grid / .proj-card. */
+.hw-head { align-items: flex-end; }
+.hw-intro { margin: .9rem 0 0; color: var(--muted); font-size: .9375rem; max-width: 62ch; }
+.hw-intro a { white-space: nowrap; }
+.hw-intro a, .hw-crosslink a { color: var(--ink); font-weight: 700; text-underline-offset: 3px; }
+.hw-intro a:hover, .hw-crosslink a:hover { color: var(--accent); }
+.hw-card__meta {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--muted);
+  margin: 0 0 .7em;
+}
+/* Quiet text link under the Projects grid: muted, small, no button chrome. */
+.hw-crosslink {
+  margin: clamp(28px, 4vw, 44px) 0 0;
+  font-size: .875rem;
+  color: var(--muted);
+}
+/* ==== PAGE: HARDWARE END ==== */

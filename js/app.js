@@ -998,3 +998,137 @@ window.PortfolioPages.home = (function () {
   window.PortfolioPages.contact = { init: initContact, buildMailto: buildMailto, validate: validate };
 })();
 /* ==== PAGE: ABOUT + CONTACT END ==== */
+
+/* ==== PAGE: HARDWARE START (feat/hardware-page — hardware.html) ==== */
+/* Only the hardware page edits between these markers. Reuses the shared
+   .proj-card / .card markup so it reads as the quieter sibling of Projects. */
+(function () {
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+
+  /* ---- Line-art previews: same 400x150 viewBox + ink style as Projects ---- */
+  var T = 'font-family="JetBrains Mono, monospace" fill="currentColor" stroke="none"';
+  var T_ON_ACCENT = 'font-family="JetBrains Mono, monospace" fill="#141413" stroke="none"';
+  function svg(inner, label) {
+    return '<svg viewBox="0 0 400 150" role="img" aria-label="' + esc(label) + '" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  }
+  // IC package with pins on the top and bottom edges.
+  function chip(x, y, w, h, label, accent) {
+    var s = '';
+    var n = Math.max(2, Math.floor(w / 10));
+    for (var i = 0; i < n; i++) {
+      var px = x + (w / (n + 1)) * (i + 1);
+      s += '<path d="M' + px + ' ' + (y - 5) + 'v5M' + px + ' ' + (y + h) + 'v5"/>';
+    }
+    s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="2" fill="' + (accent ? 'var(--accent)' : 'var(--surface)') + '"/>';
+    s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 3) + '" ' + (accent ? T_ON_ACCENT : T) + ' font-size="7.5" text-anchor="middle">' + label + '</text>';
+    return s;
+  }
+  function hole(cx, cy) { return '<circle cx="' + cx + '" cy="' + cy + '" r="3.5"/>'; }
+
+  var PREVIEWS = {
+    // Board with an analog input feeding the ADC, traces to a Bluetooth module, radio arcs out to the car.
+    'comms-board': function () {
+      var s = '<rect x="70" y="18" width="220" height="114" rx="6" fill="var(--surface)"/>';
+      s += hole(82, 30) + hole(278, 30) + hole(82, 120) + hole(278, 120);
+      // analog signal entering from the left edge
+      s += '<path d="M14 75c6-14 10-14 14 0s8 14 14 0 8-14 14 0" stroke-width="1.5"/>';
+      s += '<text x="36" y="56" ' + T + ' font-size="6.5" text-anchor="middle">ANALOG IN</text>';
+      s += '<path d="M56 75h44"/><circle cx="100" cy="75" r="2" fill="currentColor"/>';
+      s += chip(104, 60, 50, 30, 'ADC');
+      // traces with 45-degree bends
+      s += '<path d="M154 68h22l8-8h30"/><path d="M154 75h60"/><path d="M154 82h22l8 8h30"/>';
+      s += '<circle cx="176" cy="68" r="1.8" fill="currentColor"/><circle cx="176" cy="82" r="1.8" fill="currentColor"/>';
+      s += chip(214, 56, 54, 38, 'BT', true);
+      // antenna meander on the module edge
+      s += '<path d="M268 62h8v6h-6v6h6v6h-6v6h6" />';
+      s += '<path d="M104 112h70M104 118h48" opacity=".35"/>';
+      // radio arcs to the car
+      s += '<path d="M300 62c6 4 6 22 0 26M308 56c10 7 10 31 0 38M316 50c14 10 14 40 0 50" opacity=".8"/>';
+      s += '<text x="356" y="72" ' + T + ' font-size="7" text-anchor="middle">TEAM</text><text x="356" y="82" ' + T + ' font-size="7" text-anchor="middle">EV</text>';
+      return svg(s, 'Circuit board diagram: an analog signal enters an ADC, traces run to a Bluetooth module, and radio waves go out to the team EV');
+    },
+    // Three board tiles joined without solder, beside an exploded lamination stack.
+    'modular-pcb': function () {
+      var s = '';
+      function tile(x, y, accent) {
+        var t = '<rect x="' + x + '" y="' + y + '" width="62" height="62" rx="4" fill="' + (accent ? 'var(--accent)' : 'var(--surface)') + '"/>';
+        t += '<path d="M' + (x + 12) + ' ' + (y + 18) + 'h18l8 8v18M' + (x + 12) + ' ' + (y + 44) + 'h14"' + (accent ? ' stroke="#141413"' : '') + '/>';
+        t += '<circle cx="' + (x + 12) + '" cy="' + (y + 18) + '" r="2.5"' + (accent ? ' stroke="#141413"' : '') + '/><circle cx="' + (x + 38) + '" cy="' + (y + 44) + '" r="2.5"' + (accent ? ' stroke="#141413"' : '') + '/>';
+        return t;
+      }
+      s += tile(20, 30) + tile(90, 30, true) + tile(160, 30);
+      // tabs bridging the gaps (solder-free)
+      s += '<path d="M82 52h8v18h-8M152 52h8v18h-8" fill="var(--surface)"/>';
+      s += '<text x="121" y="112" ' + T + ' font-size="6.5" text-anchor="middle">SOLDER-FREE JOINTS</text>';
+      s += '<path d="M86 104v-8M156 104v-8" opacity=".6"/>';
+      // exploded lamination stack
+      var layers = ['LAMINATE', 'TRACES', 'SUBSTRATE', 'LAMINATE'];
+      layers.forEach(function (name, i) {
+        var y = 26 + i * 24;
+        s += '<path d="M262 ' + (y + 8) + 'l20-8h96l-20 8z" fill="var(--surface)"' + (i === 1 ? ' stroke="var(--accent)" stroke-width="1.6"' : '') + '/>';
+        s += '<text x="322" y="' + (y + 18) + '" ' + T + ' font-size="6.5" text-anchor="middle">' + name + '</text>';
+      });
+      s += '<path d="M248 30v84" stroke-dasharray="3 3"/><path d="M244 110l4 6 4-6"/>';
+      s += '<text x="322" y="136" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">recyclable board</text>';
+      return svg(s, 'Three modular circuit board tiles joined without solder, beside an exploded lamination layer stack');
+    },
+    // Small wheeled robot next to a phone running the control app.
+    robot: function () {
+      var s = '';
+      // robot
+      s += '<rect x="56" y="58" width="104" height="50" rx="6" fill="var(--surface)"/>';
+      s += '<rect x="72" y="40" width="40" height="18" rx="3" fill="var(--surface)"/><circle cx="84" cy="49" r="4"/><circle cx="100" cy="49" r="4"/>';
+      s += '<path d="M92 40V26"/><circle cx="92" cy="23" r="3" fill="var(--accent)"/>';
+      s += '<circle cx="80" cy="112" r="14" fill="var(--surface)"/><circle cx="80" cy="112" r="4"/>';
+      s += '<circle cx="136" cy="112" r="14" fill="var(--surface)"/><circle cx="136" cy="112" r="4"/>';
+      s += '<path d="M70 72h40M70 82h28" opacity=".5"/>';
+      s += '<path d="M160 70h14l6 6" /><path d="M186 70c4 4 4 10 0 14" opacity=".7"/>';
+      // dashed link to the phone
+      s += '<path d="M196 76h56" stroke-dasharray="3 3"/>';
+      // phone with app
+      s += '<rect x="258" y="14" width="66" height="122" rx="8" fill="var(--surface)"/><path d="M282 22h18"/>';
+      s += '<rect x="268" y="32" width="46" height="16" rx="2"/><text x="291" y="43" ' + T + ' font-size="6.5" text-anchor="middle">CONTROL</text>';
+      s += '<path d="M291 60l8 9h-16z" fill="var(--accent)" stroke="var(--accent)"/>';
+      s += '<path d="M291 98l8-9h-16z"/><path d="M272 79l9-8v16zM310 79l-9-8v16z"/>';
+      s += '<rect x="268" y="108" width="46" height="16" rx="2"/><text x="291" y="119" ' + T + ' font-size="6" text-anchor="middle">中 / EN / 日</text>';
+      s += '<text x="108" y="142" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">RoboRAVE bot</text>';
+      return svg(s, 'Line drawing of a small wheeled robot linked to a phone running a control app');
+    }
+  };
+
+  function cardHtml(p) {
+    var draw = PREVIEWS[p.preview];
+    var stack = (p.stack && p.stack.length) ? '<ul class="tag-list">' + p.stack.map(function (t) {
+      return '<li class="tag">' + esc(t) + '</li>';
+    }).join('') + '</ul>' : '';
+    var link = p.github ? '<div class="card__links"><a class="link-arrow" href="' + esc(p.github) + '" target="_blank" rel="noopener">GitHub ' +
+      '<span aria-hidden="true">→</span><span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a></div>' : '';
+    return '<li class="card card--lift proj-card hw-card">' +
+      '<div class="card__media grid-paper proj-card__media">' + (draw ? draw() : '') + '</div>' +
+      '<div class="card__body"><h2 class="card__title">' + esc(p.title) + '</h2>' +
+      (p.meta ? '<p class="hw-card__meta">' + esc(p.meta) + '</p>' : '') +
+      '<p class="card__text">' + esc(p.description) + '</p>' + stack + link + '</div></li>';
+  }
+
+  function initHardware() {
+    var D = window.PORTFOLIO_DATA || {};
+    var items = D.hardware || [];
+    var name = (D.profile || {}).name;
+    if (name) document.title = 'Hardware — ' + name;
+    var grid = document.getElementById('hardware-grid');
+    if (grid) grid.innerHTML = items.map(cardHtml).join('');
+  }
+
+  window.PortfolioPages.hardware = { init: function () { ready(initHardware); }, previews: PREVIEWS };
+})();
+
+/* ==== PAGE: HARDWARE END ==== */
