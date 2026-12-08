@@ -579,9 +579,13 @@ window.PortfolioPages.home = (function () {
     var status = stage.querySelector('[data-hero-status]');
     if (status) {
       status.textContent = '';
-      [P.tagline, P.status].filter(Boolean).forEach(function (part, i) {
-        if (i) status.appendChild(el('span', 'hero-status__sep', ' · ')).setAttribute('aria-hidden', 'true');
-        status.appendChild(el('span', 'hero-status__part', part));
+      var cut = (P.status || '').indexOf(' \u00b7 ');
+      var parts = [P.tagline];
+      if (cut > -1) parts.push(P.status.slice(0, cut), P.status.slice(cut + 3));
+      else parts.push(P.status);
+      parts.filter(Boolean).forEach(function (part, i) {
+        if (i) status.appendChild(el('span', 'hero-status__sep', ' \u00b7 ')).setAttribute('aria-hidden', 'true');
+        status.appendChild(el('span', 'hero-status__part' + (cut > -1 && i === 1 ? ' hero-status__part--key' : ''), part));
       });
     }
 
