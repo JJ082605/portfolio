@@ -1370,6 +1370,45 @@ body.page-home {
 }
 
 
+
+/* Hero CTAs as post-it notes, same paper + tape as the fridge notes below.
+   Still real buttons: hover straightens and lifts, focus ring stays visible. */
+.hero-actions { gap: 22px 26px; }
+.hero-actions .btn {
+  --tilt: -2deg;
+  position: relative;
+  padding: 14px 22px 11px;
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1;
+  transform: rotate(var(--tilt));
+}
+.hero-actions .btn:nth-child(2) { --tilt: 1.5deg; }
+.hero-actions .btn:nth-child(3) { --tilt: -1deg; }
+.hero-actions .btn--primary { background: var(--accent); color: #141413; }
+.hero-actions .btn::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 40px;
+  height: 15px;
+  transform: translateX(-50%) rotate(-5deg);
+  background: color-mix(in srgb, var(--accent) 42%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  pointer-events: none;
+}
+.hero-actions .btn--primary::before { background: rgba(255, 255, 255, .55); }
+.hero-actions .btn:nth-child(even)::before { transform: translateX(-50%) rotate(4deg); }
+.hero-actions .btn:hover { transform: rotate(0deg) translate(-2px, -2px); box-shadow: var(--shadow-lift); }
+.hero-actions .btn:active { transform: rotate(0deg) translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+@media (max-width: 480px) { .hero-actions .btn { font-size: 1.35rem; padding: 13px 18px 10px; } }
+
 /* Fridge notes under the hero: tilted paper scraps, taped on, casual copy. */
 .home-notes {
   width: 100%;
