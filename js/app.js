@@ -159,22 +159,34 @@
     var email = (data().profile || {}).email || '';
     var label = (buttonEl && buttonEl.querySelector('[data-copy-label]')) || buttonEl;
 
-    function flash(text) {
+    function restore() {
+      clearTimeout(label.__paTimer);
+      if (label.__paOriginal !== undefined) label.innerHTML = label.__paOriginal;
+      label.__paOriginal = undefined;
+      label.style.userSelect = label.style.webkitUserSelect = '';
+      if (buttonEl) buttonEl.classList.remove('is-copied');
+    }
+
+    function flash(text, sticky) {
       if (!label) return;
       if (label.__paOriginal === undefined) label.__paOriginal = label.innerHTML;
       clearTimeout(label.__paTimer);
       label.textContent = text;
       if (buttonEl) buttonEl.classList.add('is-copied');
-      label.__paTimer = setTimeout(function () {
-        label.innerHTML = label.__paOriginal;
-        label.__paOriginal = undefined;
-        if (buttonEl) buttonEl.classList.remove('is-copied');
-      }, 2000);
+      if (!sticky) { label.__paTimer = setTimeout(restore, 2000); return; }
+      // Copy failed: leave the address up, selected for a manual Ctrl/Cmd+C,
+      // until focus leaves the button.
+      label.style.userSelect = label.style.webkitUserSelect = 'text';
+      try { window.getSelection().selectAllChildren(label); } catch (e) { /* ignore */ }
+      if (buttonEl && !buttonEl.__paBlurBound) {
+        buttonEl.addEventListener('blur', function () { if (label.__paOriginal !== undefined) restore(); });
+        buttonEl.__paBlurBound = true;
+      }
     }
 
     function done(ok) {
       if (ok) { flash('Copied! ✓'); announce('Email address copied to clipboard'); }
-      else { flash(email); announce('Copy failed. Email is ' + email); }
+      else { flash(email, true); announce('Copy failed. Email is ' + email + '. It is selected, so you can copy it yourself.'); }
       return ok;
     }
 
@@ -289,6 +301,8 @@
       tag.style.setProperty('--dx', dx + 'px');
       tag.style.setProperty('--dy', dy + 'px');
     }
+    // container.tags-moved (user moved a tag) drives the optional visible reset
+    function moved() { container.classList.add('tags-moved'); }
 
     // Allowed offset range so the tag's box stays inside the container.
     function bounds(tag) {
@@ -301,11 +315,16 @@
     }
     function clamp(v, lo, hi) { return Math.min(Math.max(v, lo), Math.max(lo, hi)); }
 
-    function reset() { tags.forEach(function (t) { set(t, 0, 0); }); }
+    function reset() {
+      tags.forEach(function (t) { set(t, 0, 0); });
+      container.classList.remove('tags-moved');
+    }
 
     // Pull any tag that ended up outside back in (hero resized / reflowed).
     function reclamp() {
       tags.forEach(function (t) {
+        // tags at rest belong to the page layout; only pull back moved ones
+        if (!get(t, '--dx') && !get(t, '--dy')) return;
         var b = bounds(t);
         set(t, clamp(get(t, '--dx'), b.minX, b.maxX), clamp(get(t, '--dy'), b.minY, b.maxY));
       });
@@ -325,7 +344,7 @@
       hint = document.createElement('span');
       hint.className = 'sr-only';
       hint.id = 'pa-tag-hint-' + (++tagHintSeq);
-      hint.textContent = 'Arrow keys move the tag. Escape or double-click resets all tags.';
+      hint.textContent = 'Enter or Space picks the tag up or puts it down. Arrow keys move it. Escape or double-click puts all tags back.';
       container.appendChild(hint);
     }
 
@@ -337,6 +356,9 @@
       if (!tag.hasAttribute('tabindex')) tag.setAttribute('tabindex', '0');
       tag.setAttribute('aria-roledescription', 'draggable tag');
       tag.setAttribute('aria-describedby', hint.id);
+      tag.setAttribute('aria-pressed', 'false');   // pressed = picked up (keyboard)
+      function lift(on) { tag.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      tag.addEventListener('blur', function () { lift(false); });
 
       tag.addEventListener('pointerdown', function (e) {
         if (e.button !== undefined && e.button !== 0) return;
@@ -353,6 +375,7 @@
         set(tag,
           clamp(drag.dx + e.clientX - drag.x, b.minX, b.maxX),
           clamp(drag.dy + e.clientY - drag.y, b.minY, b.maxY));
+        moved();
       });
 
       function end(e) {
@@ -372,13 +395,19 @@
         else if (e.key === 'ArrowRight') mx = STEP;
         else if (e.key === 'ArrowUp') my = -STEP;
         else if (e.key === 'ArrowDown') my = STEP;
-        else if (e.key === 'Escape') { reset(); return; }
+        else if (e.key === 'Escape') { lift(false); reset(); return; }
+        else if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          if (!e.repeat) lift(tag.getAttribute('aria-pressed') !== 'true');
+          return;
+        }
         else return;
         e.preventDefault();
         var b = bounds(tag);
         set(tag,
           clamp(get(tag, '--dx') + mx, b.minX, b.maxX),
           clamp(get(tag, '--dy') + my, b.minY, b.maxY));
+        moved();
       });
     });
 
