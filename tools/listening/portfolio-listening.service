@@ -1,0 +1,11 @@
+[Unit]
+Description=Update the portfolio listening note and push it to main
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/portfolio-listening
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:%h/.local/bin
+Nice=10
+TimeoutStartSec=120

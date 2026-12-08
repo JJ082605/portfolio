@@ -1,0 +1,38 @@
+# Listening note updater
+
+Libre.fm blocks GitHub-hosted runners (HTTP 403 via Cloudflare), so the Home
+"on repeat" note is refreshed from the owner's PC instead of GitHub Actions.
+
+`portfolio-listening.sh` keeps its own clone in
+`~/.local/share/portfolio-listening/repo` (never your working copies), resets it
+to `origin/main`, runs `LISTEN_USER=JJ1209 node scripts/update-listening.mjs`,
+and if `data/listening.json` changed, commits "Update listening note" and pushes
+to `main`. A `flock` lock stops two runs overlapping. The systemd user timer runs
+it 3 minutes after boot, then every 6 hours (catching up after sleep/off).
+
+## Install (fish, from the repo root)
+
+```fish
+install -Dm755 tools/listening/portfolio-listening.sh ~/.local/bin/portfolio-listening
+install -Dm644 -t ~/.config/systemd/user tools/listening/portfolio-listening.service tools/listening/portfolio-listening.timer
+systemctl --user daemon-reload
+systemctl --user enable --now portfolio-listening.timer
+```
+
+Run once by hand: `systemctl --user start portfolio-listening.service`
+
+## Logs and status
+
+```fish
+journalctl --user -u portfolio-listening
+systemctl --user list-timers portfolio-listening.timer
+```
+
+## Uninstall
+
+```fish
+systemctl --user disable --now portfolio-listening.timer
+rm ~/.local/bin/portfolio-listening ~/.config/systemd/user/portfolio-listening.service ~/.config/systemd/user/portfolio-listening.timer
+systemctl --user daemon-reload
+rm -r ~/.local/share/portfolio-listening
+```
