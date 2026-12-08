@@ -200,9 +200,9 @@ window.PORTFOLIO_DATA = {
     {
       id: 'cmcb',
       org: 'Community Music Center of Boston (CMCB)',
-      role: 'Volunteer',
+      role: 'Event volunteer',
       location: 'Boston, MA',
-      summary: 'Volunteer with CMCB, a Boston arts-education nonprofit founded in 1910 that makes music education accessible across the city.',
+      summary: 'Help run events at the Community Music Center of Boston, a music-education nonprofit founded in 1910: setup, cleanup and whatever else the day needs.',
       link: 'https://cmcb.org/'
     },
     {
@@ -210,7 +210,7 @@ window.PORTFOLIO_DATA = {
       org: 'FirstByte',
       role: 'Volunteer coding instructor',
       location: 'Boston',
-      summary: 'Teaches beginner coding to 20+ Boston students.'
+      summary: 'Teach beginner coding to 20+ Boston students.'
     }
   ],
 
