@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Experience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Caveat:wght@700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- synchronous, in <head>: app.js sets data-theme / data-reduce-motion before first paint -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="main" class="page xp-page">
+    <div class="container">
+      <div class="page-head xp-head">
+        <h1 class="page-title">Experience</h1>
+        <a class="btn btn--primary" id="resume-btn" href="assets/resume.pdf" target="_blank" rel="noopener">Download Resume (PDF) <span aria-hidden="true">↗</span></a>
+      </div>
+      <hr class="rule xp-rule">
+      <div class="xp-layout">
+        <ol class="timeline xp-timeline" id="xp-timeline" aria-label="Work experience, newest first"></ol>
+        <aside class="edu-card xp-edu" id="edu-card" aria-label="Education"></aside>
+      </div>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script>PortfolioApp.initChrome('experience'); PortfolioPages.experience.init();</script>
+</body>
+</html>
