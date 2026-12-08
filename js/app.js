@@ -877,21 +877,26 @@ window.PortfolioPages.home = (function () {
     var state = x.upcoming ? '<span class="sr-only">(incoming role)</span>' : (x.current ? '<span class="sr-only">(current role)</span>' : '');
     return '<li class="' + cls + '"><span class="timeline__node" aria-hidden="true"></span>' +
       '<div class="timeline__head"><h2 class="timeline__role">' + esc(x.role) + ' @ ' + company +
-      (x.upcoming ? '<span class="timeline__badge">Incoming</span>' : '') + state + '</h2>' +
-      (meta ? '<span class="timeline__meta">' + meta + '</span>' : '') + '</div>' +
+      state + '</h2>' +
+      // Incoming pill sits under the date in the meta column, so the title stays on one line.
+      ((meta || x.upcoming) ? '<span class="timeline__meta">' +
+        meta + (x.upcoming ? '<span class="timeline__badge" aria-hidden="true">Incoming</span>' : '') + '</span>' : '') + '</div>' +
       (x.bullets && x.bullets.length ? '<ul class="timeline__bullets">' + x.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') +
       pills(x.stack, 'pill') + '</li>';
   }
 
-  var STAMP = '<svg class="edu-stamp" viewBox="0 0 80 80" aria-hidden="true">' +
+  // Stamp ring text comes from profile.stamp; textLength fits any short string to the ring.
+  function stampSvg(text) {
+    return '<svg class="edu-stamp" viewBox="0 0 80 80" aria-hidden="true">' +
     '<defs><path id="stamp-ring" d="M40 40m-26 0a26 26 0 1 1 52 0a26 26 0 1 1-52 0"/></defs>' +
     '<path d="M40 3l5 5 7-2 3 6 7 1v7l6 4-3 6 3 6-6 4v7l-7 1-3 6-7-2-5 5-5-5-7 2-3-6-7-1v-7l-6-4 3-6-3-6 6-4v-7l7-1 3-6 7 2z" ' +
     'transform="translate(0 2) scale(1 .95)" fill="var(--accent)" stroke="#141413" stroke-width="1.5" stroke-linejoin="round"/>' +
     '<circle cx="40" cy="40" r="20" fill="none" stroke="#141413" stroke-width="1" stroke-dasharray="2 2"/>' +
-    '<text font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="600" fill="#141413" letter-spacing=".5"><textPath href="#stamp-ring" startOffset="2%">OPEN TO WORK · OPEN TO WORK ·</textPath></text>' +
+    '<text font-family="JetBrains Mono, monospace" font-size="6.4" font-weight="600" fill="#141413"><textPath href="#stamp-ring" startOffset="2%" textLength="158" lengthAdjust="spacing">' + esc(text) + '</textPath></text>' +
     '<rect x="30" y="32" width="20" height="16" rx="2" fill="#141413"/><path d="M34 37l3 3-3 3M39 44h6" fill="none" stroke="#F59E42" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  }
 
-  function eduHtml(e, status) {
+  function eduHtml(e, status, stamp) {
     var degree = [e.degree, e.graduation].filter(Boolean).map(esc).join(' · ');
     var s = '<h2 class="section-title">Education</h2>' +
       '<p class="edu-card__school">' + esc(e.school) + '</p>' +
@@ -900,7 +905,7 @@ window.PortfolioPages.home = (function () {
     if (e.coursework && e.coursework.length) s += '<h3 class="edu-card__label">RELEVANT COURSEWORK</h3>' + pills(e.coursework, 'pill');
     if (e.awards && e.awards.length) s += '<h3 class="edu-card__label edu-card__label--gap">AWARDS</h3><ul class="edu-awards">' +
       e.awards.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>';
-    if (status) s += '<p class="edu-card__status"><span class="status-dot" aria-hidden="true"></span><strong>STATUS:</strong> <span>' + esc(status) + '</span>' + STAMP + '</p>';
+    if (status) s += '<p class="edu-card__status"><span class="status-dot" aria-hidden="true"></span><strong>STATUS:</strong> <span>' + esc(status) + '</span>' + (stamp ? stampSvg(stamp) : '') + '</p>';
     return s;
   }
 
@@ -911,7 +916,7 @@ window.PortfolioPages.home = (function () {
     var url = (D.profile || {}).resumeUrl;
     if (resume) { if (url) resume.href = safe(url); else resume.hidden = true; }
     document.getElementById('xp-timeline').innerHTML = (D.experience || []).map(entryHtml).join('');
-    if (D.education) document.getElementById('edu-card').innerHTML = eduHtml(D.education, (D.profile || {}).status);
+    if (D.education) document.getElementById('edu-card').innerHTML = eduHtml(D.education, (D.profile || {}).status, (D.profile || {}).stamp);
     // Compact education line near the top for narrow screens, where the full
     // card stacks after the whole timeline (CSS shows it only under 900px).
     var strip = document.getElementById('edu-strip'), e = D.education || {};
@@ -1183,7 +1188,8 @@ window.PortfolioPages.home = (function () {
 
       var lede = $('[data-contact-lede]');
       if (lede) lede.textContent = [p.status, p.location ? 'Based in ' + p.location + '.' : '']
-        .filter(Boolean).map(function (t) { return /[.!?]$/.test(t) ? t : t + '.'; }).join(' ');
+        .filter(Boolean).map(function (t) { return /[.!?]$/.test(t) ? t : t + '.'; }).join(' ')
+        .replace(/ · /g, '\u00a0· ');   // a wrapped line never starts with the separator
 
       var copy = $('[data-contact-copy]');
       if (copy) copy.innerHTML =
