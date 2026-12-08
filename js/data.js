@@ -222,7 +222,8 @@ window.PORTFOLIO_DATA = {
       org: 'FirstByte',
       role: 'Volunteer coding instructor',
       location: 'Boston, MA',
-      summary: 'Teach beginner coding to 20+ Boston students.'
+      summary: 'Teach beginner coding to 20+ Boston students.',
+      link: 'https://www.teachfirstbyte.com/'
     }
   ],
 
