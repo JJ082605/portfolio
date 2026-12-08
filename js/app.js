@@ -1534,36 +1534,15 @@ window.PortfolioPages.home = (function () {
     }
   };
 
-  // Real screenshot in the preview frame; width/height reserve space (no layout shift).
-  function shotHtml(img) {
-    return '<img class="proj-card__shot" src="' + esc(img.src) + '" alt="' + esc(img.alt || '') + '"' +
-      (img.width ? ' width="' + esc(img.width) + '"' : '') + (img.height ? ' height="' + esc(img.height) + '"' : '') +
-      ' loading="lazy" decoding="async" style="object-position:' + esc(img.position || 'left top') + '">';
-  }
-  // A screenshot that fails to load is swapped for the project's SVG drawing.
-  function useFallback(img) {
-    var media = img.parentNode, draw = PREVIEWS[media.dataset.preview];
-    media.classList.remove('proj-card__media--shot');
-    media.innerHTML = draw ? draw() : '';
-  }
-  function wireShots(root) {
-    root.querySelectorAll('img.proj-card__shot').forEach(function (img) {
-      if (img.complete && !img.naturalWidth && img.currentSrc) useFallback(img);
-      else img.addEventListener('error', function () { useFallback(img); }, { once: true });
-    });
-  }
-
   function cardHtml(p) {
     var draw = PREVIEWS[p.preview];
-    var img = p.image && p.image.src ? p.image : null;
     var stack = (p.stack && p.stack.length) ? '<ul class="tag-list">' + p.stack.map(function (t) {
       return '<li class="tag">' + esc(t) + '</li>';
     }).join('') + '</ul>' : '';
     var link = p.github ? '<div class="card__links"><a class="link-arrow" href="' + esc(window.PortfolioApp.safeHref(p.github)) + '" target="_blank" rel="noopener">GitHub ' +
       '<span aria-hidden="true">→</span><span class="sr-only"> (' + esc(p.title) + ', opens in new tab)</span></a></div>' : '';
     return '<li class="card card--lift proj-card hw-card">' +
-      '<div class="card__media grid-paper proj-card__media' + (img ? ' proj-card__media--shot' : '') + '" data-preview="' + esc(p.preview || '') + '">' +
-      (img ? shotHtml(img) : (draw ? draw() : '')) + '</div>' +
+      '<div class="card__media grid-paper proj-card__media">' + (draw ? draw() : '') + '</div>' +
       '<div class="card__body"><h2 class="card__title">' + esc(p.title) + '</h2>' +
       (p.meta ? '<p class="hw-card__meta">' + esc(p.meta) + '</p>' : '') +
       '<p class="card__text">' + esc(p.description) + '</p>' + stack + link + '</div></li>';

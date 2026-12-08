@@ -128,7 +128,7 @@ window.PORTFOLIO_DATA = {
       preview: 'latency',      // drawn as an occupancy-over-time chart
       image: {
         src: 'assets/projects/people-counter.webp',
-        alt: 'Street scene with YOLOv4 detection boxes drawn around each person and a running in/out count',
+        alt: 'Street scene with YOLOv4 detection boxes drawn around each person, faces blurred',
         width: 1120, height: 558, position: 'center'
       },
       stack: ['Java', 'YOLOv4', 'JavaCV'],

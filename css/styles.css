@@ -1297,6 +1297,8 @@ body.page-home {
   transform-origin: left top;
 }
 .proj-card:hover .proj-card__shot { transform: scale(1.02); }
+/* Dark theme: tone light screenshots down so they don't glare (no inversion). */
+[data-theme="dark"] .proj-card__shot { filter: brightness(.88); }
 [data-reduce-motion="true"] .proj-card__shot { transition: none; }
 [data-reduce-motion="true"] .proj-card:hover .proj-card__shot { transform: none; }
 @media (prefers-reduced-motion: reduce) { .proj-card__shot { transition: none; } .proj-card:hover .proj-card__shot { transform: none; } }
