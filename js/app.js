@@ -391,7 +391,217 @@ window.PortfolioPages = window.PortfolioPages || {};
 
 /* ==== PAGE: ABOUT + CONTACT START (Task 4) ==== */
 /* Only Task 4 edits between these markers. */
+(function () {
+  'use strict';
 
+  function d() { return window.PORTFOLIO_DATA || {}; }
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function $(sel) { return document.querySelector(sel); }
+  function ready(fn) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
 
+  /* Ink-line doodle: me at a laptop (stickers on the lid) with a coffee mug. */
+  var DOODLE =
+    '<svg class="desk-doodle" viewBox="14 36 272 248" fill="none" stroke="currentColor" stroke-width="2.6" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      // hoodie body + shoulders
+      '<path class="desk-doodle__fill" d="M62 268c2-38 14-70 44-86 12-6 24-9 44-9s33 3 45 9c30 16 42 48 44 86"/>' +
+      // hood behind the neck
+      '<path d="M112 178c6 14 20 22 38 22s32-8 38-22"/>' +
+      // hood strings
+      '<path d="M136 198v26M164 198v24"/><circle cx="136" cy="227" r="2.4" fill="currentColor"/><circle cx="164" cy="225" r="2.4" fill="currentColor"/>' +
+      // sleeve fold lines
+      '<path d="M92 214c6 10 8 22 8 34M210 214c-6 10-8 22-8 34" stroke-width="1.8"/>' +
+      // neck
+      '<path d="M138 158v14M162 158v14"/>' +
+      // head
+      '<path class="desk-doodle__fill" d="M108 112c0-30 18-48 42-48s42 18 42 48c0 28-18 50-42 50s-42-22-42-50z"/>' +
+      // ears
+      '<path class="desk-doodle__fill" d="M108 110c-9-2-13 5-11 12 2 6 7 9 12 8M192 110c9-2 13 5 11 12-2 6-7 9-12 8"/>' +
+      // messy hair
+      '<path class="desk-doodle__hair" d="M104 106c-4-30 14-52 40-54 8-8 26-8 34 2 14 2 24 16 22 34-1 8-4 14-6 18-4-10-8-16-14-20 2 6 2 10 0 14-8-10-20-16-34-16 4 4 5 8 4 12-10-8-22-8-30-2-2 4-3 7-4 10z"/>' +
+      '<path d="M140 56c4-6 10-8 16-8M168 60c6-4 12-4 18-1" stroke-width="2"/>' +
+      // glasses
+      '<circle cx="132" cy="116" r="12.5"/><circle cx="168" cy="116" r="12.5"/>' +
+      '<path d="M144.5 115c3.5-2 7.5-2 11 0M119.5 114l-11-3M180.5 114l11-3"/>' +
+      // eyes
+      '<circle cx="133" cy="117" r="2.6" fill="currentColor"/><circle cx="167" cy="117" r="2.6" fill="currentColor"/>' +
+      // brows, nose, smile
+      '<path d="M124 99c5-3 11-3 16-1M160 98c5-2 11-2 16 1" stroke-width="2.2"/>' +
+      '<path d="M150 124c-2 6-3 9 1 10" stroke-width="2"/>' +
+      '<path d="M138 142c7 6 17 6 24 0"/>' +
+      // desk
+      '<path d="M18 268h264"/>' +
+      // right arm (sleeve) reaching for the mug
+      '<path class="desk-doodle__fill" d="M188 180c22 4 38 22 40 46l-2 20h-22l2-20c0-14-8-26-18-32z"/>' +
+      '<path d="M210 222c2 6 2 12 0 18" stroke-width="1.8"/>' +
+      // mug (right) + steam
+      '<path class="desk-doodle__fill" d="M214 216h34v38c0 6-5 10-11 10h-12c-6 0-11-4-11-10z"/>' +
+      '<path d="M248 226c10 0 14 5 14 11s-4 11-14 11"/>' +
+      '<path class="desk-doodle__steam" d="M224 206c-4-6 4-9 0-15M237 206c-4-6 4-9 0-15" stroke-width="2"/>' +
+      // hand on the mug
+      '<path class="desk-doodle__fill" d="M203 238c4-7 13-8 17-2 3 4 2 10-2 12-5 3-12 2-15-3z"/>' +
+      '<path d="M212 236c3 1 5 3 6 5" stroke-width="1.6"/>' +
+      // laptop lid (back faces us) + base
+      '<path class="desk-doodle__fill" d="M44 186l96 10-6 64-96-8z"/>' +
+      '<path d="M38 252l96 8 44 4-2 4H40z"/>' +
+      // stickers: logo bite, braces, star, circle
+      '<circle cx="89" cy="223" r="7"/><path d="M93 217c2-2 4-2 5-1" stroke-width="2"/>' +
+      '<path d="M60 202c-4 2-4 8 0 10M68 203c4 2 4 8 0 10" stroke-width="2"/>' +
+      '<path d="M116 212l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" stroke-width="1.8"/>' +
+      '<rect x="58" y="230" width="16" height="11" rx="3" stroke-width="2" transform="rotate(5 66 235)"/>' +
+    '</svg>';
 
+  var ARROW = '<svg class="link-card__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M5 11 11 5M6 5h5v5"/></svg>';
+
+  var COPY_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>';
+
+  var ICONS = {
+    github: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.3-4-2-6-2.5M15 21v-3.4a3 3 0 0 0-.8-2.3c2.7-.3 5.6-1.3 5.6-6a4.7 4.7 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.6 2.6 5.6 2.9 5.6 2.9a4.3 4.3 0 0 0-.1 3.2 4.7 4.7 0 0 0-1.3 3.2c0 4.6 2.9 5.7 5.6 6a3 3 0 0 0-.8 2.3V21"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.2v.1M12 17v-6.5M12 13.2c0-1.6 1.2-2.7 2.6-2.7s2.4 1 2.4 2.7V17"/></svg>',
+    resume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>'
+  };
+
+  /* "https://www.linkedin.com/in/x/" -> "linkedin.com/in/x" */
+  function prettyUrl(url) {
+    return String(url || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+  }
+
+  /* ---------- About ---------- */
+  function initAbout() {
+    ready(function () {
+      var data = d(), about = data.about || {};
+      var bio = $('[data-about-bio]');
+      if (bio) bio.innerHTML = (about.bio || []).map(function (p) {
+        return '<p class="lede">' + esc(p) + '</p>';
+      }).join('');
+
+      var skills = $('[data-about-skills]');
+      if (skills) skills.innerHTML = (data.skills || []).map(function (g) {
+        return '<div class="skills__row"><dt class="skills__group">' + esc(g.group) + '</dt>' +
+          '<dd class="skills__items"><ul class="pill-list">' + (g.items || []).map(function (s) {
+            return '<li class="pill">' + esc(s) + '</li>';
+          }).join('') + '</ul></dd></div>';
+      }).join('');
+
+      var cap = $('[data-about-caption]');
+      if (cap) {
+        // Caption text ends with its own arrow; draw a curly ink arrow too.
+        cap.innerHTML = '<span>' + esc(about.polaroidCaption) + '</span>' +
+          '<svg class="about__note-arrow" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.2" ' +
+          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 34c6-16 22-26 46-24"/><path d="M44 3l9 7-9 6"/></svg>';
+      }
+
+      var photo = $('[data-about-doodle]');
+      if (photo) photo.innerHTML = DOODLE;
+
+      var facts = $('[data-about-facts]');
+      if (facts) facts.innerHTML = (about.funFacts || []).map(function (f) {
+        return '<li>' + esc(f) + '</li>';
+      }).join('');
+    });
+  }
+
+  /* ---------- Contact ---------- */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  /* Pure: returns the mailto: URL for the form values. */
+  function buildMailto(to, v) {
+    v = v || {};
+    var name = String(v.name || '').trim();
+    var from = String(v.email || '').trim();
+    var msg = String(v.message || '').trim();
+    var subject = 'Portfolio contact from ' + name;
+    var body = msg + '\n\n' + name + '\n' + from;
+    return 'mailto:' + String(to || '').trim() +
+      '?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+  }
+
+  /* Pure: returns {field: message} for invalid fields ({} when valid). */
+  function validate(v) {
+    var errs = {};
+    if (!String(v.name || '').trim()) errs.name = 'Enter your name.';
+    var em = String(v.email || '').trim();
+    if (!em) errs.email = 'Enter your email so I can reply.';
+    else if (!EMAIL_RE.test(em)) errs.email = 'Enter an email like name@example.com.';
+    var msg = String(v.message || '').trim();
+    if (!msg) errs.message = 'Write a short message.';
+    else if (msg.length < 10) errs.message = 'Add a little more detail (10+ characters).';
+    return errs;
+  }
+
+  function initContact() {
+    ready(function () {
+      var data = d(), p = data.profile || {}, s = p.socials || {};
+
+      var lede = $('[data-contact-lede]');
+      if (lede) lede.textContent = [p.status, p.location ? 'Based in ' + p.location + '.' : '']
+        .filter(Boolean).map(function (t) { return /[.!?]$/.test(t) ? t : t + '.'; }).join(' ');
+
+      var copy = $('[data-contact-copy]');
+      if (copy) copy.innerHTML =
+        '<button type="button" class="copy-pill contact__pill" data-copy-email aria-label="Copy email address ' + esc(p.email) + '">' +
+          '<span data-copy-label>' + esc(p.email) + ' · Copy</span>' + COPY_ICON +
+        '</button>' +
+        '<a class="contact__direct" href="mailto:' + esc(p.email) + '">or open your mail app</a>';
+
+      var cards = [
+        s.github && { key: 'github', title: 'GitHub', sub: prettyUrl(s.github), href: s.github },
+        s.linkedin && { key: 'linkedin', title: 'LinkedIn', sub: prettyUrl(s.linkedin), href: s.linkedin },
+        p.resumeUrl && { key: 'resume', title: 'Resume', sub: 'PDF, one page', href: p.resumeUrl }
+      ].filter(Boolean);
+      var list = $('[data-contact-cards]');
+      if (list) list.innerHTML = cards.map(function (c) {
+        return '<li><a class="card card--lift link-card" href="' + esc(c.href) + '" target="_blank" rel="noopener">' +
+          '<span class="link-card__icon">' + ICONS[c.key] + '</span>' +
+          '<span class="link-card__text"><span class="link-card__title">' + esc(c.title) + '</span>' +
+          '<span class="link-card__sub mono">' + esc(c.sub) + '</span></span>' + ARROW +
+          '<span class="sr-only"> (opens in a new tab)</span></a></li>';
+      }).join('');
+
+      var form = $('[data-contact-form]');
+      if (!form) return;
+      function values() {
+        return { name: form.elements.name.value, email: form.elements.email.value, message: form.elements.message.value };
+      }
+      function show(errs) {
+        ['name', 'email', 'message'].forEach(function (k) {
+          var el = form.elements[k], out = document.getElementById('cf-' + k + '-err');
+          if (errs[k]) { el.setAttribute('aria-invalid', 'true'); out.textContent = errs[k]; }
+          else { el.removeAttribute('aria-invalid'); out.textContent = ''; }
+        });
+      }
+      form.addEventListener('input', function (e) {
+        // Clear a field's error as soon as it becomes valid.
+        var k = e.target.name;
+        if (e.target.getAttribute('aria-invalid') === 'true' && !validate(values())[k]) {
+          e.target.removeAttribute('aria-invalid');
+          document.getElementById('cf-' + k + '-err').textContent = '';
+        }
+      });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = values(), errs = validate(v);
+        show(errs);
+        var first = ['name', 'email', 'message'].filter(function (k) { return errs[k]; })[0];
+        if (first) { form.elements[first].focus(); return; }
+        window.location.href = buildMailto(p.email, v);
+      });
+    });
+  }
+
+  window.PortfolioPages.about = { init: initAbout, doodle: DOODLE };
+  window.PortfolioPages.contact = { init: initContact, buildMailto: buildMailto, validate: validate };
+})();
 /* ==== PAGE: ABOUT + CONTACT END ==== */

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About</title>
+  <meta name="description" content="About, skills and toolbox.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Caveat:wght@700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- synchronous, in <head>: app.js sets theme / motion before first paint -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+  <header id="site-header"></header>
+  <main id="main" class="page about">
+    <div class="container about__grid">
+      <div class="about__text">
+        <section aria-labelledby="about-title">
+          <h1 class="page-title about__title" id="about-title">About Me</h1>
+          <div class="about__bio" data-about-bio></div>
+        </section>
+        <section class="about__skills" aria-labelledby="skills-title">
+          <h2 class="section-title" id="skills-title">Skills &amp; Toolbox</h2>
+          <dl class="skills" data-about-skills></dl>
+        </section>
+      </div>
+      <aside class="about__aside" aria-label="Polaroid and fun facts">
+        <p class="doodle-note about__note" data-about-caption></p>
+        <figure class="polaroid about__polaroid">
+          <div class="polaroid__photo" data-about-doodle></div>
+          <figcaption class="sr-only">Ink doodle: me at a laptop with a mug of coffee.</figcaption>
+          <ul class="polaroid__facts" data-about-facts></ul>
+        </figure>
+      </aside>
+    </div>
+  </main>
+  <footer id="site-footer"></footer>
+  <script>
+    PortfolioApp.initChrome('about');
+    PortfolioPages.about.init();
+  </script>
+</body>
+</html>
