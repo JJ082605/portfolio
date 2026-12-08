@@ -10,5 +10,12 @@
         "reason": "Specified as the body/UI font in the user-approved handoff spec (handoff/CLAUDE_CODE_PROMPT.md §3 Typography)"
       }
     ]
+  },
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
   }
 }
