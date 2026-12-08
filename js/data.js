@@ -14,9 +14,14 @@ window.PORTFOLIO_DATA = {
     headline: ['Joseph Fan', 'Software Engineer'],
     tagline: 'Computer Engineering & CS @ Northeastern',
     email: 'josephfan1209@gmail.com',
+    // Contact form: FormSubmit AJAX endpoint base; the email above is appended.
+    formEndpoint: 'https://formsubmit.co/ajax/',
     resumeUrl: 'assets/resume.pdf',
     location: 'Boston, MA',
-    status: 'Open to SWE internships & co-ops',
+    // The one availability line: Home hero, Contact, Experience education card.
+    status: 'Incoming Full-Stack SWE co-op @ Subconscious · Spring + Summer 1 2027',
+    // Short text around the Experience card's stamp (same fact as status).
+    stamp: 'INCOMING · SUBCONSCIOUS · 2027 ·',
     socials: {
       github: 'https://github.com/JJ082605',
       linkedin: 'https://www.linkedin.com/in/1209joseph/'
@@ -24,8 +29,16 @@ window.PORTFOLIO_DATA = {
   },
 
   // Header pill bar. `id` matches the activePage passed to initChrome().
+  // children: optional sub-pages, shown in a small dropdown next to the item;
+  // the parent pill reads as active on any of its children's pages.
   nav: [
-    { id: 'projects', label: 'Projects', href: 'projects.html' },
+    {
+      id: 'projects', label: 'Projects', href: 'projects.html',
+      children: [
+        { id: 'projects', label: 'Software', href: 'projects.html' },
+        { id: 'hardware', label: 'Hardware', href: 'hardware.html' }
+      ]
+    },
     { id: 'experience', label: 'Experience', href: 'experience.html' },
     { id: 'about', label: 'About', href: 'about.html' },
     { id: 'contact', label: 'Contact', href: 'contact.html' }
@@ -51,10 +64,13 @@ window.PORTFOLIO_DATA = {
   // categories: array of ids from 'systems' | 'full-stack' | 'ai-ml'
   // preview:    'architecture' | 'query-tree' | 'latency' | 'editor' (inline SVG diagram key)
   // live:       '' means no live demo -> render no Live link.
+  // context:    optional short mono line under the title (where / when; facts
+  //             from the resume or the repo's creation year). '' hides it.
   projects: [
     {
       id: 'web-crawler',
       title: 'Distributed Web Crawler',
+      context: 'Tokyo Electron · 2026',
       description: 'Async, resumable crawler with robots.txt compliance, per-domain rate limiting and Redis Bloom-filter dedup.',
       categories: ['systems'],
       preview: 'architecture',
@@ -65,6 +81,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'calendar-app',
       title: 'Calendar App',
+      context: 'May – Aug 2026',
       description: 'Full-stack calendar with four views, Clerk auth, real-time overlap detection; installable PWA.',
       categories: ['full-stack'],
       preview: 'editor',
@@ -75,6 +92,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'sappy',
       title: 'Sappy',
+      context: '2026',
       description: 'Privacy-first bedside companion: on-device AI triages patient requests into a prioritized nurse dashboard.',
       categories: ['full-stack', 'ai-ml'],
       preview: 'query-tree',   // drawn as a request-routing tree
@@ -85,6 +103,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'people-counter',
       title: 'People Counter',
+      context: '2023',
       description: 'Real-time people detection and in/out counting for a monitored area with YOLOv4.',
       categories: ['ai-ml'],
       preview: 'latency',      // drawn as an occupancy-over-time chart
@@ -141,9 +160,7 @@ window.PORTFOLIO_DATA = {
       location: '',
       current: false,
       upcoming: true,
-      bullets: [
-        'Incoming co-op on the full-stack engineering team.'
-      ],
+      bullets: [],
       stack: []
     },
     {
@@ -240,14 +257,14 @@ window.PORTFOLIO_DATA = {
       'Full Northeastern Merit Scholarship (2024–2029)',
       '2nd Place, RoboRAVE Entrepreneurship Competition (2023)'
     ],
-    coursework: ['Embedded Design', 'Discrete Structures', 'Object-Oriented Design', 'Networks', 'Linear Algebra & Diff Eq', 'Circuits & Signals'],
-    status: 'Open to SWE internships & co-ops'
+    coursework: ['Embedded Design', 'Discrete Structures', 'Object-Oriented Design', 'Networks', 'Linear Algebra & Diff Eq', 'Circuits & Signals']
+    // STATUS line reads profile.status (single source).
   },
 
   about: {
     bio: [
       "Hi, I'm Joseph, a Computer Engineering & Computer Science student at Northeastern University on a full merit scholarship. At Tokyo Electron I built a distributed web crawler, Python data pipelines and a real-time Bluetooth image-streaming system.",
-      "Since then I've shipped full-stack features at Clad Labs and now build for ACM Team Impact. I like working where hardware meets software, from PCBs and an EV comms board to backends and web apps."
+      "Since then I've shipped full-stack features at Clad Labs, including its first seat-based Stripe billing, and now build a recruiting platform for ACM Team Impact. Next up is a full-stack co-op at Subconscious. I like owning the whole path, from backends and data pipelines to the web apps people use."
     ],
     polaroidCaption: 'currently debugging @ 2am →',
     funFacts: [
@@ -257,11 +274,13 @@ window.PORTFOLIO_DATA = {
     ]
   },
 
+  // top: the most-used items (shown first, in a heavier weight). Only tools
+  // that appear in the experience bullets / projects above.
   skills: [
-    { group: 'Languages', items: ['Python', 'Java', 'C++', 'C', 'TypeScript', 'JavaScript', 'SQL'] },
-    { group: 'Frameworks', items: ['React', 'Flask', 'Node.js', 'OpenCV', 'aiohttp'] },
-    { group: 'Data & Infra', items: ['PostgreSQL', 'Redis', 'REST APIs', 'JWT', 'Vercel'] },
-    { group: 'Tools & Hardware', items: ['Git', 'Linux', 'Bash', 'SolidWorks', 'PCB Design', '3D Printing'] }
+    { group: 'Languages', top: ['Python', 'TypeScript', 'JavaScript'], items: ['Java', 'C++', 'C', 'SQL'] },
+    { group: 'Frameworks', top: ['React', 'Flask', 'Node.js'], items: ['OpenCV', 'aiohttp'] },
+    { group: 'Data & Infra', top: ['PostgreSQL', 'Redis'], items: ['REST APIs', 'JWT', 'Vercel'] },
+    { group: 'Tools', top: ['Git', 'Linux'], items: ['Bash'] }
   ],
 
   footer: {

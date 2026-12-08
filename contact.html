@@ -46,13 +46,19 @@
             </div>
             <div class="field">
               <label for="cf-message">Message</label>
-              <textarea id="cf-message" name="message" rows="6" required maxlength="4000" aria-describedby="cf-message-err"></textarea>
+              <textarea id="cf-message" name="message" rows="6" required maxlength="5000" aria-describedby="cf-message-err"></textarea>
               <p class="field__error" id="cf-message-err" aria-live="polite"></p>
             </div>
-            <div class="contact-form__foot">
-              <button type="submit" class="btn btn--primary">Open in email app</button>
-              <p class="contact-form__hint muted">Opens your mail app with this message filled in. Nothing is sent from this site.</p>
+            <!-- Honeypot: hidden from people; bots that fill it get a fake success. -->
+            <div class="contact-form__hp" aria-hidden="true">
+              <label for="cf-honey">Leave this empty</label>
+              <input id="cf-honey" name="_honey" type="text" tabindex="-1" autocomplete="off">
             </div>
+            <div class="contact-form__foot">
+              <button type="submit" class="btn btn--primary">Send note</button>
+              <p class="contact-form__hint muted">Sends straight to my inbox. I’ll reply to the email you give.</p>
+            </div>
+            <p class="contact-form__status" data-form-status role="status" aria-live="polite"></p>
           </form>
         </section>
       </div>
