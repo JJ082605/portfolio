@@ -261,11 +261,13 @@ window.PORTFOLIO_DATA = {
     ]
   },
 
+  // top: the most-used items (shown first, in a heavier weight). Only tools
+  // that appear in the experience bullets / projects above.
   skills: [
-    { group: 'Languages', items: ['Python', 'Java', 'C++', 'C', 'TypeScript', 'JavaScript', 'SQL'] },
-    { group: 'Frameworks', items: ['React', 'Flask', 'Node.js', 'OpenCV', 'aiohttp'] },
-    { group: 'Data & Infra', items: ['PostgreSQL', 'Redis', 'REST APIs', 'JWT', 'Vercel'] },
-    { group: 'Tools & Hardware', items: ['Git', 'Linux', 'Bash', 'SolidWorks', 'PCB Design', '3D Printing'] }
+    { group: 'Languages', top: ['Python', 'TypeScript', 'JavaScript'], items: ['Java', 'C++', 'C', 'SQL'] },
+    { group: 'Frameworks', top: ['React', 'Flask', 'Node.js'], items: ['OpenCV', 'aiohttp'] },
+    { group: 'Data & Infra', top: ['PostgreSQL', 'Redis'], items: ['REST APIs', 'JWT', 'Vercel'] },
+    { group: 'Tools & Hardware', top: ['Git', 'Linux'], items: ['Bash', 'SolidWorks', 'PCB Design', '3D Printing'] }
   ],
 
   footer: {

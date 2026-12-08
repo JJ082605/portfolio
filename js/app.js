@@ -945,9 +945,10 @@ window.PortfolioPages.home = (function () {
       var skills = $('[data-about-skills]');
       if (skills) skills.innerHTML = (data.skills || []).map(function (g) {
         return '<div class="skills__row"><dt class="skills__group">' + esc(g.group) + '</dt>' +
-          '<dd class="skills__items"><ul class="pill-list">' + (g.items || []).map(function (s) {
-            return '<li class="pill">' + esc(s) + '</li>';
-          }).join('') + '</ul></dd></div>';
+          '<dd class="skills__items"><ul class="pill-list">' +
+          (g.top || []).map(function (s) { return '<li class="pill pill--top">' + esc(s) + '</li>'; }).join('') +
+          (g.items || []).map(function (s) { return '<li class="pill">' + esc(s) + '</li>'; }).join('') +
+          '</ul></dd></div>';
       }).join('');
 
       var cap = $('[data-about-caption]');
