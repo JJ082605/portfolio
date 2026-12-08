@@ -107,7 +107,7 @@ window.PORTFOLIO_DATA = {
       },
       stack: ['React', 'Flask', 'PostgreSQL', 'Vercel'],
       github: 'https://github.com/JJ082605/Calender-Idea',
-      live: 'https://joseph1209.app'
+      live: ''
     },
     {
       id: 'sappy',
