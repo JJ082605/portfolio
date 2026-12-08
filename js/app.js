@@ -451,9 +451,9 @@ window.PortfolioPages.home = (function () {
   var BUDDY_X = 0.74;             // where on the last word the buddy stands (0..1)
   var BUDDY_X_NARROW = 0.84;      // same, on phones (keeps the lifted tag clear of line 1)
   // Doodle centre, in em, from the left ink edge of the last word's first
-  // letter (the E). Tuned with the SVG so his elbow lands on the E's top bar,
-  // his body covers only the stem, and the E's three arms stay readable.
-  var DOODLE_X = -0.09;
+  // letter (the E): (168 - 110) viewBox units / 262.1 units per em puts his
+  // ear and shoulder against the E's spine, standing in the word gap.
+  var DOODLE_X = -0.221;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);

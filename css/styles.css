@@ -964,6 +964,8 @@ body.page-home {
   color: var(--ink);
 }
 .hero-title__line { display: block; white-space: nowrap; }
+/* Widened word gap: the doodle stands in it (letters stay untouched). */
+.hero-title__word { margin-left: .36em; }
 .hero-title__probe { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
 
 /* ---- waving doodle "Me" (position: left set by JS from the last word) ---- */
@@ -971,9 +973,11 @@ body.page-home {
   position: absolute;
   z-index: 2;
   left: 56%;
-  bottom: calc(-8em / 270 * 1.32);   /* viewBox y=262 (shoe soles) sits on the line */
-  width: calc(1.32em * 220 / 270);
-  height: 1.32em;
+  /* 1.03em tall: his hair tops out just under JOSEPH FAN's baseline, so he
+     never touches line 1. viewBox y=262 (shoe soles) sits on the line. */
+  bottom: calc(-8em / 270 * 1.03);
+  width: calc(1.03em * 220 / 270);
+  height: 1.03em;
   padding: 0;
   border: 0;
   background: none;
@@ -1013,22 +1017,21 @@ body.page-home {
 .doodle-me.is-hopping .doodle-me__art { animation: hop .7s var(--ease); }
 .doodle-me.is-hopping .doodle-me__arm { animation-duration: .7s; }
 
-/* Sits in the clear seam between the two headline lines (line-1 baseline to
-   line-2 cap top = viewBox y 65..102), so it never lands on the H of JOSEPH. */
+/* Small and level, inside the clear seam between the headline lines
+   (line-1 baseline to line-2 cap top = viewBox y 9..56), left of his hand. */
 .doodle-me__callout {
   position: absolute;
-  right: 89%;
-  top: 31%;
-  font-size: .145em;
+  right: 94%;
+  top: 12%;
+  font-size: max(.105em, 12px);
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
-  transform: translateY(-50%) rotate(-3deg);
-  transform-origin: right center;
+  transform: translateY(-50%);
   pointer-events: none;
-  text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 6px var(--bg);
+  text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg);
 }
-.doodle-me__hi { font-size: 1.2em; }
+.doodle-me__hi { font-size: 1.15em; }
 .doodle-me__arrow { display: inline-block; }
 
 /* ---- the single DRAG! stick figure (left/top set by JS = top edge of ENGINEER) ---- */
@@ -1150,7 +1153,7 @@ body.page-home {
      the band above) because SOFTWARE now sits right on top of ENGINEER. */
   .hero-stage { padding-top: 108px; padding-bottom: 60px; }
   .hero-ground { font-size: 20cqi; }
-  .hero-title__word { display: block; }
+  .hero-title__word { display: block; margin-left: 0; }
   .hero-tag--full-stack { left: var(--gutter); top: 22px; }
   .hero-tag--systems { left: calc(var(--gutter) + 6px); top: 64px; }
   .hero-tag--ai-ml { right: var(--gutter); top: 18px; }
