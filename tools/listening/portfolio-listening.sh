@@ -46,9 +46,10 @@ check_clone() {
   local top gitdir origin
   top="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 2
   gitdir="$(git rev-parse --absolute-git-dir 2>/dev/null)" || exit 2
-  origin="$(git remote get-url origin 2>/dev/null)" || exit 2
   [ "$top" = "$EXPECTED" ] || die "git toplevel is not $EXPECTED"
   [ "$gitdir" = "$EXPECTED/.git" ] || die "git dir is not $EXPECTED/.git"
+  # Missing or different origin: refuse, never delete.
+  origin="$(git config --get remote.origin.url 2>/dev/null)" || die "no origin remote"
   [ "$origin" = "$REMOTE" ] || die "origin is not $REMOTE"
   exit 0
 }

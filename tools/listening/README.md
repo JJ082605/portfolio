@@ -16,7 +16,7 @@ The systemd user timer runs it 3 minutes after boot and at 00:00, 06:00, 12:00
 and 18:00 (each with up to 5 minutes random delay). `Persistent=true` makes it
 run once at the next boot or login if a slot was missed while the PC was off.
 A failed run (no network yet, Libre.fm down) is retried every 10 minutes, at
-most 4 starts per 2 hours, then waits for the next slot.
+most 4 starts per 50 minutes, then waits for the next slot.
 
 ## Install (fish, from the repo root)
 
