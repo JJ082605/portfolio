@@ -63,6 +63,10 @@ window.PORTFOLIO_DATA = {
 
   // categories: array of ids from 'systems' | 'full-stack' | 'ai-ml'
   // preview:    'architecture' | 'query-tree' | 'latency' | 'editor' (inline SVG diagram key)
+  // image:      optional real screenshot shown in the preview frame instead of the
+  //             SVG: { src, alt, width, height, position? } (position = CSS
+  //             object-position, default 'left top'). The SVG is the fallback
+  //             when there is no image or it fails to load.
   // live:       '' means no live demo -> render no Live link.
   // context:    optional short mono line under the title (where / when; facts
   //             from the resume or the repo's creation year). '' hides it.
@@ -74,6 +78,11 @@ window.PORTFOLIO_DATA = {
       description: 'Async, resumable crawler with robots.txt compliance, per-domain rate limiting and Redis Bloom-filter dedup.',
       categories: ['systems'],
       preview: 'architecture',
+      image: {
+        src: 'assets/projects/web-crawler.webp',
+        alt: 'Terminal output of a real crawl of a local test site: three async workers fetching pages, skipping a robots.txt-disallowed path and rate limiting per domain',
+        width: 1120, height: 700, position: 'left top'
+      },
       stack: ['Python', 'aiohttp', 'Redis'],
       github: 'https://github.com/JJ082605/Web_Crawler',
       live: ''
@@ -85,6 +94,11 @@ window.PORTFOLIO_DATA = {
       description: 'Full-stack calendar with four views, Clerk auth, real-time overlap detection; installable PWA.',
       categories: ['full-stack'],
       preview: 'editor',
+      image: {
+        src: 'assets/projects/calendar-week.webp',
+        alt: 'Calendar App week view with colour-coded events laid out across the days',
+        width: 1120, height: 700, position: 'left top'
+      },
       stack: ['React', 'Flask', 'PostgreSQL', 'Vercel'],
       github: 'https://github.com/JJ082605/Calender-Idea',
       live: 'https://joseph1209.app'
@@ -96,6 +110,11 @@ window.PORTFOLIO_DATA = {
       description: 'Privacy-first bedside companion: on-device AI triages patient requests into a prioritized nurse dashboard.',
       categories: ['full-stack', 'ai-ml'],
       preview: 'query-tree',   // drawn as a request-routing tree
+      image: {
+        src: 'assets/projects/sappy-dashboard.webp',
+        alt: 'Sappy nurse dashboard showing a priority alert, the up-next queue and a ward bed map',
+        width: 1120, height: 700, position: 'left top'
+      },
       stack: ['TypeScript', 'Python', 'PostgreSQL'],
       github: 'https://github.com/JJ082605/Sappy',
       live: 'https://ten-zeta-31.vercel.app'
@@ -107,6 +126,11 @@ window.PORTFOLIO_DATA = {
       description: 'Real-time people detection and in/out counting for a monitored area with YOLOv4.',
       categories: ['ai-ml'],
       preview: 'latency',      // drawn as an occupancy-over-time chart
+      image: {
+        src: 'assets/projects/people-counter.webp',
+        alt: 'Street scene with YOLOv4 detection boxes drawn around each person, faces blurred',
+        width: 1120, height: 558, position: 'center'
+      },
       stack: ['Java', 'YOLOv4', 'JavaCV'],
       github: 'https://github.com/JJ082605/People-Counter',
       live: ''
