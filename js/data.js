@@ -142,6 +142,17 @@ window.PORTFOLIO_DATA = {
       live: ''
     },
     {
+      id: 'valorant-settings',
+      title: 'VALORANT Settings Applier',
+      context: '2026',
+      description: 'Windows app that copies VALORANT settings (sensitivity, crosshair, keybinds, HUD) between Riot accounts without ever asking for a password: it talks to the signed-in Riot Client through its local lockfile, backs up the target first and reads the result back to verify.',
+      categories: ['systems'],
+      preview: 'settings-sync',   // drawn as capture -> profile -> apply flow (no screenshot yet)
+      stack: ['Python', 'CustomTkinter', 'REST', 'PyInstaller'],
+      github: 'https://github.com/JJ082605/valorant_rehash',
+      live: ''
+    },
+    {
       id: 'roomscale',
       title: 'RoomScale',
       context: '2026',
