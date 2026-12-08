@@ -288,13 +288,14 @@ window.PORTFOLIO_DATA = {
   about: {
     bio: [
       "Hi, I'm Joseph, a Computer Engineering & Computer Science student at Northeastern University on a full merit scholarship. At Tokyo Electron I built a distributed web crawler, Python data pipelines and a real-time Bluetooth image-streaming system.",
-      "Since then I've shipped full-stack features at Clad Labs, including its first seat-based Stripe billing, and now build a recruiting platform for ACM Team Impact. Next up is a full-stack co-op at Subconscious. I like owning the whole path, from backends and data pipelines to the web apps people use."
+      "Since then I've shipped full-stack features at Clad Labs, including its first seat-based Stripe billing, and now build a recruiting platform for ACM Team Impact. Next up is a full-stack co-op at Subconscious. I like owning the whole path, from backends and data pipelines to the web apps people use.",
+      "Outside of work I teach beginner coding to 20+ Boston students with FirstByte, and I'm fluent in Mandarin."
     ],
     polaroidCaption: 'currently debugging @ 2am →',
     funFacts: [
-      'Fluent in Mandarin',
-      'Teaches beginner coding to 20+ Boston students (FirstByte)',
-      "Built the comms board for NU Electric Racing's EV"
+      'Proud MIDZY and MONSTIEZ (ITZY and BABYMONSTER, yes, both)',
+      'Weekends are for skiing',
+      'Certified Monster Energy and coffee destroyer'
     ]
   },
 
