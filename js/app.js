@@ -370,3 +370,28 @@
     initDraggableTags: initDraggableTags
   };
 })();
+
+/* Page modules: each page task adds its code ONLY inside its own region below,
+   attached to window.PortfolioPages.<name>, so parallel branches merge cleanly. */
+window.PortfolioPages = window.PortfolioPages || {};
+
+/* ==== PAGE: HOME START (Task 2) ==== */
+/* Only Task 2 edits between these markers. */
+
+
+
+/* ==== PAGE: HOME END ==== */
+
+/* ==== PAGE: PROJECTS + EXPERIENCE START (Task 3) ==== */
+/* Only Task 3 edits between these markers. */
+
+
+
+/* ==== PAGE: PROJECTS + EXPERIENCE END ==== */
+
+/* ==== PAGE: ABOUT + CONTACT START (Task 4) ==== */
+/* Only Task 4 edits between these markers. */
+
+
+
+/* ==== PAGE: ABOUT + CONTACT END ==== */
