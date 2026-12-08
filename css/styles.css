@@ -1416,14 +1416,19 @@ body.page-home {
 .note:nth-child(2)::before { background: rgba(255, 255, 255, .55); }
 .note:nth-child(even)::before { transform: translateX(-50%) rotate(4deg); }
 .note__icon { display: block; width: 28px; height: 28px; }
-.note__label { margin: 10px 0 4px; font-size: 1.625rem; }
-.note__text { margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.4; }
+.note__label { margin: 10px 0 4px; font-size: 1.625rem; overflow-wrap: anywhere; }
+.note__text { margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .note__meta { margin: 6px 0 0; font-family: var(--font-mono); font-size: .6875rem; font-weight: 500; letter-spacing: .02em; opacity: .8; }
 .note__link { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .note__link::after { content: ''; position: absolute; inset: 0; }   /* whole note is the target */
 .note:has(.note__link):hover { transform: rotate(0deg) translate(-2px, -2px); box-shadow: var(--shadow-lift); }
-.note:has(.note__link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
-.note__link:focus-visible { outline: none; }
+/* ring the whole note (ink in light, accent in dark, like the global rule);
+   without :has() the link keeps its own ring */
+@supports selector(:has(*)) {
+  .note:has(.note__link:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 4px; }
+  [data-theme="dark"] .note:has(.note__link:focus-visible) { outline-color: var(--accent); }
+  .note__link:focus-visible { outline: none; }
+}
 [data-reduce-motion="true"] .note { transition: none; }
 @media (max-width: 900px) {
   .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 30px; }

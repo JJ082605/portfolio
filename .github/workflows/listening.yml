@@ -1,6 +1,7 @@
 name: Update listening note
-# Once a day: top 3 Last.fm artists of the last 7 days -> data/listening.json
-# (the Home "on repeat" note). Needs secret LASTFM_API_KEY and variable LASTFM_USER.
+# Once a day: top 3 Libre.fm artists of the last 7 days -> data/listening.json
+# (the Home "on repeat" note). Cider scrobbles to Libre.fm, whose API needs no key.
+# Needs only the repo variable LISTEN_USER (the Libre.fm username).
 on:
   schedule:
     - cron: '17 6 * * *'
@@ -10,22 +11,26 @@ permissions:
 concurrency: listening
 jobs:
   update:
-    if: vars.LASTFM_USER != ''
+    if: vars.LISTEN_USER != '' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - run: node scripts/update-listening.mjs
         env:
-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-          LASTFM_USER: ${{ vars.LASTFM_USER }}
+          LISTEN_USER: ${{ vars.LISTEN_USER }}
       - name: Commit if changed
         run: |
-          git add data/listening.json 2>/dev/null || exit 0
+          git add data/listening.json
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898281+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Update listening note'
-          git push
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            echo "Push attempt $i failed"
+            sleep 5
+          done
+          exit 1
