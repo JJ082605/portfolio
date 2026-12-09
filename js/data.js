@@ -374,9 +374,9 @@ window.PORTFOLIO_DATA = {
   // that appear in the experience bullets / projects above.
   skills: [
     { group: 'Languages', top: ['Python', 'TypeScript', 'JavaScript'], items: ['Java', 'C++', 'C', 'SQL'] },
-    { group: 'Frameworks', top: ['React', 'Flask', 'Node.js'], items: ['OpenCV', 'aiohttp'] },
+    { group: 'Frameworks', top: ['React', 'Flask', 'Node.js'], items: ['React Native', 'Fastify', 'OpenCV', 'aiohttp'] },
     { group: 'Data & Infra', top: ['PostgreSQL', 'Redis'], items: ['REST APIs', 'JWT', 'Vercel'] },
-    { group: 'Tools', top: ['Git', 'Linux'], items: ['Bash'] }
+    { group: 'Tools', top: ['Git', 'Linux'], items: ['Bash', 'PCB Design'] }
   ],
 
   footer: {
