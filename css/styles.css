@@ -1875,10 +1875,14 @@ body.page-home {
 .desk-doodle__fill { fill: var(--surface); }
 .desk-doodle__hair { fill: var(--ink); }
 .desk-doodle__accent { fill: var(--accent); }
+/* Northeastern red for the Huskies mug, with paper-white lettering. */
+.desk-doodle__nu { fill: #C8102E; }
+.desk-doodle__nu-ink { stroke: var(--surface); }
 /* The photo stays a light ink-on-paper print in both themes (no white hair in dark mode). */
 [data-theme="dark"] .about__polaroid .polaroid__photo { background: #E4E8F3; color: #141413; border-color: var(--ink); }
 [data-theme="dark"] .about__polaroid .desk-doodle__fill { fill: #F2F4FA; }
 [data-theme="dark"] .about__polaroid .desk-doodle__hair { fill: #141413; }
+[data-theme="dark"] .about__polaroid .desk-doodle__nu-ink { stroke: #F2F4FA; }
 .desk-doodle__steam { animation: about-steam 2.8s var(--ease) infinite; }
 @keyframes about-steam {
   0%, 100% { opacity: .35; transform: translateY(2px); }

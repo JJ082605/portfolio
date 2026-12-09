@@ -1368,7 +1368,7 @@ window.PortfolioPages.home = (function () {
     else fn();
   }
 
-  /* Ink-line doodle: me at a stickered MacBook with a coffee mug. */
+  /* Ink-line doodle: me at a stickered MacBook with a Northeastern Huskies mug. */
   var DOODLE =
     '<svg class="desk-doodle" viewBox="14 36 272 248" fill="none" stroke="currentColor" stroke-width="2.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
@@ -1404,7 +1404,22 @@ window.PortfolioPages.home = (function () {
       '<path class="desk-doodle__fill" d="M188 180c22 4 38 22 40 46l-2 20h-22l2-20c0-14-8-26-18-32z"/>' +
       '<path d="M210 222c2 6 2 12 0 18" stroke-width="1.8"/>' +
       // mug (right) + steam
-      '<path class="desk-doodle__fill" d="M214 216h34v38c0 6-5 10-11 10h-12c-6 0-11-4-11-10z"/>' +
+      '<path class="desk-doodle__nu" d="M214 216h34v38c0 6-5 10-11 10h-12c-6 0-11-4-11-10z"/>' +
+      // Northeastern Huskies print: my own little husky face + hand-lettered NU
+      '<path d="M215.5 221.5h31" stroke-width="1.2"/>' +
+      '<g transform="translate(236 236.6)" stroke-width="1.4">' +
+        // dark head with tall pointed ears and fluffy cheek ruff
+        '<path class="desk-doodle__hair" d="M-6 -6.5L-8.2 -15-2.6 -9.2c1.7-.5 3.5-.5 5.2 0L8.2 -15 6 -6.5c2.6 2.4 4 5.6 4.2 9.2L7.6 3.6 9.2 6.8C6.8 10 3.6 11.6 0 11.6S-6.8 10-9.2 6.8L-7.6 3.6-10.2 2.7C-10 -.9-8.6 -4.1-6 -6.5z"/>' +
+        // paper-white inner ears, mask with a dark widow peak, brow spots
+        '<path class="desk-doodle__fill" stroke="none" d="M-6.4 -11.8l2.4 3.4-3.2 1.2zM6.4 -11.8l-2.4 3.4 3.2 1.2z"/>' +
+        '<path class="desk-doodle__fill" stroke="none" d="M0 2.2C-.9 .2-2.2-1.4-4.2-1.4-6.6-1.4-8.1 1.2-7.9 3.8-7.6 7.4-4.2 10.4 0 10.4S7.6 7.4 7.9 3.8C8.1 1.2 6.6-1.4 4.2-1.4 2.2-1.4.9 .2 0 2.2z"/>' +
+        '<circle class="desk-doodle__fill" stroke="none" cx="-3.8" cy="-4.4" r="1.1"/><circle class="desk-doodle__fill" stroke="none" cx="3.8" cy="-4.4" r="1.1"/>' +
+        // eyes, nose, mouth
+        '<circle cx="-3.6" cy="2.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.6" cy="2.6" r="1.3" fill="currentColor" stroke="none"/>' +
+        '<path fill="currentColor" stroke-width="1" d="M-2 5.4h4L0 7.4z"/>' +
+        '<path d="M0 7.4v1.1M-2.2 8.9c1.2.8 3.2.8 4.4 0" stroke-width="1"/>' +
+      '</g>' +
+      '<path class="desk-doodle__nu-ink" d="M228.6 259.6v-6.4l4.6 6.2v-6.4M237.6 253.1v4.2c0 1.6.9 2.4 2.2 2.4s2.2-.8 2.2-2.4v-4.2" stroke-width="1.7"/>' +
       '<path d="M248 226c10 0 14 5 14 11s-4 11-14 11"/>' +
       '<path class="desk-doodle__steam" d="M224 206c-4-6 4-9 0-15M237 206c-4-6 4-9 0-15" stroke-width="2"/>' +
       // hand on the mug
