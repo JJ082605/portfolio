@@ -1446,10 +1446,13 @@ window.PortfolioPages.home = (function () {
 
       var cap = $('[data-about-caption]');
       if (cap) {
-        // Caption text ends with its own arrow; draw a curly ink arrow too.
-        cap.innerHTML = '<span>' + esc(about.polaroidCaption) + '</span>' +
-          '<svg class="about__note-arrow" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.2" ' +
-          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 34c6-16 22-26 46-24"/><path d="M44 3l9 7-9 6"/></svg>';
+        // Caption ends in a short hand-drawn ink arrow pointing at the polaroid; the
+        // last two words ("@ 2am") and the arrow stay together on one line.
+        var capText = esc(about.polaroidCaption).replace(/(\S+\s+\S+)$/, '<span class="about__note-end">$1');
+        cap.innerHTML = '<span>' + capText +
+          '<svg class="about__note-arrow" viewBox="0 0 36 14" fill="none" stroke="currentColor" stroke-width="2" ' +
+          'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+          '<path d="M2 8c4-4 8 2 13-1s9-3 17-1"/><path d="M27 2.5l5.5 3.5-5 4.5"/></svg></span></span>';
       }
 
       var photo = $('[data-about-doodle]');
