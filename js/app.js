@@ -1612,20 +1612,32 @@ window.PortfolioPages.home = (function () {
   }
 
   /* POSTs the note via FormSubmit (no backend). Resolves true on a confirmed
-     send, false otherwise: a non-2xx status, or success !== "true" in the JSON
-     (that includes the one-time "needs activation" reply). Never claims success
-     it didn't get. `fetchImpl` is injectable for tests. */
-  function sendNote(endpoint, to, v, fetchImpl) {
+     send, false otherwise: a non-2xx status, success !== "true" in the JSON
+     (that includes the one-time "needs activation" reply), a network error, or
+     no answer within SEND_TIMEOUT ms (FormSubmit can hang). Never rejects and
+     never claims success it didn't get. `fetchImpl` / `timeoutMs` are
+     injectable for tests. */
+  var SEND_TIMEOUT = 20000;
+  function sendNote(endpoint, to, v, fetchImpl, timeoutMs) {
     var f = fetchImpl || window.fetch;
     if (!endpoint || !to || typeof f !== 'function') return Promise.resolve(false);
-    return f(endpoint + encodeURIComponent(to), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(buildPayload(v))
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer;
+    var timeout = new Promise(function (resolve) {
+      timer = setTimeout(function () { if (ctrl) ctrl.abort(); resolve(false); }, timeoutMs || SEND_TIMEOUT);
+    });
+    var req = Promise.resolve().then(function () {
+      return f(endpoint + encodeURIComponent(to), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(buildPayload(v)),
+        signal: ctrl ? ctrl.signal : undefined
+      });
     }).then(function (res) {
       if (!res || !res.ok) return false;
-      return res.json().then(function (j) { return !!j && String(j.success) === 'true'; }, function () { return false; });
-    }, function () { return false; });
+      return res.json().then(function (j) { return !!j && String(j.success) === 'true'; });
+    }).catch(function () { return false; });
+    return Promise.race([req, timeout]).then(function (ok) { clearTimeout(timer); return ok; });
   }
 
   function initContact() {
@@ -1688,7 +1700,7 @@ window.PortfolioPages.home = (function () {
       function finish(ok) {
         setBusy(false);
         if (ok) { form.reset(); setStatus('ok', 'Thanks! Your note is on its way.'); }
-        else setStatus('error', 'Couldn’t send. Try the email pill above.');
+        else setStatus('error', 'Couldn’t send right now. Copy my email from the pill above and write to me directly.');
       }
       form.addEventListener('input', function (e) {
         // Clear a field's error as soon as it becomes valid.
@@ -1731,10 +1743,11 @@ window.PortfolioPages.home = (function () {
         setBusy(true);
         // Honeypot filled = a bot: pretend it worked, send nothing.
         if (form.elements._honey && form.elements._honey.value) { finish(true); return; }
+        // Every path must leave the busy state, even if something throws.
         checkEmail(v.email).then(function (r) {
           if (r.error) { setBusy(false); showEmail(r); emailEl.focus(); return; }
           return sendNote(p.formEndpoint, p.email, v).then(finish);
-        });
+        }).catch(function () { finish(false); });
       });
     });
   }
