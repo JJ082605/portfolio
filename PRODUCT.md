@@ -43,7 +43,7 @@ A CompE + CS builder with **software first everywhere**. Owner's words: "I can d
 - Resume: `assets/resume.pdf` (phone number redacted). The original is the owner's own file.
 - Experience (6 roles plus an incoming co-op): Subconscious, Full-Stack SWE Co-op, Spring 2027 + Summer 1 2027, incoming; ACM Team Impact; Clad Labs; Tokyo Electron (2026 and 2025); Northeastern Research Assistant; ITRI.
 - Software projects with public repos: Web_Crawler, Calender-Idea, Sappy, People-Counter, RoomScale (in progress). No live demo links: Sappy's and the Calendar's backends are retired, and joseph1209.app is the owner's own domain, reserved for hosting this portfolio.
-- Hardware work on the resume (no repos): the NU Electric Racing comms board, Northeastern modular solder-free PCBs, and the ITRI wafer work. The Robotics-Project repo covers RoboRAVE.
+- Hardware work on the resume (no repos): the NU Electric Racing comms board, Northeastern modular solder-free PCBs, and the ITRI wafer work. The Smart-Roller repo (formerly Robotics-Project) covers RoboRAVE.
 - Absent, and must not be fabricated: GPA, testimonials, metrics beyond those on the resume, and hobbies beyond the stated fun facts.
 
 ## Product Principles
