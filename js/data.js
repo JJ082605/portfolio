@@ -252,10 +252,11 @@ window.PORTFOLIO_DATA = {
       current: true,
       upcoming: false,
       bullets: [
-        'Develop a LinkedIn/Tinder-style recruiting platform that matches students and student-athletes with employers through their profiles.',
-        'Build features for a platform used by organizations including Bank of America and healthcare providers across Greater Boston.'
+        'Build a recruiting platform connecting student-athletes with employers such as Bank of America and Greater Boston healthcare providers: an Expo (React Native) app, a React recruiter portal and a Fastify/PostgreSQL API in a TypeScript monorepo.',
+        'Designed a typed, privacy-safe event log that powers pilot analytics and staff audit trails, and shipped team onboarding with coach invites and archive/restore.',
+        'Made recruiter shortlists and notes shared company-wide while hiding athletes who opt out, and fixed child/teen privacy, moderation and photo-upload bugs with automated tests.'
       ],
-      stack: []
+      stack: ['TypeScript', 'React Native', 'React', 'Fastify', 'PostgreSQL']
     },
     {
       role: 'Software Engineer, Part-time',
