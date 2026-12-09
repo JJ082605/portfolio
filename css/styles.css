@@ -1777,14 +1777,15 @@ body.page-home {
   z-index: 1;
   right: calc(100% + 8px);
   top: 31%;
-  width: 5.9rem;
+  width: 6.6rem;
   margin: 0;
   font-size: 1.5rem;
   transform: rotate(-8deg);
   text-align: left;
 }
-/* The arrow's tip lands on the frame edge, level with the laptop in the drawing. */
-.about__note-arrow { width: 54px; height: 35px; margin: 2px 0 0 50px; }
+/* Inline hand-drawn arrow at the end of the caption, sitting on the baseline. */
+.about__note-end { white-space: nowrap; }
+.about__note-arrow { display: inline-block; width: 1.5em; height: .58em; margin-left: .2em; vertical-align: baseline; overflow: visible; }
 .polaroid__photo { color: var(--ink); }
 .desk-doodle__fill { fill: var(--surface); }
 .desk-doodle__hair { fill: var(--ink); }
@@ -1802,7 +1803,6 @@ body.page-home {
 @media (max-width: 1100px) {
   .about__note { position: static; width: auto; transform: rotate(-3deg); margin: 0 0 10px 8px; }
   .about__note span { display: inline; }
-  .about__note-arrow { display: none; }
 }
 @media (max-width: 900px) {
   .about__grid { grid-template-columns: minmax(0, 1fr); }
