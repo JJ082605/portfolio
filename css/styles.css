@@ -1826,6 +1826,7 @@ body.page-home {
 .polaroid__photo { color: var(--ink); }
 .desk-doodle__fill { fill: var(--surface); }
 .desk-doodle__hair { fill: var(--ink); }
+.desk-doodle__accent { fill: var(--accent); }
 /* The photo stays a light ink-on-paper print in both themes (no white hair in dark mode). */
 [data-theme="dark"] .about__polaroid .polaroid__photo { background: #E4E8F3; color: #141413; border-color: var(--ink); }
 [data-theme="dark"] .about__polaroid .desk-doodle__fill { fill: #F2F4FA; }
