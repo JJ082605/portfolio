@@ -26,8 +26,12 @@
 
         <!-- Waving doodle "Me": feet on the horizon line (bottom edge of .hero-ground) -->
         <button type="button" class="doodle-me" data-doodle-me aria-label="Wave hello">
+          <!-- hand-drawn speech bubble, tail pointing at his head -->
           <span class="doodle-me__callout hand" aria-hidden="true">
-            <span class="doodle-me__hi">HI!</span> THAT'S ME <span class="doodle-me__arrow">→</span>
+            <svg class="doodle-me__bubble" viewBox="0 0 120 40" preserveAspectRatio="none" focusable="false">
+              <path d="M9 3 C32 1 68 2.5 95 3.5 C102 4 104.5 9 104 18 C103.5 24 102.5 27 100 29 L119 38 L90 35.5 C64 37.5 34 36.5 10 35.5 C3 35 1 30 1.5 19 C2 9 3 3.5 9 3 Z"/>
+            </svg>
+            <span class="doodle-me__said"><span class="doodle-me__hi">HI!</span> THAT'S ME</span>
           </span>
           <svg class="doodle-me__art" viewBox="0 0 220 270" aria-hidden="true" focusable="false">
             <defs>
@@ -78,11 +82,10 @@
                 <g transform="translate(110 40) scale(0.88 0.85) translate(-150 -64)">
                   <path class="doodle-hair-ink" vector-effect="non-scaling-stroke" d="M104 106c-4-30 14-52 40-54 8-8 26-8 34 2 14 2 24 16 22 34-1 8-4 14-6 18-4-10-8-16-14-20 2 6 2 10 0 14-8-10-20-16-34-16 4 4 5 8 4 12-10-8-22-8-30-2-2 4-3 7-4 10z"/>
                 </g>
-                <!-- black oval retro sunglasses: thick rims, dark lenses -->
-                <ellipse class="doodle-lens" cx="95" cy="84" rx="13" ry="7.5"/>
-                <ellipse class="doodle-lens" cx="125" cy="84" rx="13" ry="7.5"/>
-                <path d="M108 83 Q110 81 112 83 M82 83 L73 80 M138 83 L147 80"/>
-                <path class="doodle-shine" d="M88 82 L93 80 M118 82 L123 80"/>
+                <!-- eyes: two ink dots where the shades used to sit, with soft raised brows -->
+                <circle class="doodle-dot" cx="97" cy="85" r="3.6"/>
+                <circle class="doodle-dot" cx="123" cy="85" r="3.6"/>
+                <path class="doodle-thin" d="M90 76 Q97 72 103 75 M117 75 Q123 72 130 76"/>
                 <!-- waving arm (viewer's left), pivots at the shoulder 84,140.
                      Elbow bent ~90deg: upper arm out to the side, forearm up, hand
                      beside the head at ear height. Upper arm 84,140 -> 52,142 (32.1),
