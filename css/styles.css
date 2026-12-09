@@ -927,6 +927,40 @@ p { margin: 0 0 1em; }
 .copy-pill--footer svg { width: 1em; height: 1em; }
 .copy-pill--footer.is-copied { color: #F59E42; }
 
+/* Hand-drawn arrow from the headline to the pill: same stroke style as the About
+   caption arrow, in footer ink. Absolutely placed off the pill so it takes no
+   layout space: on wide screens it swooshes from under the end of the headline
+   up into the pill's left side; when the pill wraps under the headline (<=900px)
+   it hooks down from the headline into the pill's right end. Decorative only. */
+.footer__cta { position: relative; display: inline-flex; max-width: 100%; }
+.footer__arrow {
+  position: absolute;
+  color: #141413;
+  overflow: visible;
+  pointer-events: none;
+}
+.footer__arrow--side {
+  --aw: clamp(64px, 5.8vw, 84px);
+  width: var(--aw);
+  height: calc(var(--aw) * 52 / 92);
+  /* the arrow tip (88, 10) lands just left of the pill, low on its side */
+  left: calc(-2px - var(--aw) * 88 / 92);
+  top: calc(72% + 4px - var(--aw) * 10 / 92);
+}
+.footer__arrow--down { display: none; width: 60px; height: 44px; left: 100%; top: calc(50% - 38px); }
+.page-home .site-footer .footer__arrow { display: none; }
+/* Below ~985px the pill no longer fits beside the headline; drop it under the
+   headline a little early so the side arrow never shows on a wrapped pill. */
+@media (max-width: 1024px) {
+  .footer__title { flex-basis: 100%; }
+  .footer__arrow--side { display: none; }
+  .footer__arrow--down { display: block; }
+}
+/* On phones the pill spans almost the full width: no room for the hook. */
+@media (max-width: 479px) {
+  .footer__arrow--down { display: none; }
+}
+
 /* ---------- 12. Shared keyframes (doodles) ---------- */
 @keyframes wave {
   0%, 100% { transform: rotate(0deg); }
