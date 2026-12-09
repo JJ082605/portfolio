@@ -1361,16 +1361,16 @@ window.PortfolioPages.home = (function () {
   var DOODLE =
     '<svg class="desk-doodle" viewBox="14 36 272 248" fill="none" stroke="currentColor" stroke-width="2.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
-      // hoodie body + shoulders
-      '<path class="desk-doodle__fill" d="M62 268c2-38 14-70 44-86 12-6 24-9 44-9s33 3 45 9c30 16 42 48 44 86"/>' +
+      // hoodie body: sloped shoulders, straight sides
+      '<path class="desk-doodle__fill" d="M74 268c-1-20-1-40 0-56 1-14 6-24 16-30 11-6 26-9 42-10h36c16 1 31 4 42 10 10 6 15 16 16 30 1 16 1 36 0 56"/>' +
       // hood behind the neck
       '<path d="M112 178c6 14 20 22 38 22s32-8 38-22"/>' +
       // hood strings
       '<path d="M136 198v26M164 198v24"/><circle cx="136" cy="227" r="2.4" fill="currentColor"/><circle cx="164" cy="225" r="2.4" fill="currentColor"/>' +
       // sleeve fold lines
-      '<path d="M92 214c6 10 8 22 8 34M210 214c-6 10-8 22-8 34" stroke-width="1.8"/>' +
+      '<path d="M92 214c6 10 8 22 8 34" stroke-width="1.8"/>' +
       // neck
-      '<path d="M138 158v14M162 158v14"/>' +
+      '<path d="M135 156v16M165 156v16"/>' +
       // head
       '<path class="desk-doodle__fill" d="M108 112c0-30 18-48 42-48s42 18 42 48c0 28-18 50-42 50s-42-22-42-50z"/>' +
       // ears
@@ -1389,10 +1389,10 @@ window.PortfolioPages.home = (function () {
       '<path d="M138 142c7 6 17 6 24 0"/>' +
       // desk
       '<path d="M18 268h264"/>' +
-      // right arm (sleeve) reaching for the mug
-      '<path class="desk-doodle__fill" d="M188 180c22 4 38 22 40 46l-2 20h-22l2-20c0-14-8-26-18-32z"/>' +
-      '<path d="M210 222c2 6 2 12 0 18" stroke-width="1.8"/>' +
-      // mug (handle toward me) + steam
+      // right arm (sleeve) coming down to the mug's handle
+      '<path class="desk-doodle__fill" d="M190 176c24 1 39 17 41 44 .4 4 .2 8-1 12-3.4 1.4-8 1.6-12 .4.4-8-1-15-6-21-4-6-10-11-18-17-3-5-4-12-4-18.4z"/>' +
+      // mug (handle on the right, toward my hand) + steam
+      '<g transform="translate(-42 0)">' +
       '<path class="desk-doodle__nu" d="M214 216h34v38c0 6-5 10-11 10h-12c-6 0-11-4-11-10z"/>' +
       // Northeastern Huskies print: my own little husky face + hand-lettered NU
       '<path d="M215.5 221.5h31" stroke-width="1.2"/>' +
@@ -1409,11 +1409,13 @@ window.PortfolioPages.home = (function () {
         '<path d="M0 7.4v1.1M-2.2 8.9c1.2.8 3.2.8 4.4 0" stroke-width="1"/>' +
       '</g>' +
       '<path class="desk-doodle__nu-ink" d="M228.6 259.6v-6.4l4.6 6.2v-6.4M237.6 253.1v4.2c0 1.6.9 2.4 2.2 2.4s2.2-.8 2.2-2.4v-4.2" stroke-width="1.7"/>' +
-      '<path d="M214 221c-14 0-19 7-19 16s5 16 19 16"/>' +
+      // handle: a solid red D-loop on the right, its outer side the grip bar
+      '<path class="desk-doodle__nu" d="M248 218c14.5-1 24 6 24.5 19.5.5 13.5-9 22-24.5 21v-5.6c11 .6 18.4-5.4 18.2-15-.2-9.6-7-14.4-18.2-13.8z" stroke-width="2.2"/>' +
       '<path class="desk-doodle__steam" d="M224 206c-4-6 4-9 0-15M237 206c-4-6 4-9 0-15" stroke-width="2"/>' +
-      // hand gripping the mug handle
-      '<path class="desk-doodle__fill" d="M199 235c4-7 13-8 17-2 3 4 2 10-2 12-5 3-12 2-15-3z"/>' +
-      '<path d="M208 233c3 1 5 3 6 5" stroke-width="1.6"/>' +
+      '</g>' +
+      // round cartoon hand closed over the handle's grip bar
+      '<circle class="desk-doodle__fill" cx="227.4" cy="238.4" r="8.6"/>' +
+      '<path d="M223 235.4c-1.7 1.3-2.5 3.2-2.3 5" stroke-width="1.4"/>' +
       // MacBook from behind: slim wedge base, hairline hinge, rounded aluminium lid
       '<path class="desk-doodle__fill" d="M35 256.5l97 8.6 30 2.3c1 .1.9.6-.1.6H36.2c-1.4 0-2.2-.8-2-2z"/>' +
       '<g transform="translate(42.4 185.6) rotate(5.5)">' +
