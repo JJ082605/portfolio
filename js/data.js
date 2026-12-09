@@ -76,7 +76,52 @@ window.PORTFOLIO_DATA = {
   //             its categories).
   // context:    optional short mono line under the title (where / when; facts
   //             from the resume or the repo's creation year). '' hides it.
+  // Order: in-progress first, then newest to oldest.
   projects: [
+    {
+      id: 'roomscale',
+      title: 'RoomScale',
+      context: '2026',
+      status: 'in-progress',
+      description: 'Plan real rooms from tape-measure numbers: sketch the shape and it solves the true geometry (walls, corners, diagonals, doors, windows, slopes, beams), with the closure gap absorbed by one wall, in 2D and 3D. Photo capture, a furniture catalog and AI fill are next.',
+      categories: ['full-stack'],
+      preview: 'architecture',
+      image: {
+        src: 'assets/projects/roomscale.webp',
+        alt: 'RoomScale editor: an L-shaped room plan with measured walls, a door and two windows, next to a 3D view of the same room',
+        width: 1120, height: 700, position: 'left top'
+      },
+      stack: ['React', 'TypeScript', 'Three.js', 'FastAPI'],
+      github: 'https://github.com/JJ082605/RoomScale',
+      live: ''
+    },
+    {
+      id: 'valorant-settings',
+      title: 'VALORANT Settings Applier',
+      context: '2026',
+      description: 'Windows app that copies VALORANT settings (sensitivity, crosshair, keybinds, HUD) between Riot accounts without ever asking for a password: it talks to the signed-in Riot Client through its local lockfile, backs up the target first and reads the result back to verify.',
+      categories: ['systems'],
+      preview: 'settings-sync',   // drawn as capture -> profile -> apply flow (no screenshot yet)
+      stack: ['Python', 'CustomTkinter', 'REST', 'PyInstaller'],
+      github: 'https://github.com/JJ082605/valorant_rehash',
+      live: ''
+    },
+    {
+      id: 'sappy',
+      title: 'Sappy',
+      context: '2026',
+      description: 'An animated bedside companion patients just talk to ("Hey Sappy…"): local LLM and speech on-device, a keyword emergency check before the model, and requests routed into a prioritized nurse dashboard.',
+      categories: ['full-stack', 'ai-ml'],
+      preview: 'query-tree',   // drawn as a request-routing tree
+      image: {
+        src: 'assets/projects/sappy-companion.webp',
+        alt: 'Sappy nurse dashboard with its priority alert and up-next queue, overlapped by the bedside companion: a cloud-like 3D character saying it has asked the nurse for a warm blanket',
+        width: 1120, height: 700, position: 'left top'
+      },
+      stack: ['TypeScript', 'Electron', 'Local LLM', 'Python', 'PostgreSQL'],
+      github: 'https://github.com/JJ082605/Sappy',
+      live: ''
+    },
     {
       id: 'web-crawler',
       title: 'Distributed Web Crawler',
@@ -110,22 +155,6 @@ window.PORTFOLIO_DATA = {
       live: ''
     },
     {
-      id: 'sappy',
-      title: 'Sappy',
-      context: '2026',
-      description: 'An animated bedside companion patients just talk to ("Hey Sappy…"): local LLM and speech on-device, a keyword emergency check before the model, and requests routed into a prioritized nurse dashboard.',
-      categories: ['full-stack', 'ai-ml'],
-      preview: 'query-tree',   // drawn as a request-routing tree
-      image: {
-        src: 'assets/projects/sappy-companion.webp',
-        alt: 'Sappy nurse dashboard with its priority alert and up-next queue, overlapped by the bedside companion: a cloud-like 3D character saying it has asked the nurse for a warm blanket',
-        width: 1120, height: 700, position: 'left top'
-      },
-      stack: ['TypeScript', 'Electron', 'Local LLM', 'Python', 'PostgreSQL'],
-      github: 'https://github.com/JJ082605/Sappy',
-      live: ''
-    },
-    {
       id: 'people-counter',
       title: 'People Counter',
       context: '2023',
@@ -139,34 +168,6 @@ window.PORTFOLIO_DATA = {
       },
       stack: ['Java', 'YOLOv4', 'JavaCV'],
       github: 'https://github.com/JJ082605/People-Counter',
-      live: ''
-    },
-    {
-      id: 'valorant-settings',
-      title: 'VALORANT Settings Applier',
-      context: '2026',
-      description: 'Windows app that copies VALORANT settings (sensitivity, crosshair, keybinds, HUD) between Riot accounts without ever asking for a password: it talks to the signed-in Riot Client through its local lockfile, backs up the target first and reads the result back to verify.',
-      categories: ['systems'],
-      preview: 'settings-sync',   // drawn as capture -> profile -> apply flow (no screenshot yet)
-      stack: ['Python', 'CustomTkinter', 'REST', 'PyInstaller'],
-      github: 'https://github.com/JJ082605/valorant_rehash',
-      live: ''
-    },
-    {
-      id: 'roomscale',
-      title: 'RoomScale',
-      context: '2026',
-      status: 'in-progress',
-      description: 'Plan real rooms from tape-measure numbers: sketch the shape and it solves the true geometry (walls, corners, diagonals, doors, windows, slopes, beams), with the closure gap absorbed by one wall, in 2D and 3D. Photo capture, a furniture catalog and AI fill are next.',
-      categories: ['full-stack'],
-      preview: 'architecture',
-      image: {
-        src: 'assets/projects/roomscale.webp',
-        alt: 'RoomScale editor: an L-shaped room plan with measured walls, a door and two windows, next to a 3D view of the same room',
-        width: 1120, height: 700, position: 'left top'
-      },
-      stack: ['React', 'TypeScript', 'Three.js', 'FastAPI'],
-      github: 'https://github.com/JJ082605/RoomScale',
       live: ''
     }
   ],
@@ -201,7 +202,7 @@ window.PORTFOLIO_DATA = {
       description: 'Competition software and an app built with MIT App Inventor, plus multilingual posters (Chinese, English, Japanese), for the RoboRAVE robotics competition.',
       preview: 'robot',
       stack: ['MIT App Inventor', 'Robotics'],
-      github: 'https://github.com/JJ082605/Robotics-Project'
+      github: 'https://github.com/JJ082605/Smart-Roller'
     }
   ],
 
