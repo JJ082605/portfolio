@@ -167,12 +167,16 @@
       if (label.__paOriginal !== undefined) label.innerHTML = label.__paOriginal;
       label.__paOriginal = undefined;
       label.style.userSelect = label.style.webkitUserSelect = '';
-      if (buttonEl) buttonEl.classList.remove('is-copied');
+      if (buttonEl) { buttonEl.classList.remove('is-copied'); buttonEl.style.minWidth = ''; }
     }
 
     function flash(text, sticky) {
       if (!label) return;
-      if (label.__paOriginal === undefined) label.__paOriginal = label.innerHTML;
+      if (label.__paOriginal === undefined) {
+        label.__paOriginal = label.innerHTML;
+        // Hold the button's width so "Copied!" doesn't shrink it under the cursor.
+        if (buttonEl) buttonEl.style.minWidth = buttonEl.offsetWidth + 'px';
+      }
       clearTimeout(label.__paTimer);
       label.textContent = text;
       if (buttonEl) buttonEl.classList.add('is-copied');
@@ -292,8 +296,9 @@
     var d = data(), p = d.profile || {}, s = p.socials || {};
     var headline = (d.footer && d.footer.headline) || "Let's Build Cool Stuff!";
     var pill = activePage === 'contact' ? '' :
-      '<button type="button" class="copy-pill" data-copy-email title="Copy ' + esc(p.email) + '">' +
-        '<span data-copy-label>' + esc(p.email) + ' · Copy</span>' + COPY_ICON +
+      '<button type="button" class="copy-pill copy-pill--footer" data-copy-email title="Copy ' + esc(p.email) + '">' +
+        '<span data-copy-label><span class="copy-pill__addr">' + esc(p.email) + '</span>' +
+        '<span class="copy-pill__act">Copy' + COPY_ICON + '</span></span>' +
       '</button>';
     return '<div class="container">' +
         '<div class="footer__row">' +
