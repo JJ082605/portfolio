@@ -320,6 +320,15 @@ p { margin: 0 0 1em; }
 .nav__caret::after { content: ''; position: absolute; inset: -6px -4px; }   /* 44px-tall pointer target */
 .nav__caret:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .nav__group.is-open .nav__caret svg { transform: rotate(180deg); }
+/* Active group: one ink pill around the label AND the caret, with the caret's
+   right inset matching the label's 16px left padding so the pill is symmetric. */
+.nav__group:has(> .nav__link.is-active) {
+  background: var(--ink);
+  border-radius: var(--radius-pill);
+}
+.nav__group > .nav__link.is-active { background: transparent; }
+.nav__group:has(> .nav__link.is-active) .nav__caret { color: var(--bg); margin-right: 10px; }
+.nav__group:has(> .nav__link.is-active) .nav__caret:hover { background: color-mix(in srgb, var(--bg) 18%, transparent); }
 
 .nav__menu {
   position: absolute;
@@ -1058,6 +1067,7 @@ p { margin: 0 0 1em; }
   /* Tap-only on phones: the caret opens the sub-pages, Hardware indented. */
   .nav__group > .nav__link { padding-right: 2px; }
   .nav__caret { width: 26px; height: 44px; margin-right: 2px; }
+  .nav__group:has(> .nav__link.is-active) .nav__caret { margin-right: 8px; }
   .nav__caret::after { inset: 0; }
   .nav__menu { min-width: 156px; }
   /* Placed by JS under the caret, outside the scroller's clip. */
