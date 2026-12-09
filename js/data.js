@@ -108,7 +108,7 @@ window.PORTFOLIO_DATA = {
         width: 1120, height: 700, position: 'left top'
       },
       stack: ['HTML', 'CSS', 'JavaScript', 'Vercel'],
-      github: '',
+      github: 'https://github.com/JJ082605/portfolio',
       live: 'https://www.joseph1209.app'
     },
     {
