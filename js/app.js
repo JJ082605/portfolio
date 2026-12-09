@@ -1357,7 +1357,7 @@ window.PortfolioPages.home = (function () {
     else fn();
   }
 
-  /* Ink-line doodle: me at a laptop (stickers on the lid) with a coffee mug. */
+  /* Ink-line doodle: me at a stickered MacBook with a coffee mug. */
   var DOODLE =
     '<svg class="desk-doodle" viewBox="14 36 272 248" fill="none" stroke="currentColor" stroke-width="2.6" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
@@ -1399,14 +1399,35 @@ window.PortfolioPages.home = (function () {
       // hand on the mug
       '<path class="desk-doodle__fill" d="M203 238c4-7 13-8 17-2 3 4 2 10-2 12-5 3-12 2-15-3z"/>' +
       '<path d="M212 236c3 1 5 3 6 5" stroke-width="1.6"/>' +
-      // laptop lid (back faces us) + base
-      '<path class="desk-doodle__fill" d="M44 186l96 10-6 64-96-8z"/>' +
-      '<path d="M38 252l96 8 44 4-2 4H40z"/>' +
-      // stickers: logo bite, braces, star, circle
-      '<circle cx="89" cy="223" r="7"/><path d="M93 217c2-2 4-2 5-1" stroke-width="2"/>' +
-      '<path d="M60 202c-4 2-4 8 0 10M68 203c4 2 4 8 0 10" stroke-width="2"/>' +
-      '<path d="M116 212l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" stroke-width="1.8"/>' +
-      '<rect x="58" y="230" width="16" height="11" rx="3" stroke-width="2" transform="rotate(5 66 235)"/>' +
+      // MacBook from behind: slim wedge base, hairline hinge, rounded aluminium lid
+      '<path class="desk-doodle__fill" d="M35 256.5l97 8.6 30 2.3c1 .1.9.6-.1.6H36.2c-1.4 0-2.2-.8-2-2z"/>' +
+      '<g transform="translate(42.4 185.6) rotate(5.5)">' +
+        '<rect class="desk-doodle__fill" x="0" y="0" width="98" height="66" rx="7"/>' +
+        '<path d="M5 61h88" stroke-width="1.1"/>' +
+        // apple mark (bite + leaf), centred on the lid
+        '<path fill="currentColor" stroke="none" d="M49 28.3c-2.6-1.8-7.3-1.6-7.3 4.4 0 5 2.9 9.1 5.3 9.1 1 0 1.5-.6 2-.6s1 .6 2 .6c2.1 0 4-2.8 4.9-5.3-1.9-.7-3-2.3-3-4.3 0-1.6.8-2.9 2-3.6-1.2-1.4-3.6-1.9-5.9-.3z"/>' +
+        '<path fill="currentColor" stroke="none" d="M49.3 27.1c.1-2.3 1.7-3.8 3.7-4-.1 2.2-1.6 3.8-3.7 4z"/>' +
+        // sticker: ski mountain badge, half off the top-left corner
+        '<g transform="translate(9 9) rotate(-9)">' +
+          '<circle class="desk-doodle__fill" r="10.5" stroke-width="2"/>' +
+          '<path d="M-7.4 4.6l5-7.6 3 4 2.6-3.4 4.6 7" stroke-width="1.7"/>' +
+          '<path d="M-4.4 -.2l2-3 1.4 1.8" stroke-width="1.3"/>' +
+        '</g>' +
+        // sticker: orange </> code tag, top right
+        '<g transform="translate(73 14) rotate(4)">' +
+          '<rect class="desk-doodle__accent" x="-12" y="-7" width="24" height="14" rx="3.5" stroke-width="2"/>' +
+          '<path d="M-5.5 -3l-3.5 3 3.5 3M5.5 -3l3.5 3-3.5 3M1.6 -4l-3.2 8" stroke-width="1.7"/>' +
+        '</g>' +
+        // sticker: orange die-cut music note, low on the left
+        '<g transform="translate(22 46) rotate(-6)">' +
+          '<path class="desk-doodle__accent" d="M-3.2 6.8c-2.6 0-4.4-1.4-4.4-3.2s2-3.2 4.4-3.2c.7 0 1.3.1 1.8.3V-8.6l8.4-2.6V3c0 1.8-1.9 3.2-4.4 3.2s-4.4-1.4-4.4-3.2 2-3.2 4.4-3.2c.6 0 1.2.1 1.7.3V-6.6l-4.6 1.4V4c0 1.6-1.3 2.8-2.9 2.8z" stroke-width="1.6"/>' +
+        '</g>' +
+        // sticker: JJ monogram badge, over the bottom-right edge
+        '<g transform="translate(86 57) rotate(8)">' +
+          '<rect class="desk-doodle__fill" x="-8.5" y="-7.5" width="17" height="15" rx="4" stroke-width="2"/>' +
+          '<path d="M-1.6 -3.8v5.2c0 1.8-1 2.6-2.4 2.6-1 0-1.6-.5-2-1.2M4.6 -3.8v5.2c0 1.8-1 2.6-2.4 2.6-1 0-1.6-.5-2-1.2M-3.8 -3.8h4.2M2.4 -3.8h4.2" stroke-width="1.5"/>' +
+        '</g>' +
+      '</g>' +
     '</svg>';
 
   var ARROW = '<svg class="link-card__arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
