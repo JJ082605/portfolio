@@ -96,6 +96,22 @@ window.PORTFOLIO_DATA = {
       live: ''
     },
     {
+      id: 'portfolio',
+      title: 'This Portfolio',
+      context: 'Dec 2026',
+      description: 'The site you are on: a hand-built, multi-page portfolio in plain HTML, CSS and vanilla JS with no build step. Dark mode, reduce motion, draggable role tags, project filters, and an "on repeat" note refreshed from Libre.fm by a systemd timer.',
+      categories: [],
+      preview: 'editor',
+      image: {
+        src: 'assets/projects/portfolio-home.webp',
+        alt: 'Portfolio home page: the giant JOSEPH FAN / SOFTWARE ENGINEER headline with a waving doodle, draggable role tags and four taped-on notes',
+        width: 1120, height: 700, position: 'left top'
+      },
+      stack: ['HTML', 'CSS', 'JavaScript', 'Vercel'],
+      github: '',
+      live: 'https://www.joseph1209.app'
+    },
+    {
       id: 'valorant-settings',
       title: 'VALORANT Settings Applier',
       context: '2026',
