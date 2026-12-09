@@ -891,6 +891,42 @@ p { margin: 0 0 1em; }
 
 .site-footer :focus-visible { outline-color: #141413; }
 
+/* Footer copy control: an ink pill cut from the same ink as the headline, sized
+   to its cap height and sat on its centre line, so it reads as part of the
+   slogan rather than a white sticker. The hard shadow is a burnt orange (ink
+   mixed into the accent) because an ink shadow would vanish behind an ink pill.
+   Colours are literal: the footer is orange with ink type in both themes. */
+.copy-pill--footer {
+  --pill-shadow: color-mix(in srgb, #141413 42%, #F59E42);
+  gap: 0;
+  min-height: clamp(44px, 3.7vw, 54px);
+  padding: 0 clamp(16px, 1.6vw, 24px);
+  border-color: #141413;
+  background: #141413;
+  color: #FAF9F6;
+  font-size: clamp(1rem, 1.35vw, 1.1875rem);
+  font-weight: 600;
+  letter-spacing: -.005em;
+  box-shadow: 4px 4px 0 var(--pill-shadow);
+  justify-content: center;
+}
+.copy-pill--footer:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--pill-shadow); }
+.copy-pill--footer:active { transform: translate(1px, 1px); box-shadow: 2px 2px 0 var(--pill-shadow); }
+.copy-pill--footer [data-copy-label] { display: inline-flex; align-items: center; }
+.copy-pill__addr { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.copy-pill__act {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  margin-left: clamp(12px, 1.2vw, 18px);
+  padding-left: clamp(12px, 1.2vw, 18px);
+  border-left: 1.5px solid color-mix(in srgb, #FAF9F6 30%, transparent);
+  color: #F59E42;
+}
+.copy-pill--footer svg { width: 1em; height: 1em; }
+.copy-pill--footer.is-copied { color: #F59E42; }
+
 /* ---------- 12. Shared keyframes (doodles) ---------- */
 @keyframes wave {
   0%, 100% { transform: rotate(0deg); }
@@ -1101,6 +1137,7 @@ p { margin: 0 0 1em; }
 
   .footer__row { gap: 16px; }
   .copy-pill { font-size: .875rem; padding: 9px 14px; max-width: 100%; }
+  .copy-pill--footer { font-size: .9375rem; padding: 0 16px; }
   .footer__links li + li::before { margin: 0 12px; }
 }
 
