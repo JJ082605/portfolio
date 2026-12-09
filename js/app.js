@@ -295,11 +295,22 @@
   function renderFooter(activePage) {
     var d = data(), p = d.profile || {}, s = p.socials || {};
     var headline = (d.footer && d.footer.headline) || "Let's Build Cool Stuff!";
+    // Hand-drawn arrow from the headline to the pill (same stroke style as the
+    // About caption arrow). Two drawings, swapped in CSS: a swoosh from under the
+    // end of the headline up into the pill beside it on wide screens, and a hook
+    // down from the headline when the pill sits under it.
+    var arrowAttrs = 'fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" ' +
+      'stroke-linejoin="round" aria-hidden="true" focusable="false"';
+    var arrow =
+      '<svg class="footer__arrow footer__arrow--side" viewBox="0 0 92 52" ' + arrowAttrs + '>' +
+        '<path d="M4 47c8-3 15 1 24-1s16-4 25-3c15 1 27-16 35-33"/><path d="M79 9.5l9 .5-3.5 8.5"/></svg>' +
+      '<svg class="footer__arrow footer__arrow--down" viewBox="0 0 60 44" ' + arrowAttrs + '>' +
+        '<path d="M50 3c5 9 4 21-5 28s-22 7-37 7"/><path d="M15.5 33l-7.5 5 7.5 5"/></svg>';
     var pill = activePage === 'contact' ? '' :
-      '<button type="button" class="copy-pill copy-pill--footer" data-copy-email title="Copy ' + esc(p.email) + '">' +
+      '<span class="footer__cta">' + arrow + '<button type="button" class="copy-pill copy-pill--footer" data-copy-email title="Copy ' + esc(p.email) + '">' +
         '<span data-copy-label><span class="copy-pill__addr">' + esc(p.email) + '</span>' +
         '<span class="copy-pill__act">Copy' + COPY_ICON + '</span></span>' +
-      '</button>';
+      '</button></span>';
     return '<div class="container">' +
         '<div class="footer__row">' +
           '<h2 class="footer__title">' + esc(headline) + '</h2>' + pill +
