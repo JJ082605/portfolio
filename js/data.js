@@ -254,7 +254,7 @@ window.PORTFOLIO_DATA = {
       bullets: [
         'Develop a LinkedIn/Tinder-style recruiting platform that connects students and student-athletes with employers through profile-based matching.',
         'Designed a typed, privacy-safe event log that powers pilot analytics and staff audit trails, and shipped team onboarding with coach invites and archive/restore.',
-        'Shared recruiter lists company-wide while hiding athletes who opt out, and fixed privacy and moderation bugs.'
+        'Shared recruiter lists company-wide while hiding athletes who opt out, and shipped bug fixes across the app, portal and API.'
       ],
       stack: ['TypeScript', 'React Native', 'React', 'Fastify', 'PostgreSQL']
     },
