@@ -19,6 +19,8 @@
   --accent: #F59E42;
   --on-accent: #141413;          /* text on orange, both themes */
   --border: #141413;             /* hairline rules / dividers */
+  --edge: var(--ink);            /* outline colour of cards, pills, notes */
+  --shadow-ink: var(--ink);      /* colour of the hard offset shadows */
   --grid-line: rgba(20, 20, 19, 0.055);
   --grid-size: 36px;
 
@@ -28,9 +30,9 @@
   --font-hand: 'Caveat', 'Comic Sans MS', cursive;
 
   --stroke: 1.5px;
-  --line: var(--stroke) solid var(--ink);
-  --shadow: 3px 3px 0 var(--ink);
-  --shadow-lift: 5px 5px 0 var(--ink);
+  --line: var(--stroke) solid var(--edge);
+  --shadow: 3px 3px 0 var(--shadow-ink);
+  --shadow-lift: 5px 5px 0 var(--shadow-ink);
   --radius-sm: 4px;
   --radius: 8px;
   --radius-lg: 12px;
@@ -47,14 +49,21 @@
 }
 
 [data-theme="dark"] {
-  --bg: #141413;
-  --surface: #1E1D1B;
-  --ink: #FAF9F6;
-  --muted: #A8A49C;
+  /* Night, not pitch black: midnight-navy paper, dusk-blue cards, moonlight
+     text, softer moonlit outlines, deep-night hard shadows, and the orange
+     accent glowing like a streetlamp. */
+  --bg: #131B33;
+  --surface: #1C2748;
+  --ink: #EDF0F8;
+  --muted: #A3AECB;
   --accent: #F59E42;
   --on-accent: #141413;
-  --border: #3A3834;
-  --grid-line: rgba(250, 249, 246, 0.06);
+  --border: #34416B;
+  --edge: #B9C3E0;
+  --shadow-ink: #03050D;
+  --grid-line: rgba(175, 195, 255, 0.07);
+  --star: rgba(237, 240, 248, 0.8);
+  --star-dim: rgba(237, 240, 248, 0.42);
   color-scheme: dark;
 }
 
@@ -95,7 +104,7 @@ p { margin: 0 0 1em; }
 /* Focus ring: ink in light mode (accent is only ~2:1 on the cream page),
    accent in dark mode (~8.6:1), and ink on the orange footer in both. */
 :focus-visible {
-  outline: 2.5px solid var(--ink);
+  outline: 2.5px solid var(--edge);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -200,7 +209,7 @@ p { margin: 0 0 1em; }
 
 .rule {
   border: 0;
-  border-top: var(--stroke) solid var(--ink);
+  border-top: var(--stroke) solid var(--edge);
   margin: 0;
 }
 
@@ -419,7 +428,7 @@ p { margin: 0 0 1em; }
   inset: -4px;
 }
 .tog:hover { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
-.tog:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.tog:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow-ink); }
 .tog[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .tog[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--accent) 85%, var(--ink)); }
 
@@ -508,7 +517,7 @@ p { margin: 0 0 1em; }
   box-shadow: var(--shadow);
 }
 .btn--primary:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lift); }
-.btn--primary:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+.btn--primary:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow-ink); }
 
 .btn--accent {
   background: var(--accent);
@@ -540,7 +549,7 @@ p { margin: 0 0 1em; }
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--edge);
   border-radius: var(--radius-sm);
   background: var(--surface);
   font-family: var(--font-mono);
@@ -573,7 +582,7 @@ p { margin: 0 0 1em; }
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow-ink);
   transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease),
     box-shadow var(--dur) var(--ease);
 }
@@ -677,7 +686,7 @@ p { margin: 0 0 1em; }
   position: absolute;
   left: 11px; top: 12px; bottom: 0;
   width: 0;
-  border-left: 2px solid var(--ink);
+  border-left: 2px solid var(--edge);
 }
 
 .timeline__item { position: relative; padding-bottom: clamp(32px, 4vw, 48px); }
@@ -688,7 +697,7 @@ p { margin: 0 0 1em; }
   left: -48px; top: 2px;
   width: 24px; height: 24px;
   border-radius: 50%;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--edge);
   background: var(--bg);
 }
 .timeline__item.is-current .timeline__node { background: var(--accent); }
@@ -741,7 +750,7 @@ p { margin: 0 0 1em; }
   vertical-align: middle;
   margin-left: 10px;
   padding: 2px 9px;
-  border: 1.5px dashed var(--ink);
+  border: 1.5px dashed var(--edge);
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-weight: 600;
@@ -943,7 +952,7 @@ p { margin: 0 0 1em; }
 }
 .role-tag.is-settling { transition: box-shadow var(--dur) var(--ease), transform 240ms var(--ease); }
 [data-reduce-motion="true"] .role-tag.is-settling { transition: none; }
-.role-tag--bold { border: 2px solid var(--ink); font-weight: 600; box-shadow: var(--shadow); }
+.role-tag--bold { border: 2px solid var(--edge); font-weight: 600; box-shadow: var(--shadow); }
 
 /* ---------- 14. Reduce motion ---------- */
 /* Kills every animation and transition site-wide (keyframes, hover lifts). */
@@ -1118,6 +1127,28 @@ body.page-home {
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: var(--grid-size) var(--grid-size);
 }
+/* Night mode: a sparse, still starfield behind the grid paper. Two tiles of
+   unequal size so the pattern never visibly repeats. */
+[data-theme="dark"] body.page-home {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    radial-gradient(1.5px 1.5px at 8% 12%, var(--star) 50%, transparent 100%),
+    radial-gradient(1px 1px at 31% 38%, var(--star-dim) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 57% 9%, var(--star) 50%, transparent 100%),
+    radial-gradient(1px 1px at 83% 27%, var(--star-dim) 50%, transparent 100%),
+    radial-gradient(2px 2px at 71% 64%, var(--star) 50%, transparent 100%),
+    radial-gradient(1px 1px at 19% 79%, var(--star-dim) 50%, transparent 100%),
+    radial-gradient(1px 1px at 46% 71%, var(--star-dim) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 22% 47%, var(--star-dim) 50%, transparent 100%),
+    radial-gradient(1px 1px at 64% 33%, var(--star) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 91% 81%, var(--star-dim) 50%, transparent 100%);
+  background-size:
+    var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size),
+    560px 420px, 560px 420px, 560px 420px, 560px 420px, 560px 420px,
+    560px 420px, 560px 420px,
+    830px 610px, 830px 610px, 830px 610px;
+}
 /* First screen: the whole composition is centred between the header and the
    footer arch, which peeks in by --home-peek (its link row stays below the fold). */
 .home {
@@ -1149,7 +1180,7 @@ body.page-home {
   position: relative;
   font-family: var(--font-display);
   font-size: 15.6cqi;
-  border-bottom: var(--stroke) solid var(--ink);
+  border-bottom: var(--stroke) solid var(--edge);
   padding-bottom: .045em;
 }
 .hero-title {
@@ -1184,7 +1215,7 @@ body.page-home {
   transform: translateX(-50%);
   -webkit-tap-highlight-color: transparent;
 }
-.doodle-me:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: var(--radius); }
+.doodle-me:focus-visible { outline: 2px solid var(--edge); outline-offset: 4px; border-radius: var(--radius); }
 .doodle-me__art { display: block; width: 100%; height: 100%; overflow: visible; }
 .doodle-halo-flood { flood-color: var(--bg); }
 .doodle-ink {
@@ -1460,7 +1491,7 @@ body.page-home {
   padding: 22px 18px 18px;
   background: var(--surface);
   color: var(--ink);
-  border: var(--stroke) solid var(--ink);
+  border: var(--stroke) solid var(--edge);
   border-radius: 3px;
   box-shadow: var(--shadow);
   transform: rotate(var(--tilt));
@@ -1493,7 +1524,7 @@ body.page-home {
 /* ring the whole note (ink in light, accent in dark, like the global rule);
    without :has() the link keeps its own ring */
 @supports selector(:has(*)) {
-  .note:has(.note__link:focus-visible) { outline: 2.5px solid var(--ink); outline-offset: 4px; }
+  .note:has(.note__link:focus-visible) { outline: 2.5px solid var(--edge); outline-offset: 4px; }
   [data-theme="dark"] .note:has(.note__link:focus-visible) { outline-color: var(--accent); }
   .note__link:focus-visible { outline: none; }
 }
@@ -1575,10 +1606,10 @@ body.page-home {
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  border: 1.5px dashed var(--ink);
+  border: 1.5px dashed var(--edge);
   border-radius: var(--radius-pill);
   background: var(--surface);
-  box-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow-ink);
   font-family: var(--font-mono);
   font-weight: 600;
   font-size: .6875rem;
@@ -1758,8 +1789,8 @@ body.page-home {
 .desk-doodle__fill { fill: var(--surface); }
 .desk-doodle__hair { fill: var(--ink); }
 /* The photo stays a light ink-on-paper print in both themes (no white hair in dark mode). */
-[data-theme="dark"] .about__polaroid .polaroid__photo { background: #FAF9F6; color: #141413; border-color: var(--ink); }
-[data-theme="dark"] .about__polaroid .desk-doodle__fill { fill: #FFFFFF; }
+[data-theme="dark"] .about__polaroid .polaroid__photo { background: #E4E8F3; color: #141413; border-color: var(--ink); }
+[data-theme="dark"] .about__polaroid .desk-doodle__fill { fill: #F2F4FA; }
 [data-theme="dark"] .about__polaroid .desk-doodle__hair { fill: #141413; }
 .desk-doodle__steam { animation: about-steam 2.8s var(--ease) infinite; }
 @keyframes about-steam {
