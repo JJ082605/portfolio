@@ -252,7 +252,7 @@ window.PORTFOLIO_DATA = {
       current: true,
       upcoming: false,
       bullets: [
-        'Build a recruiting platform connecting student-athletes with employers such as Bank of America and Greater Boston healthcare providers: an Expo (React Native) app, a React recruiter portal and a Fastify/PostgreSQL API in a TypeScript monorepo.',
+        'Build a LinkedIn/Tinder-style recruiting platform that matches student-athletes with employers such as Bank of America and Greater Boston healthcare providers: an Expo (React Native) app, a React recruiter portal and a Fastify/PostgreSQL API in a TypeScript monorepo.',
         'Designed a typed, privacy-safe event log that powers pilot analytics and staff audit trails, and shipped team onboarding with coach invites and archive/restore.',
         'Made recruiter shortlists and notes shared company-wide while hiding athletes who opt out, and delivered bug fixes across the app, portal and API.'
       ],
