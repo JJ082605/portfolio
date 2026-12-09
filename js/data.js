@@ -119,7 +119,7 @@ window.PORTFOLIO_DATA = {
       categories: ['systems'],
       preview: 'settings-sync',   // drawn as capture -> profile -> apply flow (no screenshot yet)
       stack: ['Python', 'CustomTkinter', 'REST', 'PyInstaller'],
-      github: 'https://github.com/JJ082605/valorant_rehash',
+      github: 'https://github.com/JJ082605/VALORANT-Settings-Applier',
       live: ''
     },
     {
@@ -151,7 +151,7 @@ window.PORTFOLIO_DATA = {
         width: 1120, height: 700, position: 'left top'
       },
       stack: ['Python', 'aiohttp', 'Redis'],
-      github: 'https://github.com/JJ082605/Web_Crawler',
+      github: 'https://github.com/JJ082605/Distributed-Web-Crawler',
       live: ''
     },
     {
@@ -167,14 +167,14 @@ window.PORTFOLIO_DATA = {
         width: 1120, height: 700, position: 'left top'
       },
       stack: ['React', 'Flask', 'PostgreSQL', 'Vercel'],
-      github: 'https://github.com/JJ082605/Calender-Idea',
+      github: 'https://github.com/JJ082605/Calendar-App',
       live: ''
     },
     {
       id: 'people-counter',
       title: 'People Counter',
       context: '2023',
-      description: 'Real-time people detection and in/out counting for a monitored area with YOLOv4.',
+      description: 'Real-time people detection and counting in video with YOLOv4, shown in a live preview window.',
       categories: ['ai-ml'],
       preview: 'latency',      // drawn as an occupancy-over-time chart
       image: {
