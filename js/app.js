@@ -1403,7 +1403,7 @@ window.PortfolioPages.home = (function () {
       // right arm (sleeve) reaching for the mug
       '<path class="desk-doodle__fill" d="M188 180c22 4 38 22 40 46l-2 20h-22l2-20c0-14-8-26-18-32z"/>' +
       '<path d="M210 222c2 6 2 12 0 18" stroke-width="1.8"/>' +
-      // mug (right) + steam
+      // mug (handle toward me) + steam
       '<path class="desk-doodle__nu" d="M214 216h34v38c0 6-5 10-11 10h-12c-6 0-11-4-11-10z"/>' +
       // Northeastern Huskies print: my own little husky face + hand-lettered NU
       '<path d="M215.5 221.5h31" stroke-width="1.2"/>' +
@@ -1420,11 +1420,11 @@ window.PortfolioPages.home = (function () {
         '<path d="M0 7.4v1.1M-2.2 8.9c1.2.8 3.2.8 4.4 0" stroke-width="1"/>' +
       '</g>' +
       '<path class="desk-doodle__nu-ink" d="M228.6 259.6v-6.4l4.6 6.2v-6.4M237.6 253.1v4.2c0 1.6.9 2.4 2.2 2.4s2.2-.8 2.2-2.4v-4.2" stroke-width="1.7"/>' +
-      '<path d="M248 226c10 0 14 5 14 11s-4 11-14 11"/>' +
+      '<path d="M214 221c-14 0-19 7-19 16s5 16 19 16"/>' +
       '<path class="desk-doodle__steam" d="M224 206c-4-6 4-9 0-15M237 206c-4-6 4-9 0-15" stroke-width="2"/>' +
-      // hand on the mug
-      '<path class="desk-doodle__fill" d="M203 238c4-7 13-8 17-2 3 4 2 10-2 12-5 3-12 2-15-3z"/>' +
-      '<path d="M212 236c3 1 5 3 6 5" stroke-width="1.6"/>' +
+      // hand gripping the mug handle
+      '<path class="desk-doodle__fill" d="M199 235c4-7 13-8 17-2 3 4 2 10-2 12-5 3-12 2-15-3z"/>' +
+      '<path d="M208 233c3 1 5 3 6 5" stroke-width="1.6"/>' +
       // MacBook from behind: slim wedge base, hairline hinge, rounded aluminium lid
       '<path class="desk-doodle__fill" d="M35 256.5l97 8.6 30 2.3c1 .1.9.6-.1.6H36.2c-1.4 0-2.2-.8-2-2z"/>' +
       '<g transform="translate(42.4 185.6) rotate(5.5)">' +
