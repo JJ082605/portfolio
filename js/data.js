@@ -336,6 +336,7 @@ window.PORTFOLIO_DATA = {
     graduation: 'Expected May 2029',
     awards: [
       'Full Northeastern Merit Scholarship (2024–2029)',
+      'Valorant Premier Champion (2024)',
       '2nd Place, RoboRAVE Entrepreneurship Competition (2023)'
     ],
     coursework: ['Embedded Design', 'Discrete Structures', 'Object-Oriented Design', 'Networks', 'Linear Algebra & Diff Eq', 'Circuits & Signals']
