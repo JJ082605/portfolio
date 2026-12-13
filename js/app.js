@@ -1148,6 +1148,22 @@ window.PortfolioPages.home = (function () {
         '<text x="334" y="71.5" ' + T + ' font-size="6" text-anchor="middle">OVERLAP</text>';
       return svg(s, 'Code editor beside a week-view calendar, with two overlapping events flagged');
     },
+    // Team Impact monorepo: Expo app + recruiter portal -> Fastify API -> Postgres.
+    monorepo: function () {
+      var s = '';
+      s += '<rect x="10" y="10" width="380" height="122" rx="4" stroke-dasharray="3 3" opacity=".45"/>';
+      s += '<text x="20" y="22" ' + T + ' font-size="6.5" opacity=".75">typescript monorepo</text>';
+      s += box(26, 32, 96, 34, 'ATHLETE APP', 'expo · react native');
+      s += box(26, 84, 96, 34, 'RECRUITER PORTAL', 'react');
+      s += '<path d="M122 49 166 68" marker-end="url(#ah)"/><path d="M122 101 166 82" marker-end="url(#ah)"/>';
+      s += box(170, 56, 84, 38, 'FASTIFY API', 'auth · moderation', true);
+      s += '<path d="M254 75H296" marker-end="url(#ah)"/>';
+      // Postgres cylinder
+      s += '<path d="M300 58v34c0 4 14 7 30 7s30-3 30-7V58" fill="var(--surface)"/><ellipse cx="330" cy="58" rx="30" ry="7" fill="var(--surface)"/>';
+      s += '<text x="330" y="78" ' + T + ' font-size="7.5" text-anchor="middle">POSTGRES</text><text x="330" y="88" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".7">event log</text>';
+      s += '<text x="200" y="146" ' + T + ' font-size="6.5" text-anchor="middle" opacity=".75">athletes · families · coaches · recruiters · staff</text>';
+      return svg(s, 'Architecture diagram: an Expo athlete app and a React recruiter portal both call a Fastify API backed by PostgreSQL, in one TypeScript monorepo');
+    },
     // Settings sync: account A -> captured profile -> account B, with backup + read-back verify.
     'settings-sync': function () {
       var s = '';
