@@ -65,7 +65,7 @@ window.PORTFOLIO_DATA = {
   ],
 
   // categories: array of ids from 'systems' | 'full-stack' | 'ai-ml'
-  // preview:    'architecture' | 'query-tree' | 'latency' | 'editor' (inline SVG diagram key)
+  // preview:    'architecture' | 'query-tree' | 'latency' | 'editor' | 'settings-sync' | 'monorepo' (inline SVG diagram key)
   // image:      optional real screenshot shown in the preview frame instead of the
   //             SVG: { src, alt, width, height, position? } (position = CSS
   //             object-position, default 'left top'). The SVG is the fallback
@@ -74,14 +74,15 @@ window.PORTFOLIO_DATA = {
   // status:     optional 'in-progress' -> "In progress" stamp on the card and a
   //             match for the In Progress filter (it still shows under All and
   //             its categories).
-  // context:    optional short mono line under the title (where / when; facts
-  //             from the resume or the repo's creation year). '' hides it.
+  // context:    optional short mono line under the title: dates only, never a
+  //             company. First to last real (non-README) push/merge/PR on GitHub.
+  //             '' hides it.
   // Order: in-progress first, then newest to oldest.
   projects: [
     {
       id: 'roomscale',
       title: 'RoomScale',
-      context: '2026',
+      context: 'Nov 2026',
       status: 'in-progress',
       description: 'Plan real rooms from tape-measure numbers: sketch the shape and it solves the true geometry (walls, corners, diagonals, doors, windows, slopes, beams), with the closure gap absorbed by one wall, in 2D and 3D. Photo capture, a furniture catalog and AI fill are next.',
       categories: ['full-stack'],
@@ -93,6 +94,18 @@ window.PORTFOLIO_DATA = {
       },
       stack: ['React', 'TypeScript', 'Three.js', 'FastAPI'],
       github: 'https://github.com/JJ082605/RoomScale',
+      live: ''
+    },
+    {
+      id: 'team-impact',
+      title: 'Team Impact Portal',
+      context: 'Oct – Dec 2026',
+      status: 'in-progress',
+      description: 'Team build for Team IMPACT: a recruiting platform that matches student-athletes with employers. An Expo (React Native) app for athletes, families and coaches, a React portal for recruiters and staff, and a Fastify/PostgreSQL API in one TypeScript monorepo.',
+      categories: ['full-stack'],
+      preview: 'monorepo',     // drawn as app + portal -> API -> Postgres
+      stack: ['TypeScript', 'React Native', 'React', 'Fastify', 'PostgreSQL'],
+      github: 'https://github.com/shourya0523/Team-Impact-Portal',
       live: ''
     },
     {
@@ -114,7 +127,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'valorant-settings',
       title: 'VALORANT Settings Applier',
-      context: '2026',
+      context: 'Nov 2026',
       description: 'Windows app that copies VALORANT settings (sensitivity, crosshair, keybinds, HUD) between Riot accounts without ever asking for a password: it talks to the signed-in Riot Client through its local lockfile, backs up the target first and reads the result back to verify.',
       categories: ['systems'],
       preview: 'settings-sync',   // drawn as capture -> profile -> apply flow (no screenshot yet)
@@ -125,7 +138,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'sappy',
       title: 'Sappy',
-      context: '2026',
+      context: 'Nov 2026',
       description: 'An animated bedside companion patients just talk to ("Hey Sappy…"): local LLM and speech on-device, a keyword emergency check before the model, and requests routed into a prioritized nurse dashboard.',
       categories: ['full-stack', 'ai-ml'],
       preview: 'query-tree',   // drawn as a request-routing tree
@@ -141,7 +154,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'web-crawler',
       title: 'Distributed Web Crawler',
-      context: 'Tokyo Electron · 2026',
+      context: 'Jun – Dec 2026',
       description: 'Async, resumable crawler with robots.txt compliance, per-domain rate limiting and Redis Bloom-filter dedup.',
       categories: ['systems'],
       preview: 'architecture',
@@ -157,7 +170,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'calendar-app',
       title: 'Calendar App',
-      context: 'May – Aug 2026',
+      context: 'Apr – Jun 2026',
       description: 'Full-stack calendar with four views, Clerk auth, real-time overlap detection; installable PWA.',
       categories: ['full-stack'],
       preview: 'editor',
@@ -173,7 +186,7 @@ window.PORTFOLIO_DATA = {
     {
       id: 'people-counter',
       title: 'People Counter',
-      context: '2023',
+      context: 'Oct 2023',
       description: 'Real-time people detection and counting in video with YOLOv4, shown in a live preview window.',
       categories: ['ai-ml'],
       preview: 'latency',      // drawn as an occupancy-over-time chart
