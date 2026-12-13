@@ -104,6 +104,11 @@ window.PORTFOLIO_DATA = {
       description: 'Team build for Team IMPACT: a recruiting platform that matches student-athletes with employers. An Expo (React Native) app for athletes, families and coaches, a React portal for recruiters and staff, and a Fastify/PostgreSQL API in one TypeScript monorepo.',
       categories: ['full-stack'],
       preview: 'monorepo',     // drawn as app + portal -> API -> Postgres
+      image: {
+        src: 'assets/projects/team-impact.webp',
+        alt: 'Team Impact recruiter portal showing a college athlete\'s Impact Card with save-to-list and contact panels, overlapped by the athlete app on a phone showing the same card',
+        width: 1120, height: 700, position: 'left top'
+      },
       stack: ['TypeScript', 'React Native', 'React', 'Fastify', 'PostgreSQL'],
       github: 'https://github.com/shourya0523/Team-Impact-Portal',
       live: ''
