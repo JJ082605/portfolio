@@ -1155,7 +1155,7 @@ window.PortfolioPages.home = (function () {
       s += '<text x="20" y="22" ' + T + ' font-size="6.5" opacity=".75">typescript monorepo</text>';
       s += box(26, 32, 96, 34, 'ATHLETE APP', 'expo · react native');
       s += box(26, 84, 96, 34, 'RECRUITER PORTAL', 'react');
-      s += '<path d="M122 49 166 68M122 101 166 82" marker-end="url(#ah)"/>';
+      s += '<path d="M122 49 166 68" marker-end="url(#ah)"/><path d="M122 101 166 82" marker-end="url(#ah)"/>';
       s += box(170, 56, 84, 38, 'FASTIFY API', 'auth · moderation', true);
       s += '<path d="M254 75H296" marker-end="url(#ah)"/>';
       // Postgres cylinder
