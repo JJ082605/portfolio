@@ -65,7 +65,7 @@ window.PORTFOLIO_DATA = {
   ],
 
   // categories: array of ids from 'systems' | 'full-stack' | 'ai-ml'
-  // preview:    'architecture' | 'query-tree' | 'latency' | 'editor' (inline SVG diagram key)
+  // preview:    'architecture' | 'query-tree' | 'latency' | 'editor' | 'settings-sync' | 'monorepo' (inline SVG diagram key)
   // image:      optional real screenshot shown in the preview frame instead of the
   //             SVG: { src, alt, width, height, position? } (position = CSS
   //             object-position, default 'left top'). The SVG is the fallback
@@ -93,6 +93,18 @@ window.PORTFOLIO_DATA = {
       },
       stack: ['React', 'TypeScript', 'Three.js', 'FastAPI'],
       github: 'https://github.com/JJ082605/RoomScale',
+      live: ''
+    },
+    {
+      id: 'team-impact',
+      title: 'Team Impact Portal',
+      context: 'ACM · 2026',
+      status: 'in-progress',
+      description: 'Team build for Team IMPACT: a recruiting platform that matches student-athletes with employers. An Expo (React Native) app for athletes, families and coaches, a React portal for recruiters and staff, and a Fastify/PostgreSQL API in one TypeScript monorepo.',
+      categories: ['full-stack'],
+      preview: 'monorepo',     // drawn as app + portal -> API -> Postgres
+      stack: ['TypeScript', 'React Native', 'React', 'Fastify', 'PostgreSQL'],
+      github: 'https://github.com/shourya0523/Team-Impact-Portal',
       live: ''
     },
     {
