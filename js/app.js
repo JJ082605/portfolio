@@ -281,8 +281,8 @@
         '</a>' +
         '<nav class="nav__pills" aria-label="Primary">' +
           '<div class="nav__scroll" data-nav-scroll>' + links + '</div>' +
-          '<a class="nav__resume" href="' + esc(safeHref(p.resumeUrl)) + '" target="_blank" rel="noopener">Resume' + ARROW_UR +
-          NEW_TAB + '</a>' +
+          (p.resumeUrl ? '<a class="nav__resume" href="' + esc(safeHref(p.resumeUrl)) + '" target="_blank" rel="noopener">Resume' + ARROW_UR +
+          NEW_TAB + '</a>' : '') +
         '</nav>' +
         '<div class="nav__toggles">' +
           toggleHtml('motion', root.getAttribute('data-reduce-motion') === 'true') +
@@ -307,7 +307,7 @@
         '<ul class="footer__links">' +
           '<li><a href="' + esc(safeHref(s.github)) + '" target="_blank" rel="noopener">GitHub' + NEW_TAB + '</a></li>' +
           '<li><a href="' + esc(safeHref(s.linkedin)) + '" target="_blank" rel="noopener">LinkedIn' + NEW_TAB + '</a></li>' +
-          '<li><a href="' + esc(safeHref(p.resumeUrl)) + '" target="_blank" rel="noopener">Resume' + NEW_TAB + '</a></li>' +
+          (p.resumeUrl ? '<li><a href="' + esc(safeHref(p.resumeUrl)) + '" target="_blank" rel="noopener">Resume' + NEW_TAB + '</a></li>' : '') +
         '</ul>' +
         '<p class="footer__meta">© ' + new Date().getFullYear() + ' ' + esc(p.name) + '</p>' +
       '</div>';

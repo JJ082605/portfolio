@@ -1058,7 +1058,8 @@ p { margin: 0 0 1em; }
   .nav__toggles { gap: 7px; }
   .nav__pills {
     position: relative;
-    justify-self: stretch;
+    justify-self: center;
+    max-width: 100%;
     min-width: 0;
     flex-wrap: nowrap;
     padding: 3px;
@@ -1085,6 +1086,7 @@ p { margin: 0 0 1em; }
   .nav__arrow { width: 12px; height: 12px; }
   /* Edge fades: there is more pill bar past this edge. */
   .nav__pills::before,
+  .nav__pills:not(:has(.nav__resume))::after,
   .nav__resume::before {
     content: '';
     position: absolute;
@@ -1101,13 +1103,21 @@ p { margin: 0 0 1em; }
     border-radius: var(--radius-pill) 0 0 var(--radius-pill);
     background: linear-gradient(to right, var(--surface) 25%, transparent);
   }
+  .nav__pills:not(:has(.nav__resume))::after {
+    right: 3px;
+    z-index: 1;
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    background: linear-gradient(to left, var(--surface) 25%, transparent);
+  }
   .nav__resume::before {
     right: calc(100% + 2px);
     background: linear-gradient(to left, var(--surface) 25%, transparent);
   }
   .nav__pills:is([data-more="start"], [data-more="both"])::before,
+  .nav__pills:not(:has(.nav__resume)):is([data-more="end"], [data-more="both"])::after,
   .nav__pills:is([data-more="end"], [data-more="both"]) .nav__resume::before { opacity: 1; }
   [data-reduce-motion="true"] .nav__pills::before,
+  [data-reduce-motion="true"] .nav__pills::after,
   [data-reduce-motion="true"] .nav__resume::before { transition: none; }
   /* Tap-only on phones: the caret opens the sub-pages, Hardware indented. */
   .nav__group > .nav__link { padding-right: 2px; }

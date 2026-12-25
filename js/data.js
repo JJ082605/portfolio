@@ -1,7 +1,7 @@
 /*
  * Single source of truth for all portfolio content.
  * Every page (nav, footer, home, projects, experience, about, contact) reads
- * from this. Content comes from assets/resume.pdf.
+ * from this.
  */
 window.PORTFOLIO_DATA = {
   profile: {
@@ -16,7 +16,6 @@ window.PORTFOLIO_DATA = {
     email: 'josephfan1209@gmail.com',
     // Contact form: FormSubmit AJAX endpoint base; the email above is appended.
     formEndpoint: 'https://formsubmit.co/ajax/',
-    resumeUrl: 'assets/resume.pdf',
     location: 'Boston, MA',
     // The one availability line: Home hero, Contact, Experience education card.
     status: 'Incoming Full-Stack SWE co-op @ Subconscious · Spring + Summer 1 2027',

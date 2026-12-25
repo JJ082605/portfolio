@@ -24,7 +24,7 @@
 - **Dark Mode and Reduce Motion** toggles that are remembered across pages.
 - **Draggable role tags** on the home page, with a stick figure holding one up.
 - **Project filters** (Systems, Full-Stack, AI / ML, In Progress).
-- **One-click Copy Email** and a downloadable resume.
+- **One-click Copy Email**.
 - **Live "on repeat" note**: my most-played artists of the week, pulled from Libre.fm by a systemd timer on my PC (see [`tools/listening/`](tools/listening/)).
 - Editorial look: Barlow Condensed headlines, ink borders with hard shadows, graph-paper backgrounds and hand-drawn doodles.
 
@@ -58,7 +58,7 @@ Then open <http://localhost:8000>.
 ├── css/styles.css        # Design system + page styles
 ├── js/data.js            # All site content
 ├── js/app.js             # Rendering, toggles, filters, drag
-├── assets/               # Favicon, resume, project screenshots
+├── assets/               # Favicon and project screenshots
 ├── data/listening.json   # "On repeat" data (auto-updated)
 ├── scripts/              # Listening-note updater
 └── tools/listening/      # systemd timer that runs the updater
